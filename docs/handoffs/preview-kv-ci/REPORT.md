@@ -15,10 +15,10 @@ Repo / branch base: VMAXINC/whisk, from main
 - `bun test`: 260 passed, 0 failed across 21 files.
 - `bun run build`: passed, including TypeScript.
 - Cloudflare Pages project response: production KV/R2 stayed at the original bindings; preview KV/R2 point to distinct new resources; preview AI and Vectorize bindings remained.
-- Initial PR #1 rerun passed after updating the stale production KV ID, but logs showed preview still shared production storage because the CI token could not create KV. The next run confirmed distinct preview bindings and unchanged production bindings; the immediate HTTP auth probe saw Cloudflare's temporary `Deployment Not Found` page. The bounded retry then reached auth GET, but the POST used a secret set after deployment and failed; the ordering fix is awaiting a new CI run.
+- PR #1 CI passed: preview KV/R2 were distinct from production; production config was unchanged; preview GET showed `bookExists:false`; preview POST returned a token; production GET showed `bookExists:true`.
 
 ## Left / blockers
-- Confirm PR #1's new CI run performs isolated preview deployment and authentication verification before merge.
+- None.
 
 ## Follow-up
 - Keep the preview resource bindings distinct when changing Cloudflare accounts or project configuration.
