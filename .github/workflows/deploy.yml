@@ -36,7 +36,8 @@ jobs:
           PHASE: pre-deploy
         run: bash scripts/isolate-preview-storage.sh
 
-      - uses: cloudflare/wrangler-action@v4
+      - id: deploy
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -51,6 +52,7 @@ jobs:
           PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'whisk' }}
           PREVIEW_APP_SECRET: ${{ secrets.PREVIEW_APP_SECRET }}
           PHASE: post-deploy
+          PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
         run: bash scripts/isolate-preview-storage.sh
 
       - name: Upload preview binding IDs
