@@ -2,6 +2,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Match native select menus to the app's dark theme. */
+html.dark select { color-scheme: dark; }
+
 /* Hide native search clear button (we render our own) */
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration {
@@ -31,6 +34,58 @@ input[type="search"]::-webkit-search-decoration {
   --color-orange-950: #012a14;
   /* White — overridable so holiday themes can tint bg-white surfaces */
   --color-white: #ffffff;
+}
+
+/* Classic palette: pastel lavender by day, neon plum on deep ink at night. */
+html:not(.dark):not([data-accent]) {
+  --color-white: #fffdfd;
+  --color-stone-50: #faf7ff;
+  --color-stone-100: #f4eeff;
+  --color-stone-200: #e7ddf4;
+  --color-stone-300: #d2c3e4;
+  --color-stone-400: #8c7ea0;
+  --color-stone-500: #6d617c;
+  --color-stone-600: #554b63;
+  --color-stone-700: #41384e;
+  --color-stone-800: #30283d;
+  --color-stone-900: #221d2f;
+  --color-stone-950: #151221;
+  --color-orange-50: #f5f0ff;
+  --color-orange-100: #e9dffd;
+  --color-orange-200: #d5c4f9;
+  --color-orange-300: #b8a2ef;
+  --color-orange-400: #8b76cc;
+  --color-orange-500: #6752a8;
+  --color-orange-600: #554291;
+  --color-orange-700: #443479;
+  --color-orange-800: #33285f;
+  --color-orange-900: #261c49;
+  --color-orange-950: #1a1538;
+}
+
+html.dark:not([data-accent]) {
+  --color-stone-50: #eff1fb;
+  --color-stone-100: #e3e7f3;
+  --color-stone-200: #d8ddeb;
+  --color-stone-300: #c5cbe0;
+  --color-stone-400: #a7b0c9;
+  --color-stone-500: #8793b0;
+  --color-stone-600: #4c5675;
+  --color-stone-700: #303957;
+  --color-stone-800: #1c2340;
+  --color-stone-900: #11162b;
+  --color-stone-950: #090b19;
+  --color-orange-50: #2b102e;
+  --color-orange-100: #3f1544;
+  --color-orange-200: #5d1d62;
+  --color-orange-300: #f4a8ed;
+  --color-orange-400: #ea6bda;
+  --color-orange-500: #9e278d;
+  --color-orange-600: #8a227d;
+  --color-orange-700: #741b68;
+  --color-orange-800: #521449;
+  --color-orange-900: #381036;
+  --color-orange-950: #250b29;
 }
 
 /* ── Seasonal Accent Palettes ─────────────────────────────

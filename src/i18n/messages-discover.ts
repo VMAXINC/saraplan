@@ -38,7 +38,7 @@ const translations: Record<string, readonly [string, string]> = {
   "Search discover recipes...": ["レシピを検索...", "레시피 검색..."],
   "Clear filters": ["絞り込みを解除", "필터 해제"],
   "What's Trending": ["人気のレシピ", "인기 레시피"],
-  "See trending recipes from NYT Cooking, AllRecipes, and Serious Eats": ["NYT Cooking、AllRecipes、Serious Eatsの人気レシピを表示", "NYT Cooking, AllRecipes, Serious Eats의 인기 레시피 보기"],
+  "See recipes from your Discover feed sources": ["設定した発見フィードのレシピを見る", "설정한 탐색 피드 사이트의 레시피 보기"],
   "Load Recipes": ["レシピを読み込む", "레시피 불러오기"],
   "new": ["新着", "신규"],
   "leaving soon": ["まもなく終了", "곧 종료"],

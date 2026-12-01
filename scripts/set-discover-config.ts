@@ -1,5 +1,5 @@
 // Overwrite the stored Discover config in KV with the current default
-// (NYT + RSS blog sources; AllRecipes/Serious Eats disabled).
+// (NYT + RSS recipe blogs, including Korean, Japanese and Filipino sources).
 // A stored discover_config overrides the code defaults in both config.ts and
 // feed.ts, so this is how you reset/seed it.
 //

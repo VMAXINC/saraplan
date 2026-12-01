@@ -2185,7 +2185,7 @@ export function Discover({
                 <p className="text-base font-semibold dark:text-stone-100">{t("What's Trending")}
                 </p>
                 <p className="text-sm text-stone-500 dark:text-stone-400">
-                  {t("See trending recipes from NYT Cooking, AllRecipes, and Serious Eats")}
+                  {t("See recipes from your Discover feed sources")}
                 </p>
                 <Button onClick={() => refreshFeed(true)} disabled={feedLoading}>
                   <RefreshCw className="w-4 h-4 mr-1.5" />{t("Load Recipes")}

@@ -65,10 +65,12 @@ describe("jetpack-recipe-directions", () => {
 });
 
 describe("Smitten Kitchen feed", () => {
-  test("default feed is the Atom URL", () => {
-    const sk = DEFAULT_DISCOVER_CONFIG.sources.find((s) => s.id === "smittenkitchen")!;
-    expect(sk.feedUrl).toBe("https://smittenkitchen.com/feed/atom/");
-    expect(SMITTEN_KITCHEN_FEED_URL).toBe(sk.feedUrl!);
+  test("default sources exclude the failed site", () => {
+    expect(DEFAULT_DISCOVER_CONFIG.sources.some((s) => s.id === "smittenkitchen")).toBe(false);
+    expect(DEFAULT_DISCOVER_CONFIG.sources.map((s) => s.id)).toEqual([
+      "nyt", "loveandlemons", "thekitchn", "pinchofyum", "bbcgoodfood",
+      "maangchi", "justonecookbook", "kawalingpinoy",
+    ]);
   });
 
   test("atom fixture parses to items", () => {
@@ -80,7 +82,7 @@ describe("Smitten Kitchen feed", () => {
 
   test("migration replaces the old saved feed URL once", () => {
     const saved = structuredClone(DEFAULT_DISCOVER_CONFIG);
-    saved.sources.find((s) => s.id === "smittenkitchen")!.feedUrl = "https://smittenkitchen.com/feed/";
+    saved.sources.push({ id: "smittenkitchen", label: "Smitten Kitchen", url: "https://smittenkitchen.com/", feedUrl: "https://smittenkitchen.com/feed/", enabled: true });
     const first = migrateDiscoverConfig(saved);
     expect(first.changed).toBe(true);
     expect(first.config.sources.find((s) => s.id === "smittenkitchen")!.feedUrl).toBe(SMITTEN_KITCHEN_FEED_URL);
@@ -89,7 +91,7 @@ describe("Smitten Kitchen feed", () => {
 
   test("migration leaves a user-customised feed URL alone", () => {
     const saved = structuredClone(DEFAULT_DISCOVER_CONFIG);
-    saved.sources.find((s) => s.id === "smittenkitchen")!.feedUrl = "https://example.com/my-feed";
+    saved.sources.push({ id: "smittenkitchen", label: "Smitten Kitchen", url: "https://smittenkitchen.com/", feedUrl: "https://example.com/my-feed", enabled: true });
     expect(migrateDiscoverConfig(saved).changed).toBe(false);
   });
 });

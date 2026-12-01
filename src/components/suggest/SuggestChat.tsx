@@ -807,7 +807,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                         <div className="py-1.5 pr-3 min-w-0 flex flex-col justify-center">
                           <p className="text-sm font-medium text-stone-900 dark:text-stone-100 line-clamp-1">{d.title}</p>
                           {d.source && (
-                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{d.source === "nyt" ? "NYT Cooking" : d.source === "allrecipes" ? "AllRecipes" : "Serious Eats"}</p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{d.url.match(/^https?:\/\/(?:www\.)?([^/]+)/)?.[1] ?? d.source}</p>
                           )}
                         </div>
                       </button>
