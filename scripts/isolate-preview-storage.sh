@@ -564,13 +564,24 @@ verify_auth() {
   local password="$1"
   if [[ -z "$PREVIEW_URL" ]]; then echo "::error::PREVIEW_URL is required for auth verification" >&2; exit 1; fi
   echo "GET ${PREVIEW_URL}/api/auth"
-  local preview_get
-  preview_get="$(curl -sS "${PREVIEW_URL}/api/auth")"
-  echo "preview GET: ${preview_get}"
-  if ! echo "$preview_get" | jq -e '.bookExists == false' >/dev/null; then
-    echo "::error::Preview GET /api/auth was not bookExists:false"
+  local preview_get preview_status response_file
+  response_file="$(mktemp)"
+  for attempt in {1..10}; do
+    preview_status="$(curl -sS -o "$response_file" -w '%{http_code}' "${PREVIEW_URL}/api/auth" || true)"
+    preview_get="$(cat "$response_file")"
+    if [[ "$preview_status" == "200" ]] && echo "$preview_get" | jq -e '.bookExists == false' >/dev/null 2>&1; then
+      break
+    fi
+    if [[ "$preview_get" == *"Deployment Not Found"* && "$attempt" -lt 10 ]]; then
+      sleep 3
+      continue
+    fi
+    rm -f "$response_file"
+    echo "::error::Preview GET /api/auth expected bookExists:false (HTTP ${preview_status})" >&2
     exit 1
-  fi
+  done
+  rm -f "$response_file"
+  echo "preview GET: bookExists=false"
 
   echo "POST ${PREVIEW_URL}/api/auth (password masked)"
   local preview_post
