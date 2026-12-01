@@ -19,11 +19,9 @@ Repo / branch base: VMAXINC/whisk, from main
 - `bun run deploy` succeeded, returning `https://247073e4.whisk-9dl.pages.dev`.
 
 ## Left / blockers
-- GitHub push to `VMAXINC/whisk` was rejected by automatic approval review because source transfer to that remote was not explicitly authorized; PR and merge remain pending approval. The direct Cloudflare Pages deployment and live browser verification succeeded.
+- GitHub push completed and PR opened: https://github.com/VMAXINC/whisk/pull/1. PR CI failed in preview storage provisioning because `scripts/isolate-preview-storage.sh` expects an outdated production KV binding; the actual binding matches `wrangler.toml`. Merge is pending a separate CI configuration fix. Direct Cloudflare Pages deployment and live browser verification succeeded.
 - Repository documentation names `whisk-15t.pages.dev` as production, while the existing user browser tab and current Wrangler deployment use `whisk-9dl.pages.dev`; the documented URL should be reviewed separately.
 - Separate `npx tsc --noEmit` was blocked by local npx path permissions; build's `tsc` step passed.
 
 ## Follow-up
 - Update the production URL in AGENTS.md if `whisk-9dl.pages.dev` is the canonical deployment.
-
-
