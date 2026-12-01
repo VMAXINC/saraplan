@@ -1,3 +1,4 @@
+import { useI18n } from "../../i18n";
 import { useState, useEffect, type FormEvent } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
@@ -53,6 +54,7 @@ export function Login({
   onSetPalette,
   onCompleteOnboarding,
 }: LoginProps) {
+  const { t: tr } = useI18n();
   const [screen, setScreen] = useState<Screen>("welcome");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -97,9 +99,9 @@ export function Login({
         <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 dark:bg-stone-950">
           <div className="w-full max-w-sm">
             <div className="text-center mb-10">
-              <h1 className="text-4xl font-bold text-orange-500 mb-2">Whisk</h1>
+              <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Whisk")}</h1>
               <p className="text-stone-600 dark:text-stone-400">
-                Your personal recipe book
+                {tr("Your personal recipe book")}
               </p>
             </div>
 
@@ -107,17 +109,17 @@ export function Login({
 
             <div className="space-y-3">
               <Button fullWidth onClick={() => setScreen("join")}>
-                Join This Book
+                {tr("Join This Book")}
               </Button>
               <p className="text-xs text-center text-stone-500 dark:text-stone-500">
-                Want your own book?{" "}
+                {tr("Want your own book?")}{" "}
                 <a
                   href="https://github.com/rsmedstad/whisk"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-orange-500 underline"
                 >
-                  Fork & deploy your own Whisk
+                  {tr("Fork & deploy your own Whisk")}
                 </a>
               </p>
             </div>
@@ -131,9 +133,9 @@ export function Login({
       <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 dark:bg-stone-950">
         <div className="w-full max-w-sm">
           <div className="text-center mb-10">
-            <h1 className="text-4xl font-bold text-orange-500 mb-2">Whisk</h1>
+            <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Whisk")}</h1>
             <p className="text-stone-600 dark:text-stone-400">
-              Your personal recipe book
+              {tr("Your personal recipe book")}
             </p>
           </div>
 
@@ -141,10 +143,10 @@ export function Login({
 
           <div className="space-y-3">
             <Button fullWidth onClick={() => setScreen("setup-info")}>
-              Set Up a New Book
+              {tr("Set Up a New Book")}
             </Button>
             <Button variant="secondary" fullWidth onClick={() => setScreen("join")}>
-              I Already Have a Book
+              {tr("I Already Have a Book")}
             </Button>
           </div>
         </div>
@@ -160,14 +162,14 @@ export function Login({
             onClick={() => setScreen("welcome")}
             className="flex items-center gap-1 text-stone-600 dark:text-stone-400 text-sm mb-6 min-h-11 -ml-2 px-2"
           >
-            <ChevronLeft className="w-4 h-4" /> Back
+            <ChevronLeft className="w-4 h-4" /> {tr("Back")}
           </button>
 
           <h1 className="text-2xl font-bold dark:text-stone-100 mb-2">
-            Set Up Your Book
+            {tr("Set Up Your Book")}
           </h1>
           <p className="text-sm text-stone-600 dark:text-stone-400 mb-6">
-            Deploy your own Whisk instance to get started.
+            {tr("Deploy your own Whisk instance to get started.")}
           </p>
 
           <Card>
@@ -176,22 +178,22 @@ export function Login({
                 <div className="flex gap-3 items-start">
                   <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">1</span>
                   <div>
-                    <p className="text-sm font-medium dark:text-stone-200">Fork & deploy</p>
-                    <p className="text-xs text-stone-600 dark:text-stone-400">Fork the Whisk repo and deploy to Cloudflare Pages</p>
+                    <p className="text-sm font-medium dark:text-stone-200">{tr("Fork & deploy")}</p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400">{tr("Fork the Whisk repo and deploy to Cloudflare Pages")}</p>
                   </div>
                 </div>
                 <div className="flex gap-3 items-start">
                   <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">2</span>
                   <div>
-                    <p className="text-sm font-medium dark:text-stone-200">Set your password</p>
-                    <p className="text-xs text-stone-600 dark:text-stone-400">Add APP_SECRET as an environment variable</p>
+                    <p className="text-sm font-medium dark:text-stone-200">{tr("Set your password")}</p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400">{tr("Add APP_SECRET as an environment variable")}</p>
                   </div>
                 </div>
                 <div className="flex gap-3 items-start">
                   <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">3</span>
                   <div>
-                    <p className="text-sm font-medium dark:text-stone-200">Add AI keys (optional)</p>
-                    <p className="text-xs text-stone-600 dark:text-stone-400">Add keys for any AI provider — features enable automatically. Supports Groq, OpenAI, Anthropic, Google Gemini, xAI, and more</p>
+                    <p className="text-sm font-medium dark:text-stone-200">{tr("Add AI keys (optional)")}</p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400">{tr("Add keys for any AI provider — features enable automatically. Supports Groq, OpenAI, Anthropic, Google Gemini, xAI, and more")}</p>
                   </div>
                 </div>
               </div>
@@ -205,14 +207,14 @@ export function Login({
               rel="noopener noreferrer"
             >
               <Button fullWidth>
-                View Setup Guide on GitHub
+                {tr("View Setup Guide on GitHub")}
               </Button>
             </a>
             <Button variant="secondary" fullWidth onClick={() => setScreen("join")}>
-              I've already deployed — sign in
+              {tr("I've already deployed — sign in")}
             </Button>
             <p className="text-xs text-center text-stone-600 dark:text-stone-400">
-              After setup, use the Share button in Settings to share your book URL and password with household members so they can join
+              {tr("After setup, use the Share button in Settings to share your book URL and password with household members so they can join")}
             </p>
           </div>
         </div>
@@ -228,23 +230,23 @@ export function Login({
           onClick={() => setScreen("welcome")}
           className="flex items-center gap-1 text-stone-500 dark:text-stone-400 text-sm mb-6"
         >
-          <ChevronLeft className="w-4 h-4" /> Back
+          <ChevronLeft className="w-4 h-4" /> {tr("Back")}
         </button>
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold dark:text-stone-100 mb-2">
-            Join a Book
+            {tr("Join a Book")}
           </h1>
           <p className="text-sm text-stone-600 dark:text-stone-400">
-            Enter your name and the password shared by your book owner
+            {tr("Enter your name and the password shared by your book owner")}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="Your Name"
+            label={tr("Your Name")}
             type="text"
-            placeholder="e.g. Alex"
+            placeholder={tr("e.g. Alex")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoFocus
@@ -256,13 +258,13 @@ export function Login({
               htmlFor="book-password"
               className="block text-sm font-medium text-stone-700 dark:text-stone-300"
             >
-              Book Password
+              {tr("Book Password")}
             </label>
             <div className="relative">
               <Input
                 id="book-password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Book password"
+                placeholder={tr("Book password")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
@@ -273,7 +275,7 @@ export function Login({
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 flex items-center justify-center w-11 text-stone-500 dark:text-stone-400"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={tr(showPassword ? "Hide password" : "Show password")}
               >
                 {showPassword ? (
                   <EyeSlash className="w-5 h-5" />
@@ -285,11 +287,11 @@ export function Login({
           </div>
 
           {error && (
-            <p className="text-sm text-red-500 text-center" role="alert">{error}</p>
+            <p className="text-sm text-red-500 text-center" role="alert">{tr(error)}</p>
           )}
 
           <Button type="submit" fullWidth disabled={isLoading || !password.trim() || !name.trim()}>
-            {isLoading ? "Joining..." : "Join Book"}
+            {tr(isLoading ? "Joining..." : "Join Book")}
           </Button>
         </form>
       </div>
@@ -314,6 +316,7 @@ function OnboardingScreen({
   onSetPalette?: (palette: ThemePalette) => void;
   onComplete: (prefs: OnboardingPrefs) => void;
 }) {
+  const { t: tr } = useI18n();
   const [units, setUnits] = useState<OnboardingPrefs["units"]>("imperial");
   const [showGrams, setShowGrams] = useState(true);
   const handleThemeChange = (t: AppSettings["theme"]) => {
@@ -325,10 +328,10 @@ function OnboardingScreen({
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-1">
-            Welcome, {userName}!
+            {tr("Welcome, {name}!", { name: userName })}
           </h1>
           <p className="text-sm text-stone-600 dark:text-stone-400">
-            Let's personalize your experience
+            {tr("Let's personalize your experience")}
           </p>
         </div>
 
@@ -337,7 +340,7 @@ function OnboardingScreen({
             {/* Theme */}
             <div>
               <label className="text-sm font-medium text-stone-700 dark:text-stone-200 block mb-2">
-                Theme
+                {tr("Theme")}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["system", "light", "dark"] as const).map((t) => (
@@ -349,7 +352,7 @@ function OnboardingScreen({
                       currentTheme === t ? activeClass : inactiveClass
                     }`}
                   >
-                    {t}
+                    {tr(t)}
                   </button>
                 ))}
               </div>
@@ -360,7 +363,7 @@ function OnboardingScreen({
                   currentPalette === "seasonal" ? activeClass : inactiveClass
                 }`}
               >
-                Seasonal colors
+                {tr("Seasonal colors")}
               </button>
               {currentPalette === "seasonal" && (() => {
                 const accent = getSeasonalAccent();
@@ -368,7 +371,7 @@ function OnboardingScreen({
                 const name = ACCENT_LABELS[accent] ?? "Auto";
                 return (
                   <p className="mt-2 text-xs text-stone-600 dark:text-stone-400">
-                    {symbol} Currently: {name}. Changes automatically.
+                    {symbol} {tr("Currently: {name}. Changes automatically.", { name: tr(name) })}
                   </p>
                 );
               })()}
@@ -377,7 +380,7 @@ function OnboardingScreen({
             {/* Units */}
             <div>
               <label className="text-sm font-medium text-stone-700 dark:text-stone-200 block mb-2">
-                Measurements
+                {tr("Measurements")}
               </label>
               <div className="flex gap-2">
                 {(["imperial", "metric"] as const).map((u) => (
@@ -389,7 +392,7 @@ function OnboardingScreen({
                       units === u ? activeClass : inactiveClass
                     }`}
                   >
-                    {u}
+                    {tr(u)}
                   </button>
                 ))}
               </div>
@@ -399,17 +402,17 @@ function OnboardingScreen({
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-sm font-medium text-stone-700 dark:text-stone-200">
-                  Show gram weights
+                  {tr("Show gram weights")}
                 </span>
                 <p className="text-xs text-stone-600 dark:text-stone-400">
-                  Display grams alongside volume
+                  {tr("Display grams alongside volume")}
                 </p>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={showGrams}
-                aria-label="Show gram weights"
+                aria-label={tr("Show gram weights")}
                 onClick={() => setShowGrams(!showGrams)}
                 className={`relative w-12 h-7 rounded-full transition-colors ${
                   showGrams ? "bg-orange-500" : "bg-stone-300 dark:bg-stone-600"
@@ -431,7 +434,7 @@ function OnboardingScreen({
             fullWidth
             onClick={() => onComplete({ units, showGrams })}
           >
-            Get Started
+            {tr("Get Started")}
           </Button>
         </div>
       </div>

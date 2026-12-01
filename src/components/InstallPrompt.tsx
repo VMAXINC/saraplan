@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { useState, useEffect } from "react";
 import { Card } from "./ui/Card";
 import { Button } from "./ui/Button";
@@ -65,6 +66,7 @@ function VerticalDotsIcon() {
 }
 
 export function InstallPrompt() {
+  const { t: tr } = useI18n();
   const [platform, setPlatform] = useState<Platform>("desktop");
   const [deferredPrompt, setDeferredPrompt] = useState<Event | null>(null);
 
@@ -94,10 +96,10 @@ export function InstallPrompt() {
         <div className="space-y-2">
           <div>
             <p className="text-sm font-semibold dark:text-stone-100">
-              Install Whisk
+              {tr("Install Whisk")}
             </p>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              Works offline, launches full-screen, and feels like a native app
+              {tr("Works offline, launches full-screen, and feels like a native app")}
             </p>
           </div>
 
@@ -105,22 +107,22 @@ export function InstallPrompt() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
                 <span className="font-mono text-xs bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded shrink-0">1</span>
-                <span>Tap <EllipsisIcon /> near the address bar</span>
+                <span>{tr("Tap the menu by the address bar")} <EllipsisIcon /></span>
               </div>
               <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
                 <span className="font-mono text-xs bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded shrink-0">2</span>
-                <span>Tap <ShareIcon /> <strong>Share</strong></span>
+                <span>{tr("Tap Share")} <ShareIcon /></span>
               </div>
               <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
                 <span className="font-mono text-xs bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded shrink-0">3</span>
-                <span>Tap <AddToHomeIcon /> <strong>Add to Home Screen</strong></span>
+                <span>{tr("Tap Add to Home Screen")} <AddToHomeIcon /></span>
               </div>
             </div>
           )}
 
           {platform === "android" && deferredPrompt && (
             <Button size="sm" onClick={handleInstall}>
-              Add to Home Screen
+              {tr("Add to Home Screen")}
             </Button>
           )}
 
@@ -128,11 +130,11 @@ export function InstallPrompt() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
                 <span className="font-mono text-xs bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded shrink-0">1</span>
-                <span>Tap <VerticalDotsIcon /> in the top right corner</span>
+                <span>{tr("Tap the top-right menu")} <VerticalDotsIcon /></span>
               </div>
               <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-300">
                 <span className="font-mono text-xs bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded shrink-0">2</span>
-                <span>Tap <AddToHomeIcon /> <strong>Add to Home screen</strong> or <strong>Install app</strong></span>
+                <span>{tr("Tap Add to Home Screen or Install app")} <AddToHomeIcon /></span>
               </div>
             </div>
           )}

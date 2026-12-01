@@ -3,6 +3,7 @@ import type { CookingTimer } from "../../types";
 import { formatTimerDisplay } from "../../lib/utils";
 import { classNames } from "../../lib/utils";
 import { Stopwatch, ChevronUp, ChevronDown } from "./Icon";
+import { useI18n } from "../../i18n";
 
 interface TimerBarProps {
   timers: CookingTimer[];
@@ -19,6 +20,7 @@ export function TimerBar({
   onCancel,
   onDismissCompleted,
 }: TimerBarProps) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
   const active = timers.filter((t) => t.isRunning);
@@ -46,16 +48,16 @@ export function TimerBar({
         <span className="flex items-center gap-2">
           <Stopwatch className="w-4 h-4" />
           {active.length > 0
-            ? `${active.length} timer${active.length > 1 ? "s" : ""} running`
+            ? t(active.length === 1 ? "{count} timer running" : "{count} timers running", { count: active.length })
             : completed.length > 0
-              ? "Timer done!"
-              : `${paused.length} paused`}
+              ? t("Timer done!")
+              : t("{count} paused", { count: paused.length })}
         </span>
         <span className="flex items-center gap-2">
           {displayTimer && (
             <span className="font-mono">
               {displayTimer.completedAt
-                ? "Done!"
+                ? t("Done!")
                 : formatTimerDisplay(displayTimer.remainingSeconds)}
             </span>
           )}
@@ -91,7 +93,7 @@ export function TimerBar({
                 </div>
                 <span className="font-mono text-sm tabular-nums dark:text-stone-300">
                   {timer.completedAt
-                    ? "Done!"
+                    ? t("Done!")
                     : formatTimerDisplay(timer.remainingSeconds)}
                 </span>
                 <div className="flex gap-1">
@@ -105,13 +107,13 @@ export function TimerBar({
                         }
                         className="px-2 py-1 text-xs rounded bg-stone-100 dark:bg-stone-800 dark:text-stone-300"
                       >
-                        {timer.isRunning ? "Pause" : "Resume"}
+                        {timer.isRunning ? t("Pause") : t("Resume")}
                       </button>
                       <button
                         onClick={() => onCancel(timer.id)}
                         className="px-2 py-1 text-xs rounded bg-stone-100 text-red-600 dark:bg-stone-800"
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
                     </>
                   )}
@@ -123,7 +125,7 @@ export function TimerBar({
                 onClick={onDismissCompleted}
                 className="w-full text-center text-sm text-orange-600 dark:text-orange-400 py-1"
               >
-                Dismiss completed
+                {t("Dismiss completed")}
               </button>
             )}
           </div>

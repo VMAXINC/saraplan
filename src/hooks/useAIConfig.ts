@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "../lib/api";
+import { translateCurrent } from "../i18n/translate";
 import { getLocal, setLocal } from "../lib/cache";
 import type { AIConfig, AIConfigResponse, AIAvailableProvider } from "../types";
 
@@ -40,7 +41,7 @@ export function useAIConfig(): UseAIConfigReturn {
         }
       })
       .catch(() => {
-        setError("Failed to load AI configuration");
+        setError(translateCurrent("Failed to load AI configuration"));
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -59,7 +60,7 @@ export function useAIConfig(): UseAIConfigReturn {
       setLocal(CACHE_KEY, { config: newConfig, providers: cached?.providers ?? providers });
       return true;
     } catch {
-      setError("Failed to save AI configuration");
+      setError(translateCurrent("Failed to save AI configuration"));
       return false;
     } finally {
       setIsSaving(false);

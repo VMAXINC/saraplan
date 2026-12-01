@@ -1,3 +1,4 @@
+import { useI18n } from "../../i18n";
 import { useState, type FormEvent } from "react";
 import { api, setToken } from "../../lib/api";
 import { XMark, Lock, Eye, EyeSlash } from "../ui/Icon";
@@ -15,6 +16,7 @@ interface AdminLoginModalProps {
  * sees demo restrictions. Rate-limited at the auth endpoint.
  */
 export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalProps) {
+  const { t: tr } = useI18n();
   const [password, setPassword] = useState("");
   const [name, setName] = useState(() => localStorage.getItem("whisk_display_name") ?? "");
   const [showPassword, setShowPassword] = useState(false);
@@ -64,12 +66,12 @@ export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalPro
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Lock className="w-5 h-5 text-stone-500 dark:text-stone-400" />
-            <h2 className="text-lg font-bold dark:text-stone-100">Admin access</h2>
+            <h2 className="text-lg font-bold dark:text-stone-100">{tr("Admin access")}</h2>
           </div>
           <button
             onClick={onClose}
             className="p-1 -mr-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
-            aria-label="Close"
+            aria-label={tr("Close")}
           >
             <XMark className="w-5 h-5" />
           </button>
@@ -78,20 +80,20 @@ export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalPro
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">
-              Name
+              {tr("Name")}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
+              placeholder={tr("Your name")}
               autoComplete="given-name"
               className="w-full rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-3 py-2 text-sm dark:text-stone-100 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">
-              Admin password
+              {tr("Admin password")}
             </label>
             <div className="relative">
               <input
@@ -107,7 +109,7 @@ export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalPro
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 flex items-center justify-center w-11 text-stone-500 dark:text-stone-400"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={tr(showPassword ? "Hide password" : "Show password")}
               >
                 {showPassword ? (
                   <EyeSlash className="w-5 h-5" />
@@ -120,7 +122,7 @@ export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalPro
 
           {error && (
             <p className="text-xs text-red-500" role="alert">
-              {error}
+              {tr(error)}
             </p>
           )}
 
@@ -129,7 +131,7 @@ export function AdminLoginModal({ open, onClose, onSuccess }: AdminLoginModalPro
             disabled={isSubmitting || !password.trim()}
             className="w-full rounded-lg bg-orange-500 hover:bg-orange-600 disabled:bg-stone-300 dark:disabled:bg-stone-700 text-white font-medium py-2.5 text-sm transition-colors"
           >
-            {isSubmitting ? "Signing in..." : "Unlock admin mode"}
+            {tr(isSubmitting ? "Signing in..." : "Unlock admin mode")}
           </button>
         </form>
       </div>

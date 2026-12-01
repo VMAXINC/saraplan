@@ -241,6 +241,9 @@ export function useMealPlan() {
   const getWeekHistory = useCallback(
     (count: number): { id: string; dateRange: string; mealCount: number; completionRate: number }[] => {
       const history: { id: string; dateRange: string; mealCount: number; completionRate: number }[] = [];
+      const language = document.documentElement.lang;
+      const locale = language === "ja" ? "ja-JP" : language === "ko" ? "ko-KR" : "en-US";
+      const formatDate = new Intl.DateTimeFormat(locale, { year: "2-digit", month: "numeric", day: "numeric" });
       const now = new Date();
       for (let i = 1; i <= count; i++) {
         const d = new Date(now);
@@ -252,7 +255,7 @@ export function useMealPlan() {
           const completed = cached.meals.filter((m) => m.completed).length;
           history.push({
             id: wId,
-            dateRange: `${weekDates[0]} – ${weekDates[weekDates.length - 1]}`,
+            dateRange: `${formatDate.format(new Date(`${weekDates[0]}T00:00:00`))} – ${formatDate.format(new Date(`${weekDates[weekDates.length - 1]}T00:00:00`))}`,
             mealCount: cached.meals.length,
             completionRate: cached.meals.length > 0 ? completed / cached.meals.length : 0,
           });

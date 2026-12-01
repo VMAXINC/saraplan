@@ -12,8 +12,9 @@ import { Button } from "../ui/Button";
 
 import { FirstRunGuide } from "./FirstRunGuide";
 import { CarouselRow } from "../ui/CarouselRow";
-import { WhiskLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays, Sun, Moon } from "../ui/Icon";
+import { WhiskLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays, Sun, Moon, Globe } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
+import { useI18n } from "../../i18n";
 
 type SortOption = "recent" | "alpha" | "cookTime" | "lastViewed" | "category" | "mostCooked" | "simple";
 
@@ -43,6 +44,24 @@ export function RecipeList({
   isDemoRestricted,
 }: RecipeListProps) {
   const navigate = useNavigate();
+  const { language, setLanguage, t } = useI18n();
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const languageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!languageOpen) return;
+    const close = (event: PointerEvent) => {
+      if (!languageRef.current?.contains(event.target as Node)) setLanguageOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLanguageOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [languageOpen]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Restore filter/sort state from sessionStorage on mount
@@ -236,11 +255,11 @@ export function RecipeList({
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm dark:bg-stone-950/95 border-b border-stone-200 dark:border-stone-800 px-4 pt-[var(--sat)] wk-header-decor relative">
         <div className="flex items-center justify-between py-3">
-          <button onClick={() => navigate("/settings")} title="Settings" className="flex items-center gap-1.5">
+          <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
             <span className="text-lg font-bold text-orange-500">W</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
-            <h1 className="text-lg font-bold dark:text-stone-100">Recipes</h1>
+            <h1 className="text-lg font-bold dark:text-stone-100">{t("Recipes")}</h1>
           </button>
           <div className="flex items-center gap-1">
             <button
@@ -255,14 +274,14 @@ export function RecipeList({
                   ? "text-orange-500 ring-1 ring-orange-300 dark:ring-orange-700"
                   : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
               )}
-              title="Search recipes"
+              title={t("Search recipes")}
             >
               {searchOpen ? <XMark className="w-5 h-5" /> : <MagnifyingGlass className="w-5 h-5" />}
             </button>
             <button
               onClick={() => navigate("/recipes/new")}
               className="p-1.5 rounded-lg relative transition-all text-stone-400 hover:text-orange-500 active:bg-orange-100 active:text-orange-600 active:ring-1 active:ring-orange-300 dark:text-stone-500 dark:hover:text-orange-400 dark:active:bg-orange-950 dark:active:text-orange-400 dark:active:ring-orange-700"
-              title="Add recipe"
+              title={t("Add recipe")}
             >
               <Plus className="w-6 h-6" strokeWidth={2.5} />
             </button>
@@ -275,6 +294,29 @@ export function RecipeList({
             >
               {resolvedTheme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
+            <div ref={languageRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setLanguageOpen((open) => !open)}
+                className="inline-flex items-center gap-0.5 rounded-lg px-1.5 py-2 text-stone-500 hover:text-orange-500 dark:text-stone-400 dark:hover:text-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                aria-label={t("Language")}
+                aria-expanded={languageOpen}
+                aria-haspopup="true"
+                title={t("Language")}
+              >
+                <Globe className="h-4 w-4" />
+                <span className="text-[10px] font-semibold">{language.toUpperCase()}</span>
+              </button>
+              {languageOpen && (
+                <div className="absolute right-0 top-full z-50 mt-1 min-w-32 rounded-lg border border-stone-200 bg-white p-1 shadow-lg dark:border-stone-700 dark:bg-stone-900">
+                  {([["en", "English"], ["ja", "日本語"], ["ko", "한국어"]] as const).map(([code, label]) => (
+                    <button key={code} type="button" onClick={() => { setLanguage(code); setLanguageOpen(false); }} className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-stone-700 hover:bg-orange-50 dark:text-stone-200 dark:hover:bg-stone-800" aria-current={language === code ? "true" : undefined}>
+                      {label}{language === code && <Check className="h-4 w-4 text-orange-500" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -286,7 +328,7 @@ export function RecipeList({
                 ref={searchInputRef}
                 type="search"
                 enterKeyHint="search"
-                placeholder="Search recipes..."
+                placeholder={t("Search recipes...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLElement).blur(); }}
@@ -315,7 +357,7 @@ export function RecipeList({
                 ? "text-red-500 bg-red-50 dark:bg-red-950/50"
                 : "text-stone-400 hover:text-red-400 dark:text-stone-500 dark:hover:text-red-400"
             )}
-            title={favoritesOnly ? "Show all recipes" : "Show favorites only"}
+            title={t(favoritesOnly ? "Show all recipes" : "Show favorites only")}
           >
             {favoritesOnly ? <HeartFilled className="w-5 h-5" /> : <Heart className="w-5 h-5" />}
           </button>
@@ -332,7 +374,7 @@ export function RecipeList({
                 }
               }}
               className="p-1.5 text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200 transition-colors"
-              title={`Sort: ${({ category: "Category", recent: "Recent", alpha: "A-Z", cookTime: "Cook time", mostCooked: "Most cooked", lastViewed: "Last viewed", simple: "Simple first" } as Record<SortOption, string>)[sort]}`}
+              title={t("Sort: {option}", { option: t(({ category: "Category", recent: "Recent", alpha: "A-Z", cookTime: "Cook time", mostCooked: "Most cooked", lastViewed: "Last viewed", simple: "Simple first" } as Record<SortOption, string>)[sort]) })}
             >
               <ArrowUpDown className="w-4.5 h-4.5" />
             </button>
@@ -368,7 +410,7 @@ export function RecipeList({
                         : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   )}
                 >
-                  {group.label}{activeCount > 0 && ` (${activeCount})`}
+                  {t(group.label)}{activeCount > 0 && ` (${activeCount})`}
                   <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === group.key && "rotate-180")} />
                 </button>
               </div>
@@ -404,8 +446,8 @@ export function RecipeList({
             >
               <Clock className="w-3 h-3" />
               {maxTime != null
-                ? TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time"
-                : "Time"}
+                ? t(TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time")
+                : t("Time")}
               <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "time" && "rotate-180")} />
             </button>
           </div>
@@ -439,7 +481,7 @@ export function RecipeList({
                         : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   )}
                 >
-                  {group.label}{activeCount > 0 && ` (${activeCount})`}
+                  {t(group.label)}{activeCount > 0 && ` (${activeCount})`}
                   <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === group.key && "rotate-180")} />
                 </button>
               </div>
@@ -484,7 +526,7 @@ export function RecipeList({
                             : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                         )}
                       >
-                        {label}
+                        {t(label)}
                         {sort === value && <Check className="w-4 h-4 text-orange-500" />}
                       </button>
                     ))
@@ -506,7 +548,7 @@ export function RecipeList({
                                   : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                               )}
                             >
-                              {range.label}
+                              {t(range.label)}
                               {isActive && <Check className="w-4 h-4 text-orange-500" />}
                             </button>
                           );
@@ -525,7 +567,7 @@ export function RecipeList({
                                 : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                             )}
                           >
-                            {tag}
+                            {t(tag)}
                             {isActive && <Check className="w-4 h-4 text-orange-500" />}
                           </button>
                         );
@@ -545,7 +587,7 @@ export function RecipeList({
                   onClick={() => toggleTag(tag)}
                   className="wk-pill inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300 capitalize"
                 >
-                  {tag}
+                  {t(tag)}
                   <XMark className="w-3 h-3" />
                 </button>
               ))}
@@ -554,7 +596,7 @@ export function RecipeList({
               onClick={() => setSelectedTags([])}
               className="wk-pill inline-flex items-center rounded-full border border-stone-300 px-2.5 py-0.5 text-xs font-medium text-stone-500 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-400 dark:hover:bg-stone-800 shrink-0 transition-colors"
             >
-              Clear all
+              {t("Clear all")}
             </button>
           </div>
         )}
@@ -569,25 +611,25 @@ export function RecipeList({
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
                 <span className="inline-block text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-[0.12em] mb-1">
-                  Live Demo
+                  {t("Live Demo")}
                 </span>
                 <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 leading-tight">
-                  Welcome to Whisk
+                  {t("Welcome to Whisk")}
                 </h2>
               </div>
               <button
                 onClick={dismissWelcome}
                 className="text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 shrink-0 -mt-1 p-1"
-                aria-label="Dismiss"
+                aria-label={t("Dismiss")}
               >
                 <XMark className="w-5 h-5" />
               </button>
             </div>
             <p className="text-sm text-stone-700 dark:text-stone-300 mb-3">
-              A personal recipe manager PWA — browse recipes, chat with AI, plan meals, and more. Feel free to click around: any changes you make live only in your browser and reset on refresh.
+              {t("A personal recipe manager PWA — browse recipes, chat with AI, plan meals, and more. Feel free to click around: any changes you make live only in your browser and reset on refresh.")}
             </p>
             <p className="text-xs text-stone-500 dark:text-stone-400 mb-3">
-              Some admin-only features are locked (look for the lock icon). For the full experience, set up your own instance.
+              {t("Some admin-only features are locked (look for the lock icon). For the full experience, set up your own instance.")}
             </p>
             <a
               href="https://github.com/rsmedstad/whisk"
@@ -595,7 +637,7 @@ export function RecipeList({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium px-3 py-2 transition-colors"
             >
-              Fork &amp; deploy your own
+              {t("Fork & deploy your own")}
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
@@ -603,20 +645,20 @@ export function RecipeList({
         {showWelcome && !isDemoRestricted && (
           <div className="mx-4 mb-4 rounded-xl border border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/40 p-4">
             <div className="flex items-start justify-between gap-2 mb-3">
-              <h2 className="font-semibold text-stone-800 dark:text-stone-100">Welcome to Whisk</h2>
+              <h2 className="font-semibold text-stone-800 dark:text-stone-100">{t("Welcome to Whisk")}</h2>
               <button onClick={dismissWelcome} className="text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 shrink-0 -mt-0.5">
                 <XMark className="w-4 h-4" />
               </button>
             </div>
             <ul className="space-y-1.5 text-sm text-stone-600 dark:text-stone-400 mb-3">
-              <li><span className="font-medium text-stone-700 dark:text-stone-300">Recipes</span> — your saved collection; search, filter, and cook.</li>
-              <li><span className="font-medium text-stone-700 dark:text-stone-300">Discover</span> — browse trending recipes from top food sites.</li>
-              <li><span className="font-medium text-stone-700 dark:text-stone-300">Ask</span> — AI chat for meal ideas, substitutions, and cooking help.</li>
-              <li><span className="font-medium text-stone-700 dark:text-stone-300">Plan</span> — schedule meals for the week.</li>
-              <li><span className="font-medium text-stone-700 dark:text-stone-300">List</span> — smart shopping list, auto-organized by category.</li>
+              <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("Recipes")}</span> {t("— your saved collection; search, filter, and cook.")}</li>
+              <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("Discover")}</span> {t("— browse trending recipes from top food sites.")}</li>
+              <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("Ask")}</span> {t("— AI chat for meal ideas, substitutions, and cooking help.")}</li>
+              <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("Plan")}</span> {t("— schedule meals for the week.")}</li>
+              <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("List")}</span> {t("— smart shopping list, auto-organized by category.")}</li>
             </ul>
             <p className="text-xs text-stone-500 dark:text-stone-500">
-              Tap the Whisk logo (top left) to access Settings — theme, units, AI, and more.
+              {t("Tap the Whisk logo (top left) to access Settings — theme, units, AI, and more.")}
             </p>
           </div>
         )}
@@ -626,8 +668,8 @@ export function RecipeList({
           <div className="px-4">
             <EmptyState
               icon={<WhiskLogo className="w-12 h-12" />}
-              title="No results"
-              description="Try a different search or filter"
+              title={t("No results")}
+              description={t("Try a different search or filter")}
             />
           </div>
         ) : groupedRecipes ? (
@@ -641,7 +683,7 @@ export function RecipeList({
                     : "text-stone-500 dark:text-orange-300/50"
                 )}>
                   {group.label === "Favorites" && <HeartFilled className="w-3.5 h-3.5" />}
-                  {group.label}
+                  {t(group.label)}
                   <span className="text-xs font-normal text-stone-400 dark:text-stone-500 ml-1.5">
                     {group.recipes.length}
                   </span>
@@ -740,8 +782,9 @@ function RecipeCard({
   onToggleFavorite: () => void;
   onToggleWantToMake: () => void;
 }) {
+  const { language, t } = useI18n();
   const isDrinks = recipe.tags.includes("drinks");
-  const totalTime = isDrinks ? null : formatTotalTime(recipe.prepTime, recipe.cookTime);
+  const totalTime = isDrinks ? null : formatTotalTime(recipe.prepTime, recipe.cookTime, language);
   const isAlcoholic = isDrinks && (ALCOHOLIC_KEYWORDS.test(recipe.title) || (recipe.spirits && recipe.spirits.length > 0));
   // Food cards show no tag line (matches Discover); drinks keep a one-word label.
   const drinkLabel = isDrinks ? (isAlcoholic ? "Alcoholic" : "Non-Alcoholic") : null;
@@ -766,7 +809,7 @@ function RecipeCard({
             onToggleWantToMake();
           }}
           className="absolute top-1.5 left-1.5 p-1.5 rounded-full bg-black/30 backdrop-blur-sm"
-          title={isPlanned ? "Planned this week" : recipe.wantToMake ? "Remove from Want to Make" : "Want to Make"}
+          title={t(isPlanned ? "Planned this week" : recipe.wantToMake ? "Remove from Want to Make" : "Want to Make")}
         >
           <CalendarDays className={classNames("w-5 h-5", recipe.wantToMake || isPlanned ? "text-orange-400" : "text-white/80")} />
         </button>
@@ -793,7 +836,7 @@ function RecipeCard({
             {recipe.title}
           </h4>
           {drinkLabel && (
-            <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">{drinkLabel}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">{t(drinkLabel)}</p>
           )}
         </div>
 
@@ -812,7 +855,7 @@ function RecipeCard({
             return (
               <span
                 className="flex items-center gap-1 text-amber-500"
-                title={isSource ? `Source rating${recipe.sourceRatingCount ? ` (${recipe.sourceRatingCount})` : ""}` : "Our rating"}
+                title={isSource ? t("Source rating{count}", { count: recipe.sourceRatingCount ? ` (${recipe.sourceRatingCount})` : "" }) : t("Our rating")}
               >
                 <svg className={classNames("w-3.5 h-3.5", isSource ? "fill-none stroke-amber-400" : "fill-amber-400")} viewBox="0 0 24 24" strokeWidth={2}><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" /></svg>
                 {ratingValue}
@@ -820,7 +863,7 @@ function RecipeCard({
             );
           })()}
           {recipe.cookedCount != null && recipe.cookedCount > 0 && (
-            <span className="flex items-center gap-1 text-green-500" title={`Made ${recipe.cookedCount} time${recipe.cookedCount !== 1 ? "s" : ""}`}>
+            <span className="flex items-center gap-1 text-green-500" title={t("Made {count} times", { count: recipe.cookedCount })}>
               <Check className="w-3.5 h-3.5" /> {recipe.cookedCount}
             </span>
           )}

@@ -1,4 +1,5 @@
 import { useKeyboard } from "../../hooks/useKeyboard";
+import { useI18n } from "../../i18n";
 import { XMark } from "../ui/Icon";
 import type { PendingImport } from "../../types";
 
@@ -10,6 +11,7 @@ interface PendingImportBannerProps {
 
 export function PendingImportBanner({ pending, onFinish, onDismiss }: PendingImportBannerProps) {
   const { isKeyboardOpen } = useKeyboard();
+  const { t } = useI18n();
   if (isKeyboardOpen) return null;
   return (
     <div
@@ -22,20 +24,20 @@ export function PendingImportBanner({ pending, onFinish, onDismiss }: PendingImp
           onClick={onFinish}
           className="flex-1 min-w-0 text-left text-sm text-stone-800 dark:text-stone-100"
         >
-          Finish importing <span className="font-semibold">{pending.title}</span>?
+          {t("Finish importing {title}?", { title: pending.title })}
         </button>
         <button
           type="button"
           onClick={onFinish}
           className="shrink-0 text-xs font-medium text-orange-700 dark:text-orange-300 underline"
         >
-          Finish
+          {t("Finish")}
         </button>
         <button
           type="button"
           onClick={onDismiss}
           className="p-1 -mr-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
-          aria-label="Dismiss"
+          aria-label={t("Dismiss")}
         >
           <XMark className="w-4 h-4" />
         </button>

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import type { AppSettings, AppStyle, ThemePalette, AICapabilities, Recipe, RecipeIndexEntry, DiscoverConfig, DiscoverSourceConfig } from "../types";
@@ -88,19 +89,18 @@ const ACCENT_COLORS: Record<string, string[]> = {
 const MIN_VISIBLE_WITH_IMAGE = 12;
 
 /** Compact relative time for source-health lines ("3h ago", "2d ago") */
-function relativeTime(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  if (!Number.isFinite(ms) || ms < 0) return "just now";
-  const mins = Math.floor(ms / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+function relativeTime(iso: string, language: string): string {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto", style: "narrow" });
+  if (!Number.isFinite(minutes) || minutes < 1) return relative.format(0, "minute");
+  if (minutes < 60) return relative.format(-minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return relative.format(-hours, "hour");
+  return relative.format(-Math.floor(hours / 24), "day");
 }
 
 export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverride, onSetAccent, style, onSetStyle, onLogout, capabilities, isDemoRestricted = false, onOpenAdminLogin }: SettingsProps) {
+  const { t: tr, language } = useI18n();
   const aiConfig = useAIConfig();
   const hh = useHousehold();
   const navigate = useNavigate();
@@ -336,7 +336,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      alert("Export failed. Please try again.");
+      alert(tr("Export failed. Please try again."));
     } finally {
       setIsExporting(false);
     }
@@ -366,13 +366,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
         const data = JSON.parse(reader.result as string) as Record<string, unknown>;
         const recipes = (data.recipes ?? []) as Record<string, unknown>[];
         if (!Array.isArray(recipes) || recipes.length === 0) {
-          alert("No recipes found in this file.");
+          alert(tr("No recipes found in this file."));
           return;
         }
         setImportFile({ recipes, name: file.name });
         setImportProgress(null);
       } catch {
-        alert("Could not read this file. Make sure it's a valid Whisk export.");
+        alert(tr("Could not read this file. Make sure it's a valid Whisk export."));
       }
     };
     reader.readAsText(file);
@@ -389,14 +389,14 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             onClick={() => navigate(-1)}
             className="flex items-center gap-1 text-stone-600 dark:text-stone-400 text-sm font-medium"
           >
-            <ChevronLeft className="w-4 h-4" /> Back
+            <ChevronLeft className="w-4 h-4" /> {tr("Back")}
           </button>
-          <h1 className="text-xl font-bold dark:text-stone-100">Settings</h1>
+          <h1 className="text-xl font-bold dark:text-stone-100">{tr("Settings")}</h1>
           {!isDemoRestricted && (
             <button
               onClick={() => setShowShareModal(true)}
               className="ml-auto p-2 text-stone-400 hover:text-orange-500 dark:text-stone-500 dark:hover:text-orange-400 transition-colors"
-              title="Invite to recipe book"
+              title={tr("Invite to recipe book")}
             >
               <Share className="w-5 h-5" />
             </button>
@@ -419,7 +419,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   : "border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-300"
               )}
             >
-              {tab.label}
+              {tr(tab.label)}
             </button>
           ))}
         </div>
@@ -432,12 +432,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Theme */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Appearance
+                {tr("Appearance")}
               </h2>
               <Card>
                 <div className="space-y-3">
                   <div>
-                    <div className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-1.5">Mode</div>
+                    <div className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-1.5">{tr("Mode")}</div>
                     <div className="grid grid-cols-3 gap-1.5">
                       {([
                         { id: "system" as const, label: "System", IconComp: ComputerDesktop },
@@ -453,14 +453,14 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           )}
                         >
                           <t.IconComp className="w-5 h-5" />
-                          <span>{t.label}</span>
+                          <span>{tr(t.label)}</span>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-1.5">Colors</div>
+                    <div className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-1.5">{tr("Colors")}</div>
                     <div className="grid grid-cols-2 gap-1.5">
                       {([
                         { id: "classic" as const, label: "Classic", IconComp: Sparkles },
@@ -478,7 +478,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           )}
                         >
                           <p.IconComp className="w-5 h-5" />
-                          <span>{p.label}</span>
+                          <span>{tr(p.label)}</span>
                         </button>
                       ))}
                     </div>
@@ -500,11 +500,11 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             <AccentIcon accent={displayAccent} />
                             <div className="flex-1 text-left">
                               <span className="font-medium dark:text-stone-200">
-                                {accentOverride === "auto" ? "Auto" : ACCENT_OPTIONS.find((o) => o.value === accentOverride)?.label ?? accentOverride}
+                                {tr(accentOverride === "auto" ? "Auto" : ACCENT_OPTIONS.find((o) => o.value === accentOverride)?.label ?? accentOverride)}
                               </span>
                               {accentOverride === "auto" && (
                                 <span className="ml-1.5 text-xs text-stone-400 dark:text-stone-500">
-                                  Currently {resolvedLabel}
+                                  {tr("Currently: {name}", { name: tr(resolvedLabel) })}
                                 </span>
                               )}
                             </div>
@@ -536,7 +536,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                 )}
                               >
                                 <AccentIcon accent={opt.value} />
-                                <span className="flex-1">{opt.label}</span>
+                                <span className="flex-1">{tr(opt.label)}</span>
                                 <div className="flex gap-1">
                                   {(ACCENT_COLORS[opt.value] ?? []).map((c, i) => (
                                     <span key={i} className="w-2.5 h-2.5 rounded-full border border-stone-200/50 dark:border-stone-600/50" style={{ background: c }} />
@@ -553,8 +553,8 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                       <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
                         {accentOverride === "auto"
-                          ? `Colors shift with the calendar. Currently showing ${ACCENT_OPTIONS.find((o) => o.value === getSeasonalAccent())?.label ?? "seasonal"}`
-                          : `Locked to ${ACCENT_OPTIONS.find((o) => o.value === accentOverride)?.label ?? accentOverride} colors`}
+                          ? tr("Colors shift with the calendar. Currently showing {name}", { name: tr(ACCENT_OPTIONS.find((o) => o.value === getSeasonalAccent())?.label ?? "seasonal") })
+                          : tr("Locked to {name} colors", { name: tr(ACCENT_OPTIONS.find((o) => o.value === accentOverride)?.label ?? accentOverride) })}
                       </p>
                     </div>
                   )}
@@ -565,7 +565,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Design Style */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Design Style
+                {tr("Design Style")}
               </h2>
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Modern */}
@@ -578,7 +578,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       : "border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:border-stone-300 dark:hover:border-stone-600"
                   )}
                 >
-                  <div className="text-sm font-semibold dark:text-stone-200 mb-2">Modern</div>
+                  <div className="text-sm font-semibold dark:text-stone-200 mb-2">{tr("Modern")}</div>
                   <div className="space-y-1.5">
                     {/* Header: thin bottom border */}
                     <div className="h-2 -mx-3 border-b border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/80" />
@@ -603,7 +603,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       : "border-t-2 border-t-stone-800 dark:border-t-stone-300 border-b border-l border-r border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:border-stone-300"
                   )}
                 >
-                  <div className="text-sm font-extrabold tracking-tight uppercase dark:text-stone-200 mb-2">Editorial</div>
+                  <div className="text-sm font-extrabold tracking-tight uppercase dark:text-stone-200 mb-2">{tr("Editorial")}</div>
                   <div className="space-y-1.5">
                     {/* Header: thick bottom border */}
                     <div className="h-2 -mx-3 border-b-2 border-stone-800 dark:border-stone-300 bg-white/80 dark:bg-stone-900/80" />
@@ -611,7 +611,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     <div className="h-4 border-t-2 border-t-stone-400 dark:border-t-stone-500 bg-stone-50 dark:bg-stone-800" />
                     {/* Sharp pill + text line */}
                     <div className="flex items-center gap-1">
-                      <div className="h-3 w-8 rounded-[2px] border-2 border-stone-800 dark:border-stone-300 bg-white dark:bg-stone-800 text-[5px] font-bold uppercase leading-none flex items-center justify-center text-stone-800 dark:text-stone-300">TAG</div>
+                      <div className="h-3 w-8 rounded-[2px] border-2 border-stone-800 dark:border-stone-300 bg-white dark:bg-stone-800 text-[5px] font-bold uppercase leading-none flex items-center justify-center text-stone-800 dark:text-stone-300">{tr("TAG")}</div>
                       <div className="h-1.5 flex-1 bg-stone-300 dark:bg-stone-600" />
                     </div>
                   </div>
@@ -628,7 +628,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       : "border-transparent bg-white dark:bg-stone-900 shadow-md hover:shadow-lg"
                   )}
                 >
-                  <div style={{ fontFamily: '"Nunito", system-ui, sans-serif' }} className="text-sm font-semibold dark:text-stone-200 mb-2">Soft</div>
+                  <div style={{ fontFamily: '"Nunito", system-ui, sans-serif' }} className="text-sm font-semibold dark:text-stone-200 mb-2">{tr("Soft")}</div>
                   <div className="space-y-1.5">
                     {/* Header: no border, soft shadow underneath */}
                     <div className="h-2 -mx-3 bg-white/80 dark:bg-stone-900/80 shadow-[0_2px_8px_rgba(0,0,0,0.05)]" />
@@ -636,7 +636,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     <div className="h-4 rounded-xl bg-stone-100 dark:bg-stone-700 shadow-[0_2px_8px_rgba(0,0,0,0.06)]" />
                     {/* Rounded font label + pill */}
                     <div className="flex items-center gap-1.5">
-                      <div style={{ fontFamily: '"Nunito", system-ui, sans-serif' }} className="h-3 w-8 rounded-full bg-stone-100 dark:bg-stone-700 shadow-[0_1px_3px_rgba(0,0,0,0.06)] text-[5px] font-bold leading-none flex items-center justify-center text-stone-500 dark:text-stone-400">cozy</div>
+                      <div style={{ fontFamily: '"Nunito", system-ui, sans-serif' }} className="h-3 w-8 rounded-full bg-stone-100 dark:bg-stone-700 shadow-[0_1px_3px_rgba(0,0,0,0.06)] text-[5px] font-bold leading-none flex items-center justify-center text-stone-500 dark:text-stone-400">{tr("cozy")}</div>
                       <div className="h-1.5 flex-1 rounded-full bg-stone-200 dark:bg-stone-600" />
                     </div>
                   </div>
@@ -659,7 +659,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     boxShadow: "0 2px 16px rgba(0,0,0,0.04), 0 8px 24px rgba(148,163,184,0.06), inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -0.5px 0 rgba(255,255,255,0.1)",
                   }}
                 >
-                  <div className="text-sm font-medium dark:text-stone-200 mb-2">Liquid Glass</div>
+                  <div className="text-sm font-medium dark:text-stone-200 mb-2">{tr("Liquid Glass")}</div>
                   <div className="space-y-2">
                     {/* Header: frosted bar with visible bottom edge */}
                     <div className="-mx-3 h-2.5 border-b" style={{ background: "rgba(255,255,255,0.45)", borderColor: "rgba(148,163,184,0.3)", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }} />
@@ -679,13 +679,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Units & Measurements */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Units & Measurements
+                {tr("Units & Measurements")}
               </h2>
               <Card>
                 <div className="space-y-4">
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Measurement System
+                      {tr("Measurement System")}
                     </label>
                     <div className="flex gap-2">
                       {(["imperial", "metric"] as const).map((u) => (
@@ -704,7 +704,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Temperature
+                      {tr("Temperature")}
                     </label>
                     <div className="flex gap-2">
                       {(["F", "C"] as const).map((t) => (
@@ -715,7 +715,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             tempUnit === t ? activeClass : inactiveClass
                           }`}
                         >
-                          °{t} — {t === "F" ? "Fahrenheit" : "Celsius"}
+                          °{t} — {tr(t === "F" ? "Fahrenheit" : "Celsius")}
                         </button>
                       ))}
                     </div>
@@ -723,7 +723,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                   <div className="flex items-center justify-between">
                     <label className="text-sm font-medium dark:text-stone-200">
-                      Show gram weights
+                      {tr("Show gram weights")}
                     </label>
                     <button
                       onClick={handleGramsToggle}
@@ -743,10 +743,10 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <label className="text-sm font-medium dark:text-stone-200 block">
-                          Discover badge
+                          {tr("Discover badge")}
                         </label>
                         <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                          Show a count on the app icon for new items in your Discover feed. Requires Whisk to be installed to your home screen; iOS also requires notification permission.
+                          {tr("Show a count on the app icon for new items in your Discover feed. Requires Whisk to be installed to your home screen; iOS also requires notification permission.")}
                         </p>
                       </div>
                       <button
@@ -754,7 +754,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         className={`relative w-11 h-6 shrink-0 mt-1 rounded-full transition-colors ${
                           badgeEnabled ? "bg-orange-500" : "bg-stone-300 dark:bg-stone-600"
                         }`}
-                        aria-label="Toggle home screen badge"
+                        aria-label={tr("Toggle home screen badge")}
                       >
                         <span
                           className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
@@ -771,20 +771,19 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Discover Feed */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Discover Feed
+                {tr("Discover Feed")}
               </h2>
-              <DemoLock active={isDemoRestricted} reason="Discover feed sources are admin-only in the demo">
+              <DemoLock active={isDemoRestricted} reason={tr("Discover feed sources are admin-only in the demo")}>
               <Card>
                 {discoverConfig ? (
                 <div className="space-y-4">
                   {/* Sources */}
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Sources
+                      {tr("Sources")}
                     </label>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
-                      Recipe sites to browse in your Discover feed. Add any recipe site homepage URL.
-                      Sites that block Whisk (The Kitchn) need the Save to Whisk bookmarklet on the Data tab — Open original, then tap Save to Whisk.
+                      {tr("Recipe sites to browse in your Discover feed. Add any recipe site homepage URL. Sites that block Whisk (The Kitchn) need the Save to Whisk bookmarklet on the Data tab — Open original, then tap Save to Whisk.")}
                     </p>
                     <div className="space-y-3">
                       {discoverConfig.sources.map((src, idx) => (
@@ -814,7 +813,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                 setDiscoverConfig(updated);
                                 setDiscoverConfigDirty(true);
                               }}
-                              placeholder="Site name"
+                              placeholder={tr("Site name")}
                               className="w-full text-sm font-medium px-2 py-1 rounded-[var(--wk-radius-btn)] border border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 dark:text-stone-100"
                             />
                             <input
@@ -825,7 +824,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                 setDiscoverConfig(updated);
                                 setDiscoverConfigDirty(true);
                               }}
-                              placeholder="https://example.com/"
+                              placeholder={tr("https://example.com/")}
                               className="w-full text-xs px-2 py-1 rounded-[var(--wk-radius-btn)] border border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 dark:text-stone-300"
                             />
                             {(() => {
@@ -835,8 +834,8 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               return (
                                 <p className={`text-[11px] ${ok ? "text-stone-400 dark:text-stone-500" : "text-amber-600 dark:text-amber-400"}`}>
                                   {ok
-                                    ? `Last crawl: ${relativeTime(health.lastAttempt)} · ${health.lastItemCount} found, ${health.lastNewCount} new`
-                                    : `Last crawl failed (${relativeTime(health.lastAttempt)})${health.lastSuccess ? ` · last worked ${relativeTime(health.lastSuccess)}` : " · never succeeded"}`}
+                                    ? tr("Last crawl: {time} · {found} found, {newCount} new", { time: relativeTime(health.lastAttempt, language), found: health.lastItemCount, newCount: health.lastNewCount })
+                                    : tr("Last crawl failed ({time})", { time: relativeTime(health.lastAttempt, language) }) + (health.lastSuccess ? tr(" · last worked {time}", { time: relativeTime(health.lastSuccess, language) }) : tr(" · never succeeded"))}
                                 </p>
                               );
                             })()}
@@ -848,7 +847,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               setDiscoverConfigDirty(true);
                             }}
                             className="p-1 mt-1 text-stone-400 hover:text-red-500"
-                            title="Remove source"
+                            title={tr("Remove source")}
                           >
                             <XMark className="w-4 h-4" />
                           </button>
@@ -865,11 +864,11 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         }}
                         className="mt-3 text-sm text-orange-600 dark:text-orange-400 font-medium"
                       >
-                        + Add source
+                        {tr("+ Add source")}
                       </button>
                     )}
                     {discoverConfig.sources.length >= 10 && (
-                      <p className="mt-2 text-xs text-stone-400 dark:text-stone-500">Maximum 10 sources</p>
+                      <p className="mt-2 text-xs text-stone-400 dark:text-stone-500">{tr("Maximum 10 sources")}</p>
                     )}
                   </div>
 
@@ -880,12 +879,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     return (
                       <div>
                         <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                          Feed health
+                          {tr("Feed health")}
                         </label>
                         {lowImages && (
                           <div className="mb-2 rounded-[var(--wk-radius-btn)] border border-amber-300 dark:border-amber-600/50 bg-amber-50 dark:bg-amber-900/20 px-3 py-2">
                             <p className="text-xs text-amber-700 dark:text-amber-300">
-                              Only {latest.withImage} visible recipe{latest.withImage === 1 ? "" : "s"} {latest.withImage === 1 ? "has" : "have"} an image (below {MIN_VISIBLE_WITH_IMAGE}). The Discover grid may look sparse — try refreshing the feed or checking source health above.
+                              {tr("Only {count} visible recipes have images (below {minimum}). The Discover grid may look sparse — try refreshing the feed or checking source health above.", { count: latest.withImage, minimum: MIN_VISIBLE_WITH_IMAGE })}
                             </p>
                           </div>
                         )}
@@ -901,14 +900,14 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           ] as const).map((g) => (
                             <div key={g.label} className="rounded-[var(--wk-radius-btn)] border border-stone-200 dark:border-stone-700 px-2 py-1.5 text-center">
                               <div className={`text-sm font-semibold ${g.label === "With image" && lowImages ? "text-amber-600 dark:text-amber-400" : "dark:text-stone-100"}`}>{g.value}</div>
-                              <div className="text-[10px] text-stone-400 dark:text-stone-500">{g.label}</div>
+                              <div className="text-[10px] text-stone-400 dark:text-stone-500">{tr(g.label)}</div>
                             </div>
                           ))}
                         </div>
                         <div className="space-y-0.5">
                           {discoverConfig.refreshLog.slice(0, 5).map((run) => (
                             <p key={run.at} className="text-[11px] text-stone-400 dark:text-stone-500">
-                              {relativeTime(run.at)} · {run.scraped} scraped, {run.new} new, {run.refeatured} re-featured{run.rejected != null ? `, ${run.rejected} non-recipe` : ""} · {run.visible} visible ({run.withImage} with image)
+                              {relativeTime(run.at, language)} · {tr("{scraped} scraped, {newCount} new, {refeatured} re-featured", { scraped: run.scraped, newCount: run.new, refeatured: run.refeatured })}{run.rejected != null ? tr(", {count} non-recipe", { count: run.rejected }) : ""} · {tr("{visible} visible ({images} with image)", { visible: run.visible, images: run.withImage })}
                             </p>
                           ))}
                         </div>
@@ -919,7 +918,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   {/* Auto-refresh toggle + interval */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium dark:text-stone-200">Auto-refresh</span>
+                      <span className="text-sm font-medium dark:text-stone-200">{tr("Auto-refresh")}</span>
                       <button
                         onClick={() => {
                           const updated = { ...discoverConfig, autoRefreshEnabled: !discoverConfig.autoRefreshEnabled };
@@ -939,8 +938,8 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     </div>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
                       {discoverConfig.autoRefreshEnabled !== false
-                        ? "Discover feed checks for new trending recipes on a schedule."
-                        : "Auto-refresh is off. The feed will only update when you manually refresh."}
+                        ? tr("Discover feed checks for new trending recipes on a schedule.")
+                        : tr("Auto-refresh is off. The feed will only update when you manually refresh.")}
                     </p>
                     {discoverConfig.autoRefreshEnabled !== false && (
                       <div className="flex gap-2 flex-wrap">
@@ -961,7 +960,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               discoverConfig.refreshIntervalDays === opt.value ? activeClass : inactiveClass
                             }`}
                           >
-                            {opt.label}
+                            {tr(opt.label)}
                           </button>
                         ))}
                       </div>
@@ -971,7 +970,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   {/* Expiration toggle + lifetime */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium dark:text-stone-200">Auto-expire recipes</span>
+                      <span className="text-sm font-medium dark:text-stone-200">{tr("Auto-expire recipes")}</span>
                       <button
                         onClick={() => {
                           const updated = { ...discoverConfig, expirationEnabled: !discoverConfig.expirationEnabled };
@@ -991,8 +990,8 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     </div>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
                       {discoverConfig.expirationEnabled
-                        ? "Older discover recipes are automatically hidden. Saved recipes are never affected."
-                        : "Recipes stay in the feed permanently until manually removed."}
+                        ? tr("Older discover recipes are automatically hidden. Saved recipes are never affected.")
+                        : tr("Recipes stay in the feed permanently until manually removed.")}
                     </p>
                     {discoverConfig.expirationEnabled && (
                       <div className="space-y-2">
@@ -1014,13 +1013,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                 discoverConfig.itemLifetimeDays === opt.value ? activeClass : inactiveClass
                               }`}
                             >
-                              {opt.label}
+                              {tr(opt.label)}
                             </button>
                           ))}
                         </div>
                         <div>
                           <p className="text-xs text-stone-500 dark:text-stone-400 mb-1.5">
-                            Restore expired recipes
+                            {tr("Restore expired recipes")}
                           </p>
                           <div className="flex gap-2 flex-wrap">
                             {([
@@ -1035,17 +1034,17 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                   try {
                                     const res = await api.post<{ restored: number }>(`/discover/feed/restore?range=${opt.range}`, {});
                                     if (res && res.restored > 0) {
-                                      alert(`Restored ${res.restored} recipe${res.restored === 1 ? "" : "s"}. Refresh your Discover feed to see them.`);
+                                      alert(tr("Restored {count} recipes. Refresh your Discover feed to see them.", { count: res.restored }));
                                     } else {
-                                      alert("No expired recipes found in that range.");
+                                      alert(tr("No expired recipes found in that range."));
                                     }
                                   } catch {
-                                    alert("Failed to restore recipes.");
+                                    alert(tr("Failed to restore recipes."));
                                   }
                                 }}
                                 className={`px-3 py-1.5 rounded-[var(--wk-radius-btn)] text-xs font-medium border ${inactiveClass}`}
                               >
-                                {opt.label}
+                                {tr(opt.label)}
                               </button>
                             ))}
                           </div>
@@ -1083,7 +1082,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               localStorage.removeItem("whisk_discover_sources");
                             }
                           } catch {
-                            setDiscoverConfigError("Failed to save");
+                            setDiscoverConfigError(tr("Failed to save"));
                           } finally {
                             setDiscoverConfigSaving(false);
                           }
@@ -1091,7 +1090,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         disabled={discoverConfigSaving}
                         className="text-sm"
                       >
-                        {discoverConfigSaving ? "Saving..." : "Save Changes"}
+                        {tr(discoverConfigSaving ? "Saving..." : "Save Changes")}
                       </Button>
                       <Button
                         onClick={() => {
@@ -1104,16 +1103,16 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         variant="secondary"
                         className="text-sm"
                       >
-                        Discard
+                        {tr("Discard")}
                       </Button>
                       {discoverConfigError && (
-                        <span className="text-xs text-red-500">{discoverConfigError}</span>
+                        <span className="text-xs text-red-500">{tr(discoverConfigError)}</span>
                       )}
                     </div>
                   )}
                 </div>
                 ) : (
-                  <p className="text-sm text-stone-400 dark:text-stone-500">Loading...</p>
+                  <p className="text-sm text-stone-400 dark:text-stone-500">{tr("Loading...")}</p>
                 )}
               </Card>
               </DemoLock>
@@ -1126,22 +1125,22 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
           <>
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Profile
+                {tr("Profile")}
               </h2>
               <Card>
                 <div className="space-y-4">
                   <Input
-                    label="Display Name"
+                    label={tr("Display Name")}
                     value={displayName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="Your name"
+                    placeholder={tr("Your name")}
                   />
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Household Size
+                      {tr("Household Size")}
                     </label>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
-                      Used for recipe suggestions and scaling defaults
+                      {tr("Used for recipe suggestions and scaling defaults")}
                     </p>
                     <div className="flex items-center gap-3">
                       <button
@@ -1164,17 +1163,17 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Meal Plan Slots
+                      {tr("Meal Plan Slots")}
                     </label>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
-                      Which meals to show in your weekly plan
+                      {tr("Which meals to show in your weekly plan")}
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       {(["breakfast", "lunch", "dinner", "snack", "dessert", "extra"] as const).map((slot) => {
                         const enabled = mealSlots.includes(slot);
                         return (
                           <div key={slot} className="flex items-center justify-between px-3 py-2 rounded-[var(--wk-radius-btn)] border border-stone-200 dark:border-stone-700">
-                            <span className="text-sm dark:text-stone-200 capitalize">{slot}</span>
+                            <span className="text-sm dark:text-stone-200 capitalize">{tr(slot)}</span>
                             <button
                               onClick={() => {
                                 const updated = enabled
@@ -1208,13 +1207,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Dietary Preferences */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Dietary Preferences
+                {tr("Dietary Preferences")}
               </h2>
               <Card>
                 <div className="space-y-4">
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Dietary Restrictions
+                      {tr("Dietary Restrictions")}
                     </label>
                     <div className="flex gap-2 flex-wrap">
                       {["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Nut-Free", "Keto", "Paleo", "Halal", "Kosher"].map((diet) => {
@@ -1235,7 +1234,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               active ? activeClass : inactiveClass
                             )}
                           >
-                            {diet}
+                            {tr(diet)}
                           </button>
                         );
                       })}
@@ -1244,7 +1243,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                   <div>
                     <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                      Favorite Cuisines
+                      {tr("Favorite Cuisines")}
                     </label>
                     <div className="flex gap-2 flex-wrap">
                       {["Italian", "Mexican", "Asian", "Indian", "Mediterranean", "American", "French", "Japanese", "Thai", "Middle Eastern"].map((cuisine) => {
@@ -1265,7 +1264,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               active ? activeClass : inactiveClass
                             )}
                           >
-                            {cuisine}
+                            {tr(cuisine)}
                           </button>
                         );
                       })}
@@ -1275,7 +1274,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
                   <div>
                     <label className="text-sm font-medium text-stone-700 dark:text-stone-300">
-                      Disliked Ingredients
+                      {tr("Disliked Ingredients")}
                     </label>
                     {dislikedIngredients.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-2">
@@ -1325,12 +1324,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           }
                           setDislikedInput("");
                         }}
-                        placeholder={dislikedIngredients.length > 0 ? "Add more..." : "e.g. cilantro, olives, anchovies"}
+                        placeholder={tr(dislikedIngredients.length > 0 ? "Add more..." : "e.g. cilantro, olives, anchovies")}
                         className="w-full rounded-[var(--wk-radius-input)] border-[length:var(--wk-border-input)] border-stone-300 bg-white px-3 py-2 text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
                       />
                     </div>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
-                      Press Enter or comma to add. Used by AI to filter suggestions.
+                      {tr("Press Enter or comma to add. Used by AI to filter suggestions.")}
                     </p>
                   </div>
                 </div>
@@ -1341,7 +1340,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {hh.household.members.length > 0 && (
               <section>
                 <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                  Household Members
+                  {tr("Household Members")}
                 </h2>
                 <Card>
                   <div className="space-y-3">
@@ -1358,25 +1357,24 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             <p className="text-sm font-medium dark:text-stone-200">
                               {member.name}
                               {member.id === hh.currentUserId && (
-                                <span className="ml-1 text-xs text-stone-400 dark:text-stone-500">(you)</span>
+                                <span className="ml-1 text-xs text-stone-400 dark:text-stone-500">{tr("(you)")}</span>
                               )}
                             </p>
                             <p className="text-xs text-stone-400 dark:text-stone-500">
-                              {member.isOwner ? "Owner" : "Member"}
-                              {" \u00B7 Joined "}
-                              {new Date(member.joinedAt).toLocaleDateString()}
+                              {tr(member.isOwner ? "Owner" : "Member")}
+                              {tr(" · Joined {date}", { date: new Date(member.joinedAt).toLocaleDateString(language) })}
                             </p>
                           </div>
                         </div>
                         {hh.isOwner && member.id !== hh.currentUserId && (
                           <button
                             onClick={() => {
-                              if (window.confirm(`Remove ${member.name} from the household?`)) {
+                              if (window.confirm(tr("Remove {name} from the household?", { name: member.name }))) {
                                 hh.removeMember(member.id);
                               }
                             }}
                             className="p-1.5 text-stone-400 hover:text-red-500"
-                            title={`Remove ${member.name}`}
+                            title={tr("Remove {name}", { name: member.name })}
                           >
                             <Trash className="w-4 h-4" />
                           </button>
@@ -1390,7 +1388,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
             <section className="pt-2 space-y-2">
               <Button variant="secondary" fullWidth onClick={isDemoRestricted ? () => { handleReset(); window.location.reload(); } : onLogout}>
-                {isDemoRestricted ? "End Demo Session" : "Sign Out"}
+                {tr(isDemoRestricted ? "End Demo Session" : "Sign Out")}
               </Button>
               {!isDemoRestricted && (
               <>
@@ -1400,7 +1398,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                 onClick={async () => {
                   if (
                     !window.confirm(
-                      "Sign out of every device using your account? You'll need to log in again everywhere."
+                      tr("Sign out of every device using your account? You'll need to log in again everywhere.")
                     )
                   )
                     return;
@@ -1416,11 +1414,10 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   onLogout();
                 }}
               >
-                Sign Out Everywhere
+                {tr("Sign Out Everywhere")}
               </Button>
               <p className="text-xs text-stone-400 dark:text-stone-500 text-center">
-                Revokes every active session token for your account, including
-                other browsers and devices.
+                {tr("Revokes every active session token for your account, including other browsers and devices.")}
               </p>
               </>
               )}
@@ -1433,9 +1430,9 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
           <>
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                AI Model Configuration
+                {tr("AI Model Configuration")}
               </h2>
-              <DemoLock active={isDemoRestricted} reason="AI configuration is admin-only in the demo">
+              <DemoLock active={isDemoRestricted} reason={tr("AI configuration is admin-only in the demo")}>
                 <AIConfigPanel
                   config={aiConfig.config}
                   providers={aiConfig.providers}
@@ -1449,15 +1446,15 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Integrations
+                {tr("Integrations")}
               </h2>
               <Card>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-stone-700 dark:text-stone-300">Instagram Import</p>
+                      <p className="text-sm font-medium text-stone-700 dark:text-stone-300">{tr("Instagram Import")}</p>
                       <p className="text-xs text-stone-400 dark:text-stone-500">
-                        Import recipes from Instagram post captions
+                        {tr("Import recipes from Instagram post captions")}
                       </p>
                     </div>
                     <span
@@ -1467,13 +1464,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           : "bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400"
                       }`}
                     >
-                      {capabilities.instagramImport ? "Active" : "Not configured"}
+                      {tr(capabilities.instagramImport ? "Active" : "Not configured")}
                     </span>
                   </div>
                   <p className="text-xs text-stone-400 dark:text-stone-500">
                     {capabilities.instagramImport
-                      ? "Paste any public Instagram post URL into the recipe import field to extract the recipe."
-                      : "Add APIFY_API_TOKEN to your environment variables. Sign up at apify.com for a free account ($5/month credit)."}
+                      ? tr("Paste any public Instagram post URL into the recipe import field to extract the recipe.")
+                      : tr("Add APIFY_API_TOKEN to your environment variables. Sign up at apify.com for a free account ($5/month credit).")}
                   </p>
                 </div>
               </Card>
@@ -1481,17 +1478,17 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Browser Rendering
+                {tr("Browser Rendering")}
               </h2>
               <Card>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium dark:text-stone-200">
-                        Headless Browser Fallback
+                        {tr("Headless Browser Fallback")}
                       </p>
                       <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                        Loads recipe pages that block direct access
+                        {tr("Loads recipe pages that block direct access")}
                       </p>
                     </div>
                     <span
@@ -1501,13 +1498,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           : "bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400"
                       }`}
                     >
-                      {capabilities.browserRendering ? "Active" : "Not configured"}
+                      {tr(capabilities.browserRendering ? "Active" : "Not configured")}
                     </span>
                   </div>
                   <p className="text-xs text-stone-400 dark:text-stone-500">
                     {capabilities.browserRendering
-                      ? "Whisk can use a headless browser to load recipe pages from sites that block automated access."
-                      : "Some recipe sites block direct access. Add CF_ACCOUNT_ID and CF_BR_TOKEN to your environment variables to enable headless browser fallback. See the self-hosting guide for setup instructions."}
+                      ? tr("Whisk can use a headless browser to load recipe pages from sites that block automated access.")
+                      : tr("Some recipe sites block direct access. Add CF_ACCOUNT_ID and CF_BR_TOKEN to your environment variables to enable headless browser fallback. See the self-hosting guide for setup instructions.")}
                   </p>
                 </div>
               </Card>
@@ -1523,24 +1520,24 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Import & Export */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Import & Export
+                {tr("Import & Export")}
               </h2>
-              <DemoLock active={isDemoRestricted} reason="Book import/export is admin-only in the demo">
+              <DemoLock active={isDemoRestricted} reason={tr("Book import/export is admin-only in the demo")}>
               <Card>
                 <div className="space-y-3">
                   {/* Export Book */}
                   <div>
                     <Button variant="secondary" fullWidth onClick={() => setShowExportPanel(!showExportPanel)}>
-                      {showExportPanel ? "Hide Export Options" : "Export Book"}
+                      {tr(showExportPanel ? "Hide Export Options" : "Export Book")}
                     </Button>
                     {showExportPanel && (
                       <div className="mt-3 space-y-3 border border-stone-200 dark:border-stone-700 rounded-lg p-3">
                         <p className="text-xs text-stone-500 dark:text-stone-400">
-                          Export recipes as a shareable file. Personal data (favorites, ratings, cook history) is not included.
+                          {tr("Export recipes as a shareable file. Personal data (favorites, ratings, cook history) is not included.")}
                         </p>
                         <div className="space-y-3">
                           <label className="text-xs font-medium text-stone-600 dark:text-stone-300 block">
-                            Exclude by category
+                            {tr("Exclude by category")}
                           </label>
                           {TAG_GROUP_ORDER.filter((g) => g !== "custom" && g !== "speed").map((group) => {
                             const groupTags = PRESET_TAGS.filter((t) => t.group === group);
@@ -1548,7 +1545,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             return (
                               <div key={group}>
                                 <p className="text-[10px] uppercase tracking-wide text-stone-400 dark:text-stone-500 mb-1">
-                                  {TAG_GROUP_LABELS[group]}
+                                  {tr(TAG_GROUP_LABELS[group] ?? group)}
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                   {groupTags.map((tag) => {
@@ -1578,19 +1575,19 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           })}
                           {exportExcludeTags.length > 0 && (
                             <p className="text-xs text-red-500 dark:text-red-400">
-                              {exportExcludeTags.length} tag{exportExcludeTags.length !== 1 ? "s" : ""} excluded
+                              {tr("{count} tags excluded", { count: exportExcludeTags.length })}
                               <button
                                 onClick={() => setExportExcludeTags([])}
                                 className="ml-2 underline hover:text-red-600 dark:hover:text-red-300"
                               >
-                                Clear all
+                                {tr("Clear all")}
                               </button>
                             </p>
                           )}
                         </div>
                         <div className="flex items-center justify-between">
                           <label className="text-xs font-medium text-stone-600 dark:text-stone-300">
-                            Include personal notes
+                            {tr("Include personal notes")}
                           </label>
                           <button
                             onClick={() => setExportIncludeNotes(!exportIncludeNotes)}
@@ -1606,7 +1603,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           </button>
                         </div>
                         <Button variant="primary" fullWidth onClick={handleExportBook} disabled={isExporting}>
-                          {isExporting ? "Exporting..." : "Download Book"}
+                          {tr(isExporting ? "Exporting..." : "Download Book")}
                         </Button>
                       </div>
                     )}
@@ -1628,10 +1625,10 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     {!importFile ? (
                       <div className="space-y-2">
                         <Button variant="secondary" fullWidth onClick={() => importFileRef.current?.click()}>
-                          Import Book
+                          {tr("Import Book")}
                         </Button>
                         <p className="text-xs text-stone-400 dark:text-stone-500 text-center">
-                          .json file from a Whisk export. You may need to set the file picker to "All Files" to see it.
+                          {tr(".json file from a Whisk export. You may need to set the file picker to \"All Files\" to see it.")}
                         </p>
                       </div>
                     ) : (
@@ -1639,7 +1636,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="text-sm font-medium dark:text-stone-200">
-                              {importFile.recipes.length} recipe{importFile.recipes.length !== 1 ? "s" : ""} found
+                              {tr("{count} recipes found", { count: importFile.recipes.length })}
                             </p>
                             <p className="text-xs text-stone-400 dark:text-stone-500">{importFile.name}</p>
                           </div>
@@ -1647,14 +1644,14 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             onClick={() => { setImportFile(null); setImportProgress(null); }}
                             className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                           >
-                            Cancel
+                            {tr("Cancel")}
                           </button>
                         </div>
 
                         {/* Import mode selector */}
                         <div>
                           <label className="text-xs font-medium text-stone-600 dark:text-stone-300 block mb-1.5">
-                            If a recipe already exists
+                            {tr("If a recipe already exists")}
                           </label>
                           <div className="space-y-1.5">
                             {([
@@ -1683,9 +1680,9 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                     "text-sm font-medium",
                                     importMode === mode.id ? "text-orange-700 dark:text-orange-300" : "dark:text-stone-200"
                                   )}>
-                                    {mode.label}
+                                    {tr(mode.label)}
                                   </p>
-                                  <p className="text-[11px] text-stone-500 dark:text-stone-400">{mode.desc}</p>
+                                  <p className="text-[11px] text-stone-500 dark:text-stone-400">{tr(mode.desc)}</p>
                                 </div>
                               </label>
                             ))}
@@ -1693,7 +1690,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           {importMode === "overwrite" && (
                             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1.5 flex items-start gap-1">
                               <span className="shrink-0">&#9888;</span>
-                              Existing recipes with matching titles will be permanently replaced. This cannot be undone.
+                              {tr("Existing recipes with matching titles will be permanently replaced. This cannot be undone.")}
                             </p>
                           )}
                         </div>
@@ -1715,11 +1712,11 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                     if (importProgress.errors > 0) parts.push(`${importProgress.errors} failed`);
                                     return `Done! ${parts.join(", ")}`;
                                   })()
-                                : `Importing ${importProgress.done} of ${importProgress.total}...`}
+                                : tr("Importing {done} of {total}...", { done: importProgress.done, total: importProgress.total })}
                             </p>
                             {importProgress.done === importProgress.total && (
                               <Button variant="secondary" fullWidth onClick={() => { setImportFile(null); setImportProgress(null); window.location.reload(); }}>
-                                Done
+                                {tr("Done")}
                               </Button>
                             )}
                           </div>
@@ -1729,12 +1726,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                             fullWidth
                             onClick={() => {
                               if (importMode === "overwrite") {
-                                if (!window.confirm(`This will overwrite any existing recipes with matching titles. Continue?`)) return;
+                                if (!window.confirm(tr("This will overwrite any existing recipes with matching titles. Continue?"))) return;
                               }
                               handleImportBook();
                             }}
                           >
-                            Import {importFile.recipes.length} Recipe{importFile.recipes.length !== 1 ? "s" : ""}
+                            {tr("Import {count} recipes", { count: importFile.recipes.length })}
                           </Button>
                         )}
                       </div>
@@ -1747,7 +1744,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
 
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Save from your browser
+                {tr("Save from your browser")}
               </h2>
               <BookmarkletHelp />
             </section>
@@ -1755,9 +1752,9 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Recipe Book Maintenance */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Maintenance
+                {tr("Maintenance")}
               </h2>
-              <DemoLock active={isDemoRestricted} reason="Maintenance tasks are admin-only in the demo">
+              <DemoLock active={isDemoRestricted} reason={tr("Maintenance tasks are admin-only in the demo")}>
               <Card>
                 <div className="space-y-3">
                   <div>
@@ -1770,22 +1767,22 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         setFixTextResult(null);
                         try {
                           const data = await api.post<{ updated: number }>("/recipes/fix-text");
-                          setFixTextResult(`Fixed ${data.updated} recipe${data.updated === 1 ? "" : "s"}`);
+                          setFixTextResult(tr("Fixed {count} recipes", { count: data.updated }));
                         } catch {
-                          setFixTextResult("Failed to fix text");
+                          setFixTextResult(tr("Failed to fix text"));
                         } finally {
                           setIsFixingText(false);
                         }
                       }}
                     >
-                      {isFixingText ? "Fixing..." : "Fix Text Artifacts"}
+                      {tr(isFixingText ? "Fixing..." : "Fix Text Artifacts")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      Fixes &quot;teaspoon s&quot; and similar parsing artifacts
+                      {tr("Fixes &quot;teaspoon s&quot; and similar parsing artifacts")}
                     </p>
                     {fixTextResult && (
                       <p className="text-xs text-orange-600 dark:text-orange-400 mt-1 text-center font-medium">
-                        {fixTextResult}
+                        {tr(fixTextResult)}
                       </p>
                     )}
                   </div>
@@ -1799,22 +1796,22 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         setRetagResult(null);
                         try {
                           const data = await api.post<{ updated: number }>("/recipes/retag");
-                          setRetagResult(`Updated ${data.updated} recipe${data.updated === 1 ? "" : "s"}`);
+                          setRetagResult(tr("Updated {count} recipes", { count: data.updated }));
                         } catch {
-                          setRetagResult("Failed to refresh tags");
+                          setRetagResult(tr("Failed to refresh tags"));
                         } finally {
                           setIsRetagging(false);
                         }
                       }}
                     >
-                      {isRetagging ? "Refreshing..." : "Refresh Speed Tags"}
+                      {tr(isRetagging ? "Refreshing..." : "Refresh Speed Tags")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      Recalculates time-based tags for all recipes
+                      {tr("Recalculates time-based tags for all recipes")}
                     </p>
                     {retagResult && (
                       <p className="text-xs text-orange-600 dark:text-orange-400 mt-1 text-center font-medium">
-                        {retagResult}
+                        {tr(retagResult)}
                       </p>
                     )}
                   </div>
@@ -1829,27 +1826,27 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         try {
                           const data = await api.post<{ updated: number; total: number; remaining: number; errors?: string[] }>("/recipes/recrawl");
                           if (data.updated === 0 && data.total === 0) {
-                            setRecrawlResult("All recipes already have local images");
+                            setRecrawlResult(tr("All recipes already have local images"));
                           } else {
-                            let msg = `Updated ${data.updated} of ${data.total} recipe${data.total === 1 ? "" : "s"}`;
-                            if (data.remaining > 0) msg += ` (${data.remaining} remaining — run again)`;
+                            let msg = tr("Updated {updated} of {total} recipes", { updated: data.updated, total: data.total });
+                            if (data.remaining > 0) msg += tr(" ({count} remaining — run again)", { count: data.remaining });
                             setRecrawlResult(msg);
                           }
                         } catch {
-                          setRecrawlResult("Failed to recrawl recipes");
+                          setRecrawlResult(tr("Failed to recrawl recipes"));
                         } finally {
                           setIsRecrawling(false);
                         }
                       }}
                     >
-                      {isRecrawling ? "Recrawling..." : "Re-fetch Recipe Images"}
+                      {tr(isRecrawling ? "Recrawling..." : "Re-fetch Recipe Images")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      Downloads missing recipe images from their original source URLs. Useful after importing a recipe book from another Whisk instance.
+                      {tr("Downloads missing recipe images from their original source URLs. Useful after importing a recipe book from another Whisk instance.")}
                     </p>
                     {recrawlResult && (
                       <p className="text-xs text-orange-600 dark:text-orange-400 mt-1 text-center font-medium">
-                        {recrawlResult}
+                        {tr(recrawlResult)}
                       </p>
                     )}
                   </div>
@@ -1861,7 +1858,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Troubleshooting */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Troubleshooting
+                {tr("Troubleshooting")}
               </h2>
               <Card>
                 <div className="space-y-3">
@@ -1883,10 +1880,10 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                         }
                       }}
                     >
-                      {isClearingCache ? "Clearing..." : "Clear Cache & Reload"}
+                      {tr(isClearingCache ? "Clearing..." : "Clear Cache & Reload")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      Fixes stale styles or broken updates. Your data is not affected.
+                      {tr("Fixes stale styles or broken updates. Your data is not affected.")}
                     </p>
                   </div>
                   <div className="border-t border-stone-200 dark:border-stone-700 pt-3">
@@ -1894,15 +1891,15 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       variant="danger"
                       fullWidth
                       onClick={() => {
-                        if (window.confirm("Reset all local data? This cannot be undone.")) {
+                        if (window.confirm(tr("Reset all local data? This cannot be undone."))) {
                           handleReset();
                         }
                       }}
                     >
-                      Reset Local Data & Sign Out
+                      {tr("Reset Local Data & Sign Out")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      Clears cached recipes, settings, and signs you out. Server data is not affected.
+                      {tr("Clears cached recipes, settings, and signs you out. Server data is not affected.")}
                     </p>
                   </div>
                 </div>
@@ -1915,11 +1912,11 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
           <>
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                About
+                {tr("About")}
               </h2>
               <Card>
                 <div className="space-y-2">
-                  <p className="text-sm font-medium dark:text-stone-300">Whisk v1.0.0</p>
+                  <p className="text-sm font-medium dark:text-stone-300">{tr("Whisk v1.0.0")}</p>
                   <div className="flex items-center gap-2">
                     <a
                       href="https://github.com/rsmedstad/whisk"
@@ -1928,7 +1925,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--wk-radius-btn)] text-xs font-medium border border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400 hover:border-orange-500 hover:text-orange-600 dark:hover:border-orange-500 dark:hover:text-orange-400 transition-colors"
                     >
                       <Globe className="w-3.5 h-3.5" />
-                      GitHub
+                      {tr("GitHub")}
                     </a>
                     <a
                       href="https://github.com/rsmedstad/whisk#self-hosting-guide"
@@ -1936,11 +1933,11 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-orange-600 dark:text-orange-400 hover:underline"
                     >
-                      Self-hosting guide
+                      {tr("Self-hosting guide")}
                     </a>
                   </div>
                   <p className="text-xs text-stone-400 dark:text-stone-500">
-                    Updates apply automatically. Self-hosters: sync your fork on GitHub to pull new features.
+                    {tr("Updates apply automatically. Self-hosters: sync your fork on GitHub to pull new features.")}
                   </p>
                 </div>
               </Card>
@@ -1949,12 +1946,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
             {/* Support / Donate */}
             <section>
               <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                Support
+                {tr("Support")}
               </h2>
               <Card>
                 <div className="space-y-3">
                   <p className="text-sm text-stone-600 dark:text-stone-400">
-                    Found Whisk helpful? If you'd like to show your appreciation, consider making a donation to the American Diabetes Association.
+                    {tr("Found Whisk helpful? If you'd like to show your appreciation, consider making a donation to the American Diabetes Association.")}
                   </p>
                   <a
                     href="https://diabetes.org/ways-to-contribute"
@@ -1969,10 +1966,10 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                     </svg>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-stone-700 dark:text-stone-300 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                        American Diabetes Association
+                        {tr("American Diabetes Association")}
                       </p>
                       <p className="text-xs text-stone-500 dark:text-stone-400">
-                        diabetes.org
+                        {tr("diabetes.org")}
                       </p>
                     </div>
                     <ExternalLink className="w-4 h-4 text-stone-400 dark:text-stone-500 group-hover:text-orange-500 transition-colors shrink-0" />
@@ -1990,7 +1987,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
               onClick={onOpenAdminLogin}
               className="text-xs text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
             >
-              Admin access
+              {tr("Admin access")}
             </button>
           </div>
         )}
@@ -2001,13 +1998,13 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
       {showShareModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setShowShareModal(false)}>
           <div className="w-full max-w-sm rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 shadow-xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold dark:text-stone-100">Invite to Recipe Book</h2>
+            <h2 className="text-lg font-bold dark:text-stone-100">{tr("Invite to Recipe Book")}</h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              Share this link and password with someone to give them access to your recipe book.
+              {tr("Share this link and password with someone to give them access to your recipe book.")}
             </p>
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-stone-500 dark:text-stone-400 block mb-1">Link</label>
+                <label className="text-xs font-medium text-stone-500 dark:text-stone-400 block mb-1">{tr("Link")}</label>
                 <div className="flex items-center gap-2">
                   <input
                     readOnly
@@ -2020,12 +2017,12 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       navigator.clipboard.writeText(window.location.origin);
                     }}
                   >
-                    Copy
+                    {tr("Copy")}
                   </Button>
                 </div>
               </div>
               <p className="text-xs text-stone-400 dark:text-stone-500">
-                They'll need the shared password to sign in. Share it separately for security.
+                {tr("They'll need the shared password to sign in. Share it separately for security.")}
               </p>
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -2034,17 +2031,17 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   variant="primary"
                   onClick={() => {
                     navigator.share({
-                      title: "Join my Whisk recipe book",
-                      text: "Join my recipe book on Whisk!",
+                      title: tr("Join my Whisk recipe book"),
+                      text: tr("Join my recipe book on Whisk!"),
                       url: window.location.origin,
                     }).catch(() => {});
                   }}
                 >
-                  Share
+                  {tr("Share")}
                 </Button>
               )}
               <Button variant="secondary" onClick={() => setShowShareModal(false)}>
-                Done
+                {tr("Done")}
               </Button>
             </div>
           </div>
@@ -2163,6 +2160,7 @@ const AI_LOG_TABS: { value: AILogTab; label: string }[] = [
 const IMAGE_FEATURES = new Set(["scan", "recipe-photo", "identify"]);
 
 function AIPerformanceLogs() {
+  const { t: tr, language } = useI18n();
   const [logs, setLogs] = useState<AILogEntry[] | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -2204,14 +2202,14 @@ function AIPerformanceLogs() {
         className="flex items-center gap-1.5 text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3"
       >
         <ChevronDown className={classNames("w-3.5 h-3.5 transition-transform", isOpen ? "" : "-rotate-90")} />
-        AI Performance
+        {tr("AI Performance")}
       </button>
       {isOpen && (
         <Card>
           <div className="space-y-3">
-            {isLoading && <p className="text-xs text-stone-400">Loading logs...</p>}
+            {isLoading && <p className="text-xs text-stone-400">{tr("Loading logs...")}</p>}
             {logs && logs.length === 0 && (
-              <p className="text-xs text-stone-400">No AI logs yet. Send a message in the Ask tab to generate data.</p>
+              <p className="text-xs text-stone-400">{tr("No AI logs yet. Send a message in the Ask tab to generate data.")}</p>
             )}
             {logs && logs.length > 0 && (() => {
               const filtered = activeTab === "all" ? logs
@@ -2238,14 +2236,14 @@ function AIPerformanceLogs() {
                             : "border-transparent text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300"
                         )}
                       >
-                        {tab.label} ({count})
+                        {tr(tab.label)} ({count})
                       </button>
                     );
                   })}
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-stone-400 dark:text-stone-500">
-                    {todayCount > 0 ? `${todayCount} today` : "None today"} &middot; {filtered.length} total
+                    {todayCount > 0 ? tr("{count} today", { count: todayCount }) : tr("None today")} &middot; {filtered.length} {tr("total")}
                   </p>
                   <div className="flex items-center gap-3">
                     <button
@@ -2255,20 +2253,20 @@ function AIPerformanceLogs() {
                       }}
                       className="text-xs text-orange-600 dark:text-orange-400 hover:underline"
                     >
-                      {copied === "all" ? "Copied!" : "Copy All"}
+                      {tr(copied === "all" ? "Copied!" : "Copy All")}
                     </button>
                     <button onClick={loadLogs} className="text-xs text-orange-600 dark:text-orange-400 hover:underline">
-                      Refresh
+                      {tr("Refresh")}
                     </button>
                     <button
                       onClick={async () => {
-                        if (!confirm("Clear all AI logs?")) return;
+                        if (!confirm(tr("Clear all AI logs?"))) return;
                         await api.delete("/ai/logs");
                         setLogs([]);
                       }}
                       className="text-xs text-red-500 dark:text-red-400 hover:underline"
                     >
-                      Clear
+                      {tr("Clear")}
                     </button>
                   </div>
                 </div>
@@ -2280,8 +2278,8 @@ function AIPerformanceLogs() {
                     const time = new Date(log.timestamp);
                     const isToday = time.toLocaleDateString() === new Date().toLocaleDateString();
                     const timeStr = isToday
-                      ? time.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-                      : `${time.toLocaleDateString([], { month: "short", day: "numeric" })} ${time.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+                      ? time.toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" })
+                      : `${time.toLocaleDateString(language, { month: "short", day: "numeric" })} ${time.toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" })}`;
                     return (
                       <div key={i} className="border-b border-stone-100 dark:border-stone-800 pb-3 last:border-0 last:pb-0">
                         <div className="flex items-start justify-between mb-1.5">
@@ -2289,9 +2287,9 @@ function AIPerformanceLogs() {
                             {isImageFeature ? (
                               <span className="inline-flex items-center gap-1">
                                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                                  {log.feature === "scan" ? "SCAN" : log.feature === "recipe-photo" ? "RECIPE" : "ID"}
+                                  {tr(log.feature === "scan" ? "SCAN" : log.feature === "recipe-photo" ? "RECIPE" : "ID")}
                                 </span>
-                                {log.feature === "scan" ? "List photo scan" : log.feature === "recipe-photo" ? "Recipe photo import" : "Photo identify"}
+                                {tr(log.feature === "scan" ? "List photo scan" : log.feature === "recipe-photo" ? "Recipe photo import" : "Photo identify")}
                               </span>
                             ) : (
                               <>&ldquo;{log.userMessage}&rdquo;</>
@@ -2302,7 +2300,7 @@ function AIPerformanceLogs() {
                               onClick={() => copyToClipboard(formatLogForCopy(log), i)}
                               className="text-[10px] text-stone-400 hover:text-orange-500 dark:hover:text-orange-400 transition-colors"
                             >
-                              {copied === i ? "Copied!" : "Copy"}
+                              {tr(copied === i ? "Copied!" : "Copy")}
                             </button>
                             <span className={classNames(
                               "text-[10px] font-medium px-1.5 py-0.5 rounded-full",
@@ -2310,7 +2308,7 @@ function AIPerformanceLogs() {
                                 ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                                 : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                             )}>
-                              {log.durationMs}ms
+                              {log.durationMs}{tr("ms")}
                             </span>
                           </div>
                         </div>
@@ -2319,39 +2317,39 @@ function AIPerformanceLogs() {
                           <span>{log.provider}/{log.model}</span>
                           {isImageFeature ? (
                             <>
-                              {log.itemCount !== undefined && <span>{log.itemCount} items found</span>}
-                              {log.photoSizeKB !== undefined && <span>{log.photoSizeKB}KB photo</span>}
+                              {log.itemCount !== undefined && <span>{log.itemCount} {tr("items found")}</span>}
+                              {log.photoSizeKB !== undefined && <span>{log.photoSizeKB}{tr("KB photo")}</span>}
                             </>
                           ) : (
                             <>
                               {log.tier && <span className="uppercase">{log.tier}</span>}
-                              {log.streaming && <span>stream</span>}
-                              <span>{log.recipeCount ?? 0} recipes</span>
-                              {(log.systemPromptLength ?? 0) > 0 && <span>{Math.round((log.systemPromptLength ?? 0) / 4)}tok est.</span>}
+                              {log.streaming && <span>{tr("stream")}</span>}
+                              <span>{log.recipeCount ?? 0} {tr("recipes")}</span>
+                              {(log.systemPromptLength ?? 0) > 0 && <span>{Math.round((log.systemPromptLength ?? 0) / 4)}{tr("tok est.")}</span>}
                             </>
                           )}
                         </div>
                         {t && !isImageFeature && (
                           <div className="space-y-1">
-                            {t.configMs > 0 && <TimingBar label="config" ms={t.configMs} maxMs={maxMs} />}
-                            {t.indexMs > 0 && <TimingBar label="index" ms={t.indexMs} maxMs={maxMs} />}
-                            {t.vectorizeMs > 0 && <TimingBar label="vector" ms={t.vectorizeMs} maxMs={maxMs} />}
-                            {t.nytMs > 0 && <TimingBar label="nyt" ms={t.nytMs} maxMs={maxMs} />}
-                            <TimingBar label="fetch" ms={t.fetchMs} maxMs={maxMs} />
-                            {t.llmMs !== undefined && <TimingBar label="llm" ms={t.llmMs} maxMs={maxMs} />}
-                            <TimingBar label="total" ms={log.durationMs} maxMs={maxMs} />
+                            {t.configMs > 0 && <TimingBar label={tr("config")} ms={t.configMs} maxMs={maxMs} />}
+                            {t.indexMs > 0 && <TimingBar label={tr("index")} ms={t.indexMs} maxMs={maxMs} />}
+                            {t.vectorizeMs > 0 && <TimingBar label={tr("vector")} ms={t.vectorizeMs} maxMs={maxMs} />}
+                            {t.nytMs > 0 && <TimingBar label={tr("nyt")} ms={t.nytMs} maxMs={maxMs} />}
+                            <TimingBar label={tr("fetch")} ms={t.fetchMs} maxMs={maxMs} />
+                            {t.llmMs !== undefined && <TimingBar label={tr("llm")} ms={t.llmMs} maxMs={maxMs} />}
+                            <TimingBar label={tr("total")} ms={log.durationMs} maxMs={maxMs} />
                           </div>
                         )}
                         {t && isImageFeature && (
                           <div className="space-y-1">
-                            {t.configMs > 0 && <TimingBar label="config" ms={t.configMs} maxMs={maxMs} />}
-                            {(t.uploadProcessMs ?? 0) > 0 && <TimingBar label="upload" ms={t.uploadProcessMs!} maxMs={maxMs} />}
-                            {(t.visionMs ?? 0) > 0 && <TimingBar label="vision" ms={t.visionMs!} maxMs={maxMs} />}
-                            <TimingBar label="total" ms={log.durationMs} maxMs={maxMs} />
+                            {t.configMs > 0 && <TimingBar label={tr("config")} ms={t.configMs} maxMs={maxMs} />}
+                            {(t.uploadProcessMs ?? 0) > 0 && <TimingBar label={tr("upload")} ms={t.uploadProcessMs!} maxMs={maxMs} />}
+                            {(t.visionMs ?? 0) > 0 && <TimingBar label={tr("vision")} ms={t.visionMs!} maxMs={maxMs} />}
+                            <TimingBar label={tr("total")} ms={log.durationMs} maxMs={maxMs} />
                           </div>
                         )}
                         {!t && (
-                          <p className="text-[10px] text-stone-400 italic">No timing breakdown (older log format)</p>
+                          <p className="text-[10px] text-stone-400 italic">{tr("No timing breakdown (older log format)")}</p>
                         )}
                         {log.error && (
                           <p className="text-[10px] text-red-500 mt-1 truncate">{log.error}</p>

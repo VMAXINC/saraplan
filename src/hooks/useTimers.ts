@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { nanoid } from "nanoid";
+import { translateCurrent } from "../i18n/translate";
 import type { CookingTimer } from "../types";
 
 export function useTimers() {
@@ -110,7 +111,7 @@ function notifyTimerComplete(label: string) {
 
   // Notification
   if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Timer Complete!", { body: `${label} is done.`, icon: "/icons/icon-192.png" });
+    new Notification(translateCurrent("Timer Complete!"), { body: translateCurrent("{label} is done.", { label }), icon: "/icons/icon-192.png" });
   }
 
   // Audio beep

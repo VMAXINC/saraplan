@@ -7,12 +7,14 @@ import { useWakeLock } from "../../hooks/useWakeLock";
 import { classNames, parseTimerFromText, decodeEntities } from "../../lib/utils";
 import { LoadingSpinner } from "../ui/LoadingSpinner";
 import { Stopwatch, Check } from "../ui/Icon";
+import { useI18n } from "../../i18n";
 
 interface CookModeProps {
   onStartTimer: (label: string, minutes: number, recipeId: string, stepIndex: number) => void;
 }
 
 export function CookMode({ onStartTimer }: CookModeProps) {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getRecipe } = useRecipes();
@@ -58,14 +60,12 @@ export function CookMode({ onStartTimer }: CookModeProps) {
     return (
       <div className="min-h-screen bg-white dark:bg-stone-950 flex flex-col items-center justify-center px-6">
         <p className="text-stone-500 dark:text-stone-400 mb-4">
-          This recipe doesn&apos;t have any steps yet.
-        </p>
+          {t("This recipe doesn't have any steps yet.")}</p>
         <button
           onClick={() => navigate(`/recipes/${recipe.id}`, { replace: true })}
           className="text-sm font-medium text-orange-500"
         >
-          Back to recipe
-        </button>
+          {t("Back to recipe")}</button>
       </div>
     );
   }
@@ -80,8 +80,7 @@ export function CookMode({ onStartTimer }: CookModeProps) {
         <div className="flex items-center justify-between py-3">
           <div>
             <span className="text-sm font-semibold text-orange-500">
-              Cook Mode
-            </span>
+              {t("Cook Mode")}</span>
             <p className="text-xs text-stone-400 dark:text-stone-500 line-clamp-1">
               {recipe.title}
             </p>
@@ -94,8 +93,7 @@ export function CookMode({ onStartTimer }: CookModeProps) {
               onClick={() => navigate(`/recipes/${recipe.id}`, { replace: true })}
               className="text-sm font-medium text-stone-600 dark:text-stone-400 bg-stone-100 dark:bg-stone-800 px-3 py-1 rounded-lg"
             >
-              Done
-            </button>
+              {t("Done")}</button>
           </div>
         </div>
       </div>
@@ -104,7 +102,7 @@ export function CookMode({ onStartTimer }: CookModeProps) {
       {recipe.ingredients.length > 0 && (
         <details className="border-b border-stone-200 dark:border-stone-800">
           <summary className="px-4 py-3 text-sm font-semibold text-stone-600 dark:text-stone-300 cursor-pointer select-none">
-            Ingredients ({recipe.ingredients.length})
+            {t("Ingredients ({count})", { count: recipe.ingredients.length })}
           </summary>
           <ul className="px-4 pb-3 space-y-1">
             {recipe.ingredients.map((ing, i) => (
@@ -146,13 +144,13 @@ export function CookMode({ onStartTimer }: CookModeProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-stone-400 dark:text-stone-500 mb-1">
-                    Step {i + 1}
+                    {t("Step {count}", { count: i + 1 })}
                   </p>
 
                   {step.photoUrl && (
                     <img
                       src={step.photoUrl}
-                      alt={`Step ${i + 1}`}
+                      alt={t("Step {count}", { count: i + 1 })}
                       className="max-h-40 rounded-lg mb-2 object-cover"
                     />
                   )}
@@ -172,12 +170,11 @@ export function CookMode({ onStartTimer }: CookModeProps) {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onStartTimer(`Step ${i + 1}`, timerMin, recipe.id, i);
+                        onStartTimer(t("Step {count}", { count: i + 1 }), timerMin, recipe.id, i);
                       }}
                       className="wk-pill mt-2 inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1.5 text-xs font-semibold text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                     >
-                      <Stopwatch className="w-3.5 h-3.5" /> {timerMin}:00 Timer
-                    </button>
+                      <Stopwatch className="w-3.5 h-3.5" /> {t("{minutes}:00 Timer", { minutes: timerMin })}</button>
                   )}
                 </div>
               </div>

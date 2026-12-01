@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useCallback, useEffect, useMemo } from "react
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./hooks/useAuth";
 import { useTheme } from "./hooks/useTheme";
+import { I18nProvider, useI18n } from "./i18n";
 import { useStyle } from "./hooks/useStyle";
 import { useRecipes } from "./hooks/useRecipes";
 import { useShoppingList } from "./hooks/useShoppingList";
@@ -23,9 +24,10 @@ import type { Ingredient, AppSettings, AppStyle, ThemePalette, UserPreferences }
 
 /** Full-page placeholder shown when a demo-restricted route is accessed */
 function DemoRestrictedPage({ feature }: { feature: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center px-6 pt-24 pb-16">
-      <DemoBanner feature={feature} className="max-w-sm" />
+      <DemoBanner feature={t(feature)} className="max-w-sm" />
     </div>
   );
 }
@@ -81,6 +83,10 @@ function BootLoader() {
 }
 
 export function App() {
+  return <I18nProvider><AppContent /></I18nProvider>;
+}
+
+function AppContent() {
   const auth = useAuth();
   const capabilities = useCapabilities();
   const { theme, resolved, setTheme, palette, setPalette, accentOverride, setAccentOverride } = useTheme();

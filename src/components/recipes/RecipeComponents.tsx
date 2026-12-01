@@ -3,6 +3,7 @@ import { classNames, decodeEntities, parseTimerFromText, parseFraction } from ".
 import { categorizeIngredient, CATEGORY_LABELS, CATEGORY_ORDER, categorizeIngredientForDrink, DRINK_CATEGORY_LABELS, DRINK_CATEGORY_ORDER } from "../../lib/categories";
 import { estimateGrams } from "../../lib/units";
 import { Check, Stopwatch } from "../ui/Icon";
+import { useI18n } from "../../i18n";
 
 // ── Ingredient Row ──
 
@@ -72,6 +73,7 @@ export function GroupedIngredients({ ingredients, sort, resetKey, showGrams, che
   onToggleIndex: (index: number) => void;
   isDrink?: boolean;
 }) {
+  const { t } = useI18n();
   const hasExplicitGroups = ingredients.some((i) => i.group);
 
   if (sort === "recipe") {
@@ -147,7 +149,7 @@ export function GroupedIngredients({ ingredients, sort, resetKey, showGrams, che
         return (
           <div key={cat}>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
-              {categoryLabels[cat as keyof typeof categoryLabels]}
+              {t(categoryLabels[cat as keyof typeof categoryLabels])}
             </h3>
             <ul className="space-y-2">
               {items.map(({ ing, idx }) => (
@@ -171,6 +173,7 @@ export function StepRow({ step, index, recipeId, onStartTimer, completed, onTogg
   completed?: boolean;
   onToggle?: () => void;
 }) {
+  const { t } = useI18n();
   const timerMin = step.timerMinutes ?? parseTimerFromText(step.text);
   return (
     <li
@@ -199,14 +202,14 @@ export function StepRow({ step, index, recipeId, onStartTimer, completed, onTogg
         {step.photoUrl && (
           <img
             src={step.photoUrl}
-            alt={`Step ${index + 1}`}
+            alt={t("Step {count}", { count: index + 1 })}
             className="mt-2 rounded-lg max-h-48 object-cover"
             loading="lazy"
           />
         )}
         {timerMin && onStartTimer && recipeId && (
           <button
-            onClick={(e) => { e.stopPropagation(); onStartTimer(`Step ${index + 1}`, timerMin, recipeId, index); }}
+            onClick={(e) => { e.stopPropagation(); onStartTimer(t("Step {count}", { count: index + 1 }), timerMin, recipeId, index); }}
             className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-600 dark:bg-orange-950 dark:text-orange-400"
           >
             <Stopwatch className="w-3.5 h-3.5" /> {timerMin}:00

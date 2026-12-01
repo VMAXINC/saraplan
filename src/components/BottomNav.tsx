@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { classNames } from "../lib/utils";
 import { useKeyboard } from "../hooks/useKeyboard";
+import { useI18n } from "../i18n";
 import { BookOpen, Globe, Sparkles, ShoppingCart, CalendarDays } from "./ui/Icon";
 
 const tabs = [
@@ -13,6 +14,7 @@ const tabs = [
 
 export function BottomNav() {
   const { isKeyboardOpen } = useKeyboard();
+  const { t } = useI18n();
   return (
     <nav className={classNames(
       "no-print fixed bottom-0 inset-x-0 z-40 transition-transform duration-200",
@@ -49,7 +51,7 @@ export function BottomNav() {
                     ) : (
                       <tab.icon className="w-6 h-6" />
                     )}
-                    <span>{tab.label}</span>
+                    <span>{t(tab.label)}</span>
                   </div>
                 )}
               </NavLink>

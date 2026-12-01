@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
+import { useI18n } from "../../i18n";
 import { peekImportLdPayload, clearImportLdPayload } from "../../lib/import-ld-bridge";
 import { clearPendingImport } from "../../lib/pending-import";
 import { findRecipeIdBySourceUrl } from "../../lib/source-url";
@@ -49,6 +50,7 @@ export function ImportJsonLd({
   isDemoRestricted = false,
 }: ImportJsonLdProps) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [payload, setPayload] = useState<ImportLdPayload | null>(null);
   const [status, setStatus] = useState<"waiting" | "saving" | "error">("waiting");
   const [error, setError] = useState<string | null>(null);
@@ -144,24 +146,24 @@ export function ImportJsonLd({
         onClick={() => navigate("/")}
         className="flex items-center gap-1 text-sm font-medium text-stone-600 dark:text-stone-400 mb-4"
       >
-        <ChevronLeft className="w-4 h-4" /> Recipes
+        <ChevronLeft className="w-4 h-4" /> {t("Recipes")}
       </button>
       <Card>
         {status === "waiting" && (
           <div className="py-8 text-center space-y-3">
             <LoadingSpinner size="lg" />
-            <p className="text-sm text-stone-600 dark:text-stone-300">Waiting for recipe data…</p>
+            <p className="text-sm text-stone-600 dark:text-stone-300">{t("Waiting for recipe data…")}</p>
           </div>
         )}
         {status === "saving" && (
           <div className="py-8 text-center space-y-3">
             <LoadingSpinner size="lg" />
-            <p className="text-sm text-stone-600 dark:text-stone-300">Saving to Whisk…</p>
+            <p className="text-sm text-stone-600 dark:text-stone-300">{t("Saving to Whisk…")}</p>
           </div>
         )}
         {status === "error" && (
           <div className="py-6 space-y-4 text-center">
-            <p className="text-sm text-stone-600 dark:text-stone-300">{error}</p>
+            <p className="text-sm text-stone-600 dark:text-stone-300">{error && t(error)}</p>
             <div className="flex flex-col gap-2">
               {payload && (
                 <Button
@@ -172,11 +174,11 @@ export function ImportJsonLd({
                     setPayload({ ...payload });
                   }}
                 >
-                  Try again
+                  {t("Try again")}
                 </Button>
               )}
               <Button variant="secondary" fullWidth onClick={() => navigate("/settings?tab=data")}>
-                Bookmarklet help
+                {t("Bookmarklet help")}
               </Button>
             </div>
           </div>

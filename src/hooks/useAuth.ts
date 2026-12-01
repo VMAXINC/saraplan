@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { api, setToken, clearToken, hasToken } from "../lib/api";
+import { translateCurrent } from "../i18n/translate";
 import type { AuthResponse } from "../types";
 
 function isDemoGuestFlag(): boolean {
@@ -48,7 +49,7 @@ export function useAuth() {
       }
       setIsAuthenticated(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(translateCurrent(err instanceof Error ? err.message : "Login failed"));
       throw err;
     } finally {
       setIsLoading(false);

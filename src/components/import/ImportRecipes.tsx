@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { parseCsv, categoryToTags, isUrl, detectDelimiter } from "../../lib/csv";
 import { api, IMPORT_URL_TIMEOUT_MS } from "../../lib/api";
+import { useI18n } from "../../i18n";
 import { Button } from "../ui/Button";
 import type { CsvRow, ImportResult } from "../../types";
 import { ChevronLeft, Check, XMark, Sparkles } from "../ui/Icon";
@@ -33,6 +34,7 @@ type ImportMode = "input" | "preview" | "importing" | "done";
 
 export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [inputText, setInputText] = useState("");
@@ -249,7 +251,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
             <ChevronLeft className="w-5 h-5" />
           </button>
           <h1 className="text-xl font-bold dark:text-stone-100">
-            Import Recipes
+            {t("Import Recipes")}
           </h1>
         </div>
       </div>
@@ -261,12 +263,10 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
             {/* Instructions */}
             <div className="text-sm text-stone-600 dark:text-stone-400 space-y-2">
               <p className="font-medium text-stone-800 dark:text-stone-200">
-                Import your recipes from any format
+                {t("Import your recipes from any format")}
               </p>
               <p>
-                Paste content from Google Sheets, Excel, a text document, notes
-                app, or any list of recipes. Whisk will automatically detect the
-                format. To import a Whisk export (.json), use Settings &gt; Data &gt; Import Book.
+                {t("Paste content from Google Sheets, Excel, a text document, notes app, or any list of recipes. Whisk will automatically detect the format. To import a Whisk export (.json), use Settings > Data > Import Book.")}
               </p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {["Google Sheets", "Excel / CSV", "Plain text", "Notes"].map(
@@ -275,7 +275,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                       key={label}
                       className="px-2 py-0.5 rounded-full text-xs border border-stone-300 text-stone-500 dark:border-stone-600 dark:text-stone-400"
                     >
-                      {label}
+                      {t(label)}
                     </span>
                   )
                 )}
@@ -287,7 +287,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
               <textarea
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder={`Paste your recipe list here...\n\nExamples:\n• A spreadsheet with columns: Category, Name, URL, Notes\n• A plain text list of recipe names\n• Recipe names with links, one per line`}
+                placeholder={t("Paste your recipe list here...\n\nExamples:\n• A spreadsheet with columns: Category, Name, URL, Notes\n• A plain text list of recipe names\n• Recipe names with links, one per line")}
                 className="w-full h-40 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-mono placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 resize-none"
               />
               <div className="flex items-center gap-3">
@@ -296,7 +296,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                   size="sm"
                   onClick={() => fileRef.current?.click()}
                 >
-                  Upload file
+                  {t("Upload file")}
                 </Button>
                 <input
                   ref={fileRef}
@@ -315,7 +315,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
             {parseError && (
               <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg p-3">
                 <p className="text-sm text-red-700 dark:text-red-300">
-                  {parseError}
+                  {t(parseError)}
                 </p>
               </div>
             )}
@@ -326,10 +326,10 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                 {isParsing ? (
                   <span className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 animate-pulse" />
-                    Analyzing with AI...
+                    {t("Analyzing with AI...")}
                   </span>
                 ) : (
-                  "Find Recipes"
+                  t("Find Recipes")
                 )}
               </Button>
             )}
@@ -342,7 +342,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
             <div className="bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 rounded-lg p-3">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium text-stone-800 dark:text-stone-200">
-                  Found {rows.length} recipes
+                  {t("Found {count} recipes", { count: rows.length })}
                 </p>
                 {usedAI && (
                   <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
@@ -354,15 +354,15 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                 {urlCount > 0 && (
                   <span>
-                    {urlCount} with URLs (will scrape for details + images)
+                    {t("{count} with URLs (will scrape for details + images)", { count: urlCount })}
                   </span>
                 )}
                 {urlCount > 0 && textCount > 0 && <span> · </span>}
-                {textCount > 0 && <span>{textCount} text-only</span>}
+                {textCount > 0 && <span>{t("{count} text-only", { count: textCount })}</span>}
               </p>
               {urlCount > 0 && (
                 <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
-                  URL imports take a few seconds each
+                  {t("URL imports take a few seconds each")}
                 </p>
               )}
             </div>
@@ -400,10 +400,10 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                 className="flex-1"
                 onClick={handleBack}
               >
-                Back
+                {t("Back")}
               </Button>
               <Button className="flex-1" onClick={handleImport}>
-                Import {rows.length} Recipes
+                {t("Import {count} Recipes", { count: rows.length })}
               </Button>
             </div>
           </div>
@@ -417,8 +417,10 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
               <div className="flex justify-between text-sm">
                 <span className="text-stone-600 dark:text-stone-400">
                   {mode === "done"
-                    ? `Done — ${successCount} imported${failCount > 0 ? `, ${failCount} failed` : ""}`
-                    : `Importing ${currentIndex >= 0 ? currentIndex + 1 : successCount + failCount} of ${results.length}...`}
+                    ? failCount > 0
+                      ? t("Done — {imported} imported, {failed} failed", { imported: successCount, failed: failCount })
+                      : t("Done — {imported} imported", { imported: successCount })
+                    : t("Importing {current} of {total}...", { current: currentIndex >= 0 ? currentIndex + 1 : successCount + failCount, total: results.length })}
                 </span>
                 <span className="text-stone-500 dark:text-stone-400">
                   {Math.round(
@@ -465,7 +467,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                   </span>
                   {result.error && (
                     <span className="text-xs text-red-400 truncate shrink-0 max-w-32">
-                      {result.error}
+                      {t(result.error)}
                     </span>
                   )}
                 </div>
@@ -476,7 +478,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
             {mode === "done" && (
               <div className="flex gap-3 pt-2">
                 <Button fullWidth onClick={() => navigate("/")}>
-                  View Recipes
+                  {t("View Recipes")}
                 </Button>
                 {failCount > 0 && (
                   <Button
@@ -490,7 +492,7 @@ export function ImportRecipes({ onImportComplete }: ImportRecipesProps) {
                       setRows(failedRows);
                     }}
                   >
-                    Retry Failed
+                    {t("Retry Failed")}
                   </Button>
                 )}
               </div>

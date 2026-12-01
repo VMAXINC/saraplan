@@ -1,22 +1,26 @@
 import type { Ingredient, Recipe, Step } from "../types";
+import type { Language } from "../i18n";
 
 // ── Formatting ──────────────────────────────────────────
 
-export function formatTime(minutes: number | undefined): string {
+export function formatTime(minutes: number | undefined, language: Language = "en"): string {
   if (!minutes) return "";
-  if (minutes < 60) return `${minutes} min`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
+  if (language === "ja") return h ? `${h}時間${m ? `${m}分` : ""}` : `${minutes}分`;
+  if (language === "ko") return h ? `${h}시간${m ? ` ${m}분` : ""}` : `${minutes}분`;
+  if (minutes < 60) return `${minutes} min`;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
 export function formatTotalTime(
   prep?: number,
-  cook?: number
+  cook?: number,
+  language: Language = "en",
 ): string {
   const total = (prep ?? 0) + (cook ?? 0);
   if (!total) return "";
-  return formatTime(total);
+  return formatTime(total, language);
 }
 
 export function formatTimerDisplay(seconds: number): string {

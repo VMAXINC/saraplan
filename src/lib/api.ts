@@ -1,3 +1,5 @@
+import { translateCurrent } from "../i18n/translate";
+
 const API_BASE = "/api";
 
 function getToken(): string | null {
@@ -108,7 +110,7 @@ function synthDemoResponse(path: string, method: string, body: unknown): unknown
 class DemoRestrictedError extends Error {
   demoRestricted = true;
   constructor(message = "This feature is not available in the demo") {
-    super(message);
+    super(translateCurrent(message));
     this.name = "DemoRestrictedError";
   }
 }
@@ -117,7 +119,7 @@ export class ApiRequestError extends Error {
   readonly code?: string;
   readonly status?: number;
   constructor(message: string, code?: string, status?: number) {
-    super(message);
+    super(translateCurrent(message));
     this.name = "ApiRequestError";
     this.code = code;
     this.status = status;
@@ -177,7 +179,7 @@ async function request<T>(
     });
   } catch (err) {
     if (isAbortLike(err)) {
-      throw new Error("The recipe site didn't respond in time.");
+      throw new Error(translateCurrent("The recipe site didn't respond in time."));
     }
     throw err;
   }
@@ -194,7 +196,7 @@ async function request<T>(
       // Let useAuth react and render the Login screen instead.
       window.dispatchEvent(new Event("whisk:auth-invalid"));
     }
-    throw new Error("Unauthorized");
+    throw new Error(translateCurrent("Unauthorized"));
   }
 
   if (res.status === 403) {
@@ -212,11 +214,11 @@ async function request<T>(
 
   if (!res.ok) {
     const text = await res.text();
-    let message = text || `Request failed: ${res.status}`;
+    let message = text ? translateCurrent(text) : translateCurrent("Request failed: {status}", { status: res.status });
     let code: string | undefined;
     try {
       const json = JSON.parse(text) as { error?: string; code?: string };
-      if (json.error) message = json.error;
+      if (json.error) message = translateCurrent(json.error);
       if (typeof json.code === "string") code = json.code;
     } catch {
       // Not JSON, use raw text
@@ -290,7 +292,7 @@ export const api = {
       body: formData,
     });
 
-    if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+    if (!res.ok) throw new Error(translateCurrent("Upload failed: {status}", { status: res.status }));
     return res.json();
   },
 };

@@ -15,6 +15,7 @@ import { TagChip } from "../ui/TagChip";
 import { LoadingSpinner } from "../ui/LoadingSpinner";
 import { parseTimerFromText } from "../../lib/utils";
 import { ChevronLeft, ChevronDown, ChevronUp, XMark, Plus, Camera, Sparkles, Link } from "../ui/Icon";
+import { useI18n } from "../../i18n";
 
 interface RecipeFormProps {
   allTags: string[];
@@ -27,6 +28,7 @@ const EMPTY_STEP: Step = { text: "" };
 const CUISINE_TAGS = new Set(["italian", "mexican", "chinese", "thai", "indian", "japanese", "korean", "mediterranean", "american", "french"]);
 
 export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -325,7 +327,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         navigate(`/recipes/${created.id}`);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to save");
+      alert(err instanceof Error ? t(err.message) : t("Failed to save"));
     } finally {
       setIsSaving(false);
     }
@@ -398,7 +400,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         }
       }
     } catch {
-      alert("Failed to upload photo");
+      alert(t("Failed to upload photo"));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -445,7 +447,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
       const previewUrl = URL.createObjectURL(file);
       setPhotoPreview(previewUrl);
       setIsPhotoImporting(true);
-      setPhotoImportStep("Processing image...");
+      setPhotoImportStep(t("Processing image..."));
       try {
         // Downscale + compress (same pattern as shopping list scan)
         const bitmap = await createImageBitmap(file);
@@ -459,7 +461,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.85 });
         const normalizedFile = new File([blob], "recipe.jpg", { type: "image/jpeg" });
 
-        setPhotoImportStep("Reading recipe from photo...");
+        setPhotoImportStep(t("Reading recipe from photo..."));
         const formData = new FormData();
         formData.append("photo", normalizedFile);
         const token = localStorage.getItem("whisk_token");
@@ -473,7 +475,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
           throw new Error((data.error as string) ?? "Failed to read recipe from photo");
         }
 
-        setPhotoImportStep("Populating recipe fields...");
+        setPhotoImportStep(t("Populating recipe fields..."));
         if (data.title) setTitle(data.title as string);
         if (data.description) setDescription(data.description as string);
         if (Array.isArray(data.ingredients) && data.ingredients.length) setIngredients(data.ingredients as Ingredient[]);
@@ -492,8 +494,8 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         }
         setShowManualForm(true);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to read recipe from photo";
-        alert(`${msg}. You can add the recipe manually instead.`);
+        const msg = err instanceof Error ? t(err.message) : t("Failed to read recipe from photo");
+        alert(t("{message} You can add the recipe manually instead.", { message: msg }));
         setShowManualForm(true);
       } finally {
         setIsPhotoImporting(false);
@@ -513,17 +515,17 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
 
     // Detect Instagram for progress messaging
     const isInstagram = /instagram\.com|instagr\.am/i.test(url);
-    setImportStep(isInstagram ? "Fetching Instagram post..." : "Fetching recipe page...");
+    setImportStep(t(isInstagram ? "Fetching Instagram post..." : "Fetching recipe page..."));
 
     // Simulate progress steps while waiting for the single API call
     const stepTimer = setTimeout(() => {
-      setImportStep(isInstagram ? "Extracting caption and images..." : "Extracting recipe data...");
+      setImportStep(t(isInstagram ? "Extracting caption and images..." : "Extracting recipe data..."));
     }, isInstagram ? 8000 : 3000);
     const stepTimer2 = setTimeout(() => {
-      setImportStep(isInstagram ? "Parsing recipe with AI..." : "Processing ingredients and steps...");
+      setImportStep(t(isInstagram ? "Parsing recipe with AI..." : "Processing ingredients and steps..."));
     }, isInstagram ? 20000 : 8000);
     const stepTimer3 = setTimeout(() => {
-      setImportStep("Almost done...");
+      setImportStep(t("Almost done..."));
     }, isInstagram ? 40000 : 15000);
 
     try {
@@ -554,7 +556,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         }
         throw new Error(errData?.error ?? "Import failed");
       }
-      setImportStep("Populating recipe fields...");
+      setImportStep(t("Populating recipe fields..."));
       const data = (await res.json()) as Record<string, unknown>;
       if (data.title) setTitle(data.title as string);
       if (data.description) setDescription(data.description as string);
@@ -591,14 +593,14 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         (err instanceof DOMException && err.name === "AbortError") ||
         (err instanceof Error && /aborted|timed? ?out/i.test(err.message));
       const msg = timedOut
-        ? "The recipe site didn't respond in time."
-        : err instanceof Error ? err.message : "Import failed";
+        ? t("The recipe site didn't respond in time.")
+        : err instanceof Error ? t(err.message) : t("Import failed");
       const blocked = /blocked/i.test(msg);
       alert(isInstagram
-        ? `Could not import from Instagram: ${msg}`
+        ? t("Could not import from Instagram: {message}", { message: msg })
         : blocked
-          ? `Could not import automatically: ${msg} Open original, then tap Save to Whisk.`
-          : `Could not import automatically: ${msg} Open the original (${url}) or paste the recipe details manually.`);
+          ? t("Could not import automatically: {message} Open original, then tap Save to Whisk.", { message: msg })
+          : t("Could not import automatically: {message} Open the original ({url}) or paste the recipe details manually.", { message: msg, url }));
     } finally {
       setIsImporting(false);
       setImportStep("");
@@ -616,20 +618,19 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
           onClick={() => navigate(-1)}
           className="flex items-center gap-1 text-stone-600 dark:text-stone-400 text-sm font-medium"
         >
-          <ChevronLeft className="w-4 h-4" /> Cancel
-        </button>
+          <ChevronLeft className="w-4 h-4" /> {t("Cancel")}</button>
         <h1 className="font-semibold dark:text-stone-100">
-          {isEditing ? "Edit Recipe" : "New Recipe"}
+          {isEditing ? t("Edit Recipe") : t("New Recipe")}
         </h1>
         {showManualForm ? (
           <Button size="sm" onClick={handleSubmit} disabled={isSaving || !title.trim()}>
-            {isSaving ? "Saving..." : "Save"}
+            {isSaving ? t("Saving...") : t("Save")}
           </Button>
         ) : (
           <button
             onClick={() => navigate(-1)}
             className="p-1.5 rounded-full text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             <XMark className="w-5 h-5" />
           </button>
@@ -643,10 +644,9 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-orange-50 dark:bg-orange-950/50 mb-2">
               <Link className="w-7 h-7 text-orange-500" />
             </div>
-            <h2 className="text-lg font-semibold dark:text-stone-100">Add from URL</h2>
+            <h2 className="text-lg font-semibold dark:text-stone-100">{t("Add from URL")}</h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              Paste a recipe link to import it with tags and analysis applied automatically
-            </p>
+              {t("Paste a recipe link to import it with tags and analysis applied automatically")}</p>
           </div>
 
           <div className="space-y-3">
@@ -657,7 +657,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 value={importUrl}
                 onChange={(e) => setImportUrl(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleImportUrl(); } }}
-                placeholder="https://allrecipes.com/... or Instagram link"
+                placeholder={t("Recipe URL or Instagram link")}
                 autoFocus
                 enterKeyHint="go"
                 className="w-full rounded-xl border border-stone-300 bg-white pl-10 pr-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500"
@@ -668,14 +668,14 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               onClick={handleImportUrl}
               disabled={isImporting || !importUrl.trim()}
             >
-              {isImporting ? (importStep || "Importing recipe...") : "Import Recipe"}
+              {isImporting ? (importStep || t("Importing recipe...")) : t("Import Recipe")}
             </Button>
           </div>
 
           {/* Divider */}
           <div className="relative flex items-center gap-4">
             <div className="flex-1 border-t border-stone-200 dark:border-stone-700" />
-            <span className="text-xs text-stone-400 dark:text-stone-500 font-medium">or</span>
+            <span className="text-xs text-stone-400 dark:text-stone-500 font-medium">{t("or")}</span>
             <div className="flex-1 border-t border-stone-200 dark:border-stone-700" />
           </div>
 
@@ -686,14 +686,14 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 <div className="rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden">
                   <img
                     src={photoPreview}
-                    alt="Recipe photo"
+                    alt={t("Recipe photo")}
                     className="w-full max-h-32 object-cover animate-pulse"
                   />
                 </div>
               )}
               <div className="flex items-center justify-center gap-3 py-2 text-sm text-stone-500 dark:text-stone-400">
                 <LoadingSpinner size="sm" />
-                <span>{photoImportStep || "Processing..."}</span>
+                <span>{photoImportStep || t("Processing...")}</span>
               </div>
             </div>
           ) : (
@@ -706,8 +706,8 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 <Camera className="w-5 h-5 text-violet-500" />
               </div>
               <div>
-                <div className="text-sm font-medium dark:text-stone-100">Scan a Recipe</div>
-                <div className="text-xs text-stone-400 dark:text-stone-500">Photo of handwritten or printed recipe</div>
+                <div className="text-sm font-medium dark:text-stone-100">{t("Scan a Recipe")}</div>
+                <div className="text-xs text-stone-400 dark:text-stone-500">{t("Photo of handwritten or printed recipe")}</div>
               </div>
             </button>
           )}
@@ -717,8 +717,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
             fullWidth
             onClick={() => setShowManualForm(true)}
           >
-            Add Manually
-          </Button>
+            {t("Add Manually")}</Button>
         </div>
       )}
 
@@ -734,7 +733,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 hover:text-orange-500 dark:hover:text-orange-400 transition-colors"
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>Show recipe photo</span>
+              <span>{t("Show recipe photo")}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           ) : (
@@ -742,7 +741,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               <div className="rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden">
                 <img
                   src={photoPreview}
-                  alt="Recipe photo"
+                  alt={t("Recipe photo")}
                   onClick={() => setZoomPhoto(true)}
                   className="w-full max-h-32 object-cover cursor-pointer"
                 />
@@ -751,7 +750,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 type="button"
                 onClick={() => setPhotoCollapsed(true)}
                 className="absolute -top-2 -right-2 rounded-full bg-stone-100 dark:bg-stone-700 border border-stone-300 dark:border-stone-600 text-stone-500 dark:text-stone-400 p-0.5 hover:bg-stone-200 dark:hover:bg-stone-600 transition-colors shadow-sm"
-                title="Collapse image"
+                title={t("Collapse image")}
               >
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
@@ -763,7 +762,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
           <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Some parts were hard to read</p>
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">{t("Some parts were hard to read")}</p>
                 <ul className="text-xs text-amber-600 dark:text-amber-500 space-y-0.5">
                   {photoWarnings.map((w, i) => (
                     <li key={i}>- {w}</li>
@@ -774,7 +773,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 type="button"
                 onClick={() => setPhotoWarnings([])}
                 className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400"
-                aria-label="Dismiss warnings"
+                aria-label={t("Dismiss warnings")}
               >
                 <XMark className="w-4 h-4" />
               </button>
@@ -790,7 +789,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 type="url"
                 value={importUrl}
                 onChange={(e) => setImportUrl(e.target.value)}
-                placeholder="Import from URL..."
+                placeholder={t("Import from URL...")}
                 enterKeyHint="go"
                 className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-3 py-2 text-base sm:text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500"
               />
@@ -802,7 +801,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               onClick={handleImportUrl}
               disabled={isImporting}
             >
-              {isImporting ? "..." : "Import"}
+              {isImporting ? "..." : t("Import")}
             </Button>
           </div>
         )}
@@ -810,17 +809,17 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         {/* Title & Description */}
         <div className="space-y-3">
           <Input
-            label="Title"
+            label={t("Title")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Recipe name"
+            placeholder={t("Recipe name")}
             required
           />
           <TextArea
-            label="Description (optional)"
+            label={t("Description (optional)")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Short summary"
+            placeholder={t("Short summary")}
             rows={2}
           />
         </div>
@@ -828,8 +827,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         {/* Photos */}
         <section>
           <h2 className="text-sm font-semibold mb-2 dark:text-stone-100">
-            Photos
-          </h2>
+            {t("Photos")}</h2>
           <input
             ref={fileInputRef}
             type="file"
@@ -846,13 +844,12 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               >
                 <img
                   src={photo.url}
-                  alt={`Photo ${i + 1}`}
+                  alt={t("Photo {count}", { count: i + 1 })}
                   className="w-full h-full object-cover"
                 />
                 {photo.isPrimary && (
                   <span className="absolute top-1 left-1 rounded bg-orange-500 px-1 py-0.5 text-[10px] font-bold text-white leading-none">
-                    Cover
-                  </span>
+                    {t("Cover")}</span>
                 )}
                 <div className="absolute inset-0 flex items-end justify-center gap-1 bg-linear-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity">
                   {!photo.isPrimary && (
@@ -861,8 +858,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                       onClick={() => setPrimaryPhoto(i)}
                       className="mb-1 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium"
                     >
-                      Cover
-                    </button>
+                      {t("Cover")}</button>
                   )}
                   {i > 0 && (
                     <button
@@ -903,42 +899,40 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               ) : (
                 <>
                   <Camera className="w-5 h-5" />
-                  <span className="text-[10px] font-medium">Add Photo</span>
+                  <span className="text-[10px] font-medium">{t("Add Photo")}</span>
                 </>
               )}
             </button>
           </div>
           {photos.length > 1 && (
             <p className="mt-1 text-xs text-stone-400 dark:text-stone-500">
-              Tap a photo to set as cover. Drag or use arrows to reorder.
-            </p>
+              {t("Tap a photo to set as cover. Drag or use arrows to reorder.")}</p>
           )}
         </section>
 
         {/* Ingredients */}
         <section>
           <h2 className="text-sm font-semibold mb-2 dark:text-stone-100">
-            Ingredients
-          </h2>
+            {t("Ingredients")}</h2>
           <div className="space-y-2">
             {ingredients.map((ing, i) => (
               <div key={i} className="space-y-1">
                 <div className="flex gap-2 items-start">
                   <input
                     className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-2 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                    placeholder="Amt"
+                    placeholder={t("Amt")}
                     value={ing.amount ?? ""}
                     onChange={(e) => updateIngredient(i, "amount", e.target.value)}
                   />
                   <input
                     className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-2 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                    placeholder="Unit"
+                    placeholder={t("Unit")}
                     value={ing.unit ?? ""}
                     onChange={(e) => updateIngredient(i, "unit", e.target.value)}
                   />
                   <input
                     className="flex-1 rounded-lg border border-stone-300 bg-white px-2 py-2 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                    placeholder="Ingredient name"
+                    placeholder={t("Ingredient name")}
                     value={ing.name}
                     onChange={(e) => updateIngredient(i, "name", e.target.value)}
                   />
@@ -954,8 +948,8 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 </div>
                 <input
                   className="w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs sm:text-sm placeholder:text-stone-400 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500"
-                  placeholder="Group (optional)"
-                  aria-label="Ingredient group"
+                  placeholder={t("Group (optional)")}
+                  aria-label={t("Ingredient group")}
                   value={ing.group ?? ""}
                   onChange={(e) => updateIngredient(i, "group", e.target.value)}
                 />
@@ -969,15 +963,13 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
             className="mt-2"
             onClick={addIngredient}
           >
-            + Add Ingredient
-          </Button>
+            {t("+ Add Ingredient")}</Button>
         </section>
 
         {/* Steps */}
         <section>
           <h2 className="text-sm font-semibold mb-2 dark:text-stone-100">
-            Steps
-          </h2>
+            {t("Steps")}</h2>
           <div className="space-y-2">
             {steps.map((step, i) => (
               <div key={i} className="flex gap-2 items-start">
@@ -987,14 +979,14 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 <div className="flex-1 space-y-1">
                   <input
                     className="w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs sm:text-sm placeholder:text-stone-400 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500"
-                    placeholder="Group (optional)"
-                    aria-label="Step group"
+                    placeholder={t("Group (optional)")}
+                    aria-label={t("Step group")}
                     value={step.group ?? ""}
                     onChange={(e) => updateStep(i, "group", e.target.value)}
                   />
                   <textarea
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm resize-none dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                    placeholder="Describe this step..."
+                    placeholder={t("Describe this step...")}
                     value={step.text}
                     onChange={(e) => updateStep(i, "text", e.target.value)}
                     rows={2}
@@ -1019,49 +1011,46 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
             className="mt-2"
             onClick={addStep}
           >
-            + Add Step
-          </Button>
+            {t("+ Add Step")}</Button>
         </section>
 
         {/* Details */}
         <section>
           <h2 className="text-sm font-semibold mb-2 dark:text-stone-100">
-            Details
-          </h2>
+            {t("Details")}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Prep Time (min)"
+              label={t("Prep Time (min)")}
               type="number"
               value={prepTime}
               onChange={(e) => setPrepTime(e.target.value)}
               placeholder="15"
             />
             <Input
-              label="Cook Time (min)"
+              label={t("Cook Time (min)")}
               type="number"
               value={cookTime}
               onChange={(e) => setCookTime(e.target.value)}
               placeholder="45"
             />
             <Input
-              label="Servings"
+              label={t("Servings")}
               type="number"
               value={servings}
               onChange={(e) => setServings(e.target.value)}
               placeholder="4"
             />
             <Input
-              label="Yield"
+              label={t("Yield")}
               value={yieldStr}
               onChange={(e) => setYieldStr(e.target.value)}
-              placeholder="2 loaves"
+              placeholder={t("2 loaves")}
             />
           </div>
 
           <div className="mt-3">
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-              Difficulty
-            </label>
+              {t("Difficulty")}</label>
             <div className="flex gap-2">
               {(["easy", "medium", "hard"] as const).map((d) => (
                 <button
@@ -1074,7 +1063,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                       : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   }`}
                 >
-                  {d}
+                  {t(d)}
                 </button>
               ))}
             </div>
@@ -1085,8 +1074,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         <section>
           <div className="flex items-center gap-2 mb-2">
             <h2 className="text-sm font-semibold dark:text-stone-100">
-              Tags
-            </h2>
+              {t("Tags")}</h2>
             {chatEnabled && (
               <button
                 type="button"
@@ -1103,8 +1091,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
                 ) : (
                   <Sparkles className="w-3 h-3" />
                 )}
-                Auto-tag
-              </button>
+                {t("Auto-tag")}</button>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5 mb-2">
@@ -1121,7 +1108,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
           <div className="flex gap-2">
             <input
               className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-              placeholder="Add custom tag..."
+              placeholder={t("Add custom tag...")}
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               onKeyDown={(e) => {
@@ -1137,23 +1124,22 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
               size="sm"
               onClick={handleAddNewTag}
             >
-              Add
-            </Button>
+              {t("Add")}</Button>
           </div>
         </section>
 
         {/* Notes */}
         <TextArea
-          label="Notes (optional)"
+          label={t("Notes (optional)")}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Personal tips, tweaks, substitution history..."
+          placeholder={t("Personal tips, tweaks, substitution history...")}
           rows={3}
         />
 
         {/* Video URL */}
         <Input
-          label="Video URL (optional)"
+          label={t("Video URL (optional)")}
           type="url"
           value={videoUrl}
           onChange={(e) => setVideoUrl(e.target.value)}
@@ -1163,15 +1149,15 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
         {/* Source */}
         {!importUrl && (
           <Input
-            label={isEditing ? "Source URL (enables Update from Source)" : "Source (optional)"}
+            label={isEditing ? t("Source URL (enables Update from Source)") : t("Source (optional)")}
             value={sourceText}
             onChange={(e) => setSourceText(e.target.value)}
-            placeholder="URL, cookbook name, grandma's recipe..."
+            placeholder={t("URL, cookbook name, grandma's recipe...")}
           />
         )}
         {importUrl && (
           <div className="text-xs text-stone-400 dark:text-stone-500">
-            Imported from: <span className="text-stone-600 dark:text-stone-300">{importUrl}</span>
+            {t("Imported from:")} <span className="text-stone-600 dark:text-stone-300">{importUrl}</span>
           </div>
         )}
       </form>
@@ -1190,7 +1176,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
           </button>
           <img
             src={photoPreview}
-            alt="Recipe photo"
+            alt={t("Recipe photo")}
             className="max-w-full max-h-full object-contain rounded-lg"
             onClick={(e) => e.stopPropagation()}
           />

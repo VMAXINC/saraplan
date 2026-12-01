@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { useState, useEffect } from "react";
 import type { AIConfig, AIAvailableProvider, AIFunctionConfig } from "../types";
 import { Card } from "./ui/Card";
@@ -20,6 +21,7 @@ const AI_FUNCTIONS = [
 ] as const;
 
 export function AIConfigPanel({ config, providers, isLoading, isSaving, error, onSave }: AIConfigPanelProps) {
+  const { t: tr } = useI18n();
   const [mode, setMode] = useState<"simple" | "advanced">(config?.mode ?? "simple");
   const [defaultProvider, setDefaultProvider] = useState(config?.defaultProvider ?? "");
   const [defaultTextModel, setDefaultTextModel] = useState(config?.defaultTextModel ?? "");
@@ -129,9 +131,9 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
       {/* Provider availability */}
       <Card>
         <div className="space-y-3">
-          <p className="text-sm font-medium dark:text-stone-200">Available Providers</p>
+          <p className="text-sm font-medium dark:text-stone-200">{tr("Available Providers")}</p>
           <p className="text-xs text-stone-500 dark:text-stone-400">
-            Providers are enabled by adding their API key as an environment variable in your Cloudflare dashboard.
+            {tr("Providers are enabled by adding their API key as an environment variable in your Cloudflare dashboard.")}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {providers.map((p) => (
@@ -160,7 +162,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
       {!hasAnyProvider && (
         <Card>
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            No AI providers are configured. Add at least one API key (e.g. GROQ_API_KEY) as an environment variable to enable AI features.
+            {tr("No AI providers are configured. Add at least one API key (e.g. GROQ_API_KEY) as an environment variable to enable AI features.")}
           </p>
         </Card>
       )}
@@ -170,7 +172,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
           {/* Mode selector */}
           <Card>
             <div className="space-y-3">
-              <p className="text-sm font-medium dark:text-stone-200">Configuration Mode</p>
+              <p className="text-sm font-medium dark:text-stone-200">{tr("Configuration Mode")}</p>
               <div className="flex gap-2">
                 {(["simple", "advanced"] as const).map((m) => {
                   const MODE_LABELS: Record<string, string> = {
@@ -185,15 +187,15 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                         mode === m ? activeClass : inactiveClass
                       }`}
                     >
-                      {MODE_LABELS[m] ?? m}
+                      {tr(MODE_LABELS[m] ?? m)}
                     </button>
                   );
                 })}
               </div>
               <p className="text-xs text-stone-500 dark:text-stone-400">
                 {mode === "simple"
-                  ? "Use one provider for all AI features. Recommended for most setups."
-                  : "Choose different providers and models for each AI feature."}
+                  ? tr("Use one provider for all AI features. Recommended for most setups.")
+                  : tr("Choose different providers and models for each AI feature.")}
               </p>
             </div>
           </Card>
@@ -204,14 +206,14 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                    AI Provider
+                    {tr("AI Provider")}
                   </label>
                   <select
                     value={defaultProvider}
                     onChange={(e) => handleDefaultProviderChange(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
-                    <option value="">Auto-detect (first available)</option>
+                    <option value="">{tr("Auto-detect (first available)")}</option>
                     {available.map((p) => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
@@ -225,8 +227,8 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                     <>
                       <div>
                         <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                          Text Model
-                          <span className="text-xs text-stone-400 font-normal ml-1">(chat, suggestions)</span>
+                          {tr("Text Model")}
+                          <span className="text-xs text-stone-400 font-normal ml-1">{tr("(chat, suggestions)")}</span>
                         </label>
                         <select
                           value={defaultTextModel}
@@ -240,8 +242,8 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                       </div>
                       <div>
                         <label className="text-sm font-medium dark:text-stone-200 block mb-2">
-                          Vision Model
-                          <span className="text-xs text-stone-400 font-normal ml-1">(photo ID, list scan)</span>
+                          {tr("Vision Model")}
+                          <span className="text-xs text-stone-400 font-normal ml-1">{tr("(photo ID, list scan)")}</span>
                         </label>
                         {p.visionModels.length > 0 ? (
                           <select
@@ -255,7 +257,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                           </select>
                         ) : (
                           <p className="text-sm text-amber-600 dark:text-amber-400 py-2">
-                            {p.name} does not support vision. Photo identification and list scanning will be unavailable.
+                            {tr("{provider} does not support vision. Photo identification and list scanning will be unavailable.", { provider: p.name })}
                           </p>
                         )}
                       </div>
@@ -265,7 +267,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
 
                 {!defaultProvider && (
                   <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Auto-detect will use the first available provider. Select a specific provider to choose models.
+                    {tr("Auto-detect will use the first available provider. Select a specific provider to choose models.")}
                   </p>
                 )}
               </div>
@@ -290,8 +292,8 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                   <Card key={fn.key}>
                     <div className="space-y-2">
                       <div>
-                        <p className="text-sm font-medium dark:text-stone-200">{fn.label}</p>
-                        <p className="text-xs text-stone-500 dark:text-stone-400">{fn.desc}</p>
+                        <p className="text-sm font-medium dark:text-stone-200">{tr(fn.label)}</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400">{tr(fn.desc)}</p>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <select
@@ -299,7 +301,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                           onChange={(e) => handleOverrideChange(fn.key, e.target.value)}
                           className="px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
-                          <option value="">Auto</option>
+                          <option value="">{tr("Auto")}</option>
                           {providersForFn.map((p) => (
                             <option key={p.id} value={p.id}>{p.name}</option>
                           ))}
@@ -310,7 +312,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                           disabled={!override.provider}
                           className="px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm dark:text-stone-200 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
-                          {!override.provider && <option value="">Auto</option>}
+                          {!override.provider && <option value="">{tr("Auto")}</option>}
                           {modelsForFn.map((m) => (
                             <option key={m.id} value={m.id}>{m.name}</option>
                           ))}
@@ -318,7 +320,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
                       </div>
                       {isVision && providersForFn.length === 0 && (
                         <p className="text-xs text-amber-600 dark:text-amber-400">
-                          No vision-capable provider is configured. Add an API key for a provider with vision support.
+                          {tr("No vision-capable provider is configured. Add an API key for a provider with vision support.")}
                         </p>
                       )}
                     </div>
@@ -331,17 +333,17 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
           {/* Save / status */}
           <div className="space-y-2">
             {error && (
-              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              <p className="text-sm text-red-600 dark:text-red-400">{tr(error)}</p>
             )}
             {saved && (
-              <p className="text-sm text-green-600 dark:text-green-400">Configuration saved.</p>
+              <p className="text-sm text-green-600 dark:text-green-400">{tr("Configuration saved.")}</p>
             )}
             <Button
               fullWidth
               onClick={handleSave}
               disabled={!dirty || isSaving}
             >
-              {isSaving ? "Saving..." : "Save AI Configuration"}
+              {tr(isSaving ? "Saving..." : "Save AI Configuration")}
             </Button>
           </div>
         </>
@@ -350,7 +352,7 @@ export function AIConfigPanel({ config, providers, isLoading, isSaving, error, o
       {/* Privacy notice */}
       <div className="space-y-1.5">
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          Privacy note: When AI features are enabled, recipe data (titles, ingredients, steps) is sent to the configured third-party AI provider. These providers may store, process, or use this data per their own terms.
+          {tr("Privacy note: When AI features are enabled, recipe data (titles, ingredients, steps) is sent to the configured third-party AI provider. These providers may store, process, or use this data per their own terms.")}
         </p>
       </div>
     </div>

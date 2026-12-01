@@ -1,11 +1,12 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import type { PlannedMeal, MealSlot, RecipeIndexEntry, Ingredient } from "../../types";
-import { getWeekDates, formatDateShort, toDateString, classNames } from "../../lib/utils";
+import { getWeekDates, toDateString, classNames } from "../../lib/utils";
 import { getSeasonalContext } from "../../lib/seasonal";
 import { ChevronLeft, ChevronRight, XMark, ShoppingCart, CalendarDays, CalendarPlus, ClipboardList, WhiskLogo, EllipsisVertical, Clock, Sparkles, Dice } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { isStapleIngredient } from "../../lib/grocery";
+import { useI18n } from "../../i18n";
 
 // Tags that signal a recipe fits a particular meal slot
 const SLOT_TAGS: Record<MealSlot, string[]> = {
@@ -89,6 +90,8 @@ function weightedRandomPick<T extends { score: number }>(candidates: T[]): T | u
   return pool[pool.length - 1];
 }
 
+const QUICK_MEAL_TITLES = new Set(["Skipped", "Ate out", "Leftovers"]);
+
 const ALL_MEAL_SLOTS: { slot: MealSlot; label: string }[] = [
   { slot: "breakfast", label: "Breakfast" },
   { slot: "lunch", label: "Lunch" },
@@ -150,6 +153,8 @@ export function MealPlan({
   onClearWeek,
   onReplaceMealsForDate,
 }: MealPlanProps) {
+  const { t, language } = useI18n();
+  const formatDay = (date: Date) => date.toLocaleDateString(language === "ja" ? "ja-JP" : language === "ko" ? "ko-KR" : "en-US", { weekday: "short", month: "short", day: "numeric" });
   const navigate = useNavigate();
   const weekDates = getWeekDates(currentDate);
 
@@ -340,15 +345,15 @@ export function MealPlan({
       }
 
       if (totalAdded > 0) {
-        setShoppingListStatus(`Added ${totalAdded} item${totalAdded !== 1 ? "s" : ""} to shopping list${totalSkipped > 0 ? ` (${totalSkipped} already on list)` : ""}`);
+        setShoppingListStatus(t(totalSkipped > 0 ? "Added {added} items to shopping list ({skipped} already on list)" : "Added {added} items to shopping list", { added: totalAdded, skipped: totalSkipped }));
       } else if (totalSkipped > 0) {
-        setShoppingListStatus("All ingredients already on your list");
+        setShoppingListStatus(t("All ingredients already on your list"));
       } else {
-        setShoppingListStatus("No ingredients to add");
+        setShoppingListStatus(t("No ingredients to add"));
       }
       setTimeout(() => setShoppingListStatus(null), 4000);
     } catch {
-      setShoppingListStatus("Failed to generate list");
+      setShoppingListStatus(t("Failed to generate list"));
       setTimeout(() => setShoppingListStatus(null), 3000);
     }
   };
@@ -467,11 +472,11 @@ export function MealPlan({
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm dark:bg-stone-950/95 border-b border-stone-200 dark:border-stone-800 px-4 pt-[var(--sat)] wk-header-decor relative">
         <div className="flex items-center justify-between py-3">
-          <button onClick={() => navigate("/settings")} title="Settings" className="flex items-center gap-1.5">
+          <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
             <span className="text-lg font-bold text-orange-500">W</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
-            <h1 className="text-lg font-bold dark:text-stone-100">Plan</h1>
+            <h1 className="text-lg font-bold dark:text-stone-100">{t("Plan")}</h1>
           </button>
           {/* Today button — centered, highlights when viewing a different week */}
           {(() => {
@@ -486,8 +491,7 @@ export function MealPlan({
                     : "border-orange-500 text-orange-500 bg-orange-50 dark:bg-orange-950/30"
                 )}
               >
-                Today
-              </button>
+                {t("Today")}</button>
             );
           })()}
           <div className="flex items-center gap-1">
@@ -498,7 +502,7 @@ export function MealPlan({
                 localStorage.setItem("whisk_plan_layout", next);
               }}
               className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
-              title={planLayout === "list" ? "Switch to tiles" : "Switch to list"}
+              title={planLayout === "list" ? t("Switch to tiles") : t("Switch to list")}
             >
               {planLayout === "list" ? (
                 <CalendarDays className="w-4.5 h-4.5" />
@@ -510,7 +514,7 @@ export function MealPlan({
               <button
                 onClick={() => setShowOverflowMenu(!showOverflowMenu)}
                 className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
-                title="More options"
+                title={t("More options")}
               >
                 <EllipsisVertical className="w-4.5 h-4.5" />
               </button>
@@ -524,37 +528,33 @@ export function MealPlan({
                         className="w-full px-4 py-2.5 text-left text-sm dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 flex items-center gap-2"
                       >
                         <Clock className="w-3.5 h-3.5" />
-                        Recent weeks
-                      </button>
+                        {t("Recent weeks")}</button>
                     )}
                     {onCopyWeek && (
                       <button
                         onClick={() => { onCopyWeek(); setShowOverflowMenu(false); }}
                         className="w-full px-4 py-2.5 text-left text-sm dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                       >
-                        Copy this week
-                      </button>
+                        {t("Copy this week")}</button>
                     )}
                     {onPasteWeek && copiedMeals && copiedMeals.length > 0 && weekId && (
                       <button
                         onClick={() => { onPasteWeek(weekId); setShowOverflowMenu(false); }}
                         className="w-full px-4 py-2.5 text-left text-sm dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                       >
-                        Paste to this week
-                      </button>
+                        {t("Paste to this week")}</button>
                     )}
                     {onClearWeek && weekMeals.length > 0 && (
                       <button
                         onClick={() => {
-                          if (confirm("Clear all meals from this week?")) {
+                          if (confirm(t("Clear all meals from this week?"))) {
                             onClearWeek();
                           }
                           setShowOverflowMenu(false);
                         }}
                         className="w-full px-4 py-2.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30"
                       >
-                        Clear week
-                      </button>
+                        {t("Clear week")}</button>
                     )}
                   </div>
                 </>
@@ -571,8 +571,8 @@ export function MealPlan({
             <ChevronLeft className="w-5 h-5" />
           </button>
           <span className="text-sm font-medium dark:text-stone-200">
-            {formatDateShort(weekDates[0]!)} &ndash;{" "}
-            {formatDateShort(weekDates[6]!)}
+            {formatDay(weekDates[0]!)} &ndash;{" "}
+            {formatDay(weekDates[6]!)}
           </span>
           <button
             onClick={onNextWeek}
@@ -587,15 +587,13 @@ export function MealPlan({
       {showHistory && getWeekHistory && (
         <div className="px-4 py-3 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 mb-2">
-            Recent Weeks
-          </h3>
+            {t("Recent Weeks")}</h3>
           {(() => {
             const history = getWeekHistory(8);
             if (history.length === 0) {
               return (
                 <p className="text-xs text-stone-400 dark:text-stone-500">
-                  No past weeks with meal plans yet.
-                </p>
+                  {t("No past weeks with meal plans yet.")}</p>
               );
             }
             return (
@@ -620,7 +618,7 @@ export function MealPlan({
                     <div className="text-left">
                       <p className="text-xs font-medium dark:text-stone-200">{week.dateRange}</p>
                       <p className="text-[10px] text-stone-400 dark:text-stone-500">
-                        {week.mealCount} meal{week.mealCount !== 1 ? "s" : ""}
+                        {t(week.mealCount === 1 ? "{count} meal" : "{count} meals", { count: week.mealCount })}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -631,8 +629,7 @@ export function MealPlan({
                             ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                             : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400"
                         )}>
-                          {Math.round(week.completionRate * 100)}% done
-                        </span>
+                          {t("{percent}% done", { percent: Math.round(week.completionRate * 100) })}</span>
                       )}
                     </div>
                   </button>
@@ -655,7 +652,7 @@ export function MealPlan({
               } else if (recipeIndex.length > 0) {
                 handleAutoFillEmptySlots();
               } else {
-                navigate("/ask?q=" + encodeURIComponent("Plan my dinners for this week. Consider variety and what's in season."));
+                navigate("/ask?q=" + encodeURIComponent(t("Plan my dinners for this week. Consider variety and what's in season.")));
               }
             }}
             className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:border-orange-300 dark:hover:border-orange-600 hover:text-orange-600 dark:hover:text-orange-400 transition-colors"
@@ -663,12 +660,11 @@ export function MealPlan({
             {isWeekFull ? (
               <>
                 <ShoppingCart className="w-3.5 h-3.5 text-orange-500" />
-                Shopping list
-              </>
+                {t("Shopping list")}</>
             ) : (
               <>
                 <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                {weekMeals.length > 0 ? "Fill gaps" : "Plan my week"}
+                {weekMeals.length > 0 ? t("Fill gaps") : t("Plan my week")}
               </>
             )}
           </button>
@@ -682,13 +678,13 @@ export function MealPlan({
                 if (recipeIndex.length > 0) {
                   handleRerollToday();
                 } else {
-                  navigate("/ask?q=" + encodeURIComponent("Suggest different meals for today. Consider variety and what's in season."));
+                  navigate("/ask?q=" + encodeURIComponent(t("Suggest different meals for today. Consider variety and what's in season.")));
                 }
               } else {
                 if (recipeIndex.length > 0) {
                   handleAutoFillDay();
                 } else {
-                  navigate("/ask?q=" + encodeURIComponent("Plan my meals for today. Consider variety and what's in season."));
+                  navigate("/ask?q=" + encodeURIComponent(t("Plan my meals for today. Consider variety and what's in season.")));
                 }
               }
             }}
@@ -697,18 +693,15 @@ export function MealPlan({
             {!todayInWeek ? (
               <>
                 <ShoppingCart className="w-3.5 h-3.5 text-orange-500" />
-                Shopping list
-              </>
+                {t("Shopping list")}</>
             ) : isTodayFull ? (
               <>
                 <Dice className="w-3.5 h-3.5 text-orange-500" />
-                Reroll my day
-              </>
+                {t("Reroll my day")}</>
             ) : (
               <>
                 <CalendarPlus className="w-3.5 h-3.5 text-orange-500" />
-                Plan my day
-              </>
+                {t("Plan my day")}</>
             )}
           </button>
         </div>
@@ -741,12 +734,12 @@ export function MealPlan({
                       "text-xs font-semibold",
                       isToday ? "text-orange-500" : "text-stone-500 dark:text-stone-400"
                     )}>
-                      {isToday ? "Today" : formatDateShort(date)}
+                      {isToday ? t("Today") : formatDay(date)}
                     </p>
                     {recipeIndex.length > 0 && (
                       <button
                         onClick={() => handleRerollDay(date)}
-                        title="Re-roll recipes"
+                        title={t("Re-roll recipes")}
                         className="p-0.5 text-stone-300 hover:text-orange-500 dark:text-stone-600 dark:hover:text-orange-400 transition-colors"
                       >
                         <Dice className="w-3.5 h-3.5" />
@@ -766,7 +759,7 @@ export function MealPlan({
                                 : "text-stone-600 dark:text-stone-300"
                             )}
                           >
-                            {meal.title}
+                            {QUICK_MEAL_TITLES.has(meal.title) ? t(meal.title) : meal.title}
                           </button>
                           <button
                             onClick={() => onRemoveMeal(meal.id)}
@@ -783,7 +776,7 @@ export function MealPlan({
                       <input
                         ref={inputRef}
                         className="w-full rounded border border-stone-300 bg-white px-2 py-1 text-xs dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                        placeholder="Search or type..."
+                        placeholder={t("Search or type...")}
                         value={mealInput}
                         onChange={(e) => {
                           setMealInput(e.target.value);
@@ -833,7 +826,7 @@ export function MealPlan({
                             onClick={() => setAddingSlot({ date, slot })}
                             className="flex items-center justify-center w-full min-h-7 rounded-lg border border-dashed border-stone-300 dark:border-stone-700 text-xs text-orange-500 font-medium hover:border-orange-400 dark:hover:border-orange-600 hover:bg-orange-50/50 dark:hover:bg-orange-950/20 transition-colors"
                           >
-                            + {label.toLowerCase()}
+                            + {t(label)}
                           </button>
                         ));
                       })()}
@@ -847,17 +840,16 @@ export function MealPlan({
               <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 p-3 flex flex-col">
                 <div className="flex items-center gap-1.5 mb-2">
                   <ShoppingCart className="w-3.5 h-3.5 text-stone-400 dark:text-stone-500" />
-                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Shopping</span>
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("Shopping")}</span>
                 </div>
                 <p className="text-[10px] text-stone-400 dark:text-stone-500 mb-2">
-                  {linkedRecipeIds.length} recipe{linkedRecipeIds.length !== 1 ? "s" : ""} linked
-                </p>
+                  {t(linkedRecipeIds.length === 1 ? "{count} recipe linked" : "{count} recipes linked", { count: linkedRecipeIds.length })}</p>
                 <button
                   onClick={() => handleGenerateShoppingList(true)}
                   disabled={shoppingListStatus === "loading"}
                   className="mt-auto text-[10px] font-medium text-white bg-orange-500 px-2 py-1.5 rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50"
                 >
-                  {shoppingListStatus === "loading" ? "Adding..." : "Add Essentials"}
+                  {shoppingListStatus === "loading" ? t("Adding...") : t("Add Essentials")}
                 </button>
                 {shoppingListStatus && shoppingListStatus !== "loading" && (
                   <p className="mt-1 text-[9px] text-green-600 dark:text-green-400 font-medium">{shoppingListStatus}</p>
@@ -866,7 +858,7 @@ export function MealPlan({
             ) : (
               <div className="rounded-xl border border-dashed border-stone-200 dark:border-stone-800 p-3 flex flex-col items-center justify-center text-center">
                 <ShoppingCart className="w-5 h-5 text-stone-300 dark:text-stone-600 mb-1" />
-                <p className="text-[10px] text-stone-400 dark:text-stone-500">Add recipes to generate a shopping list</p>
+                <p className="text-[10px] text-stone-400 dark:text-stone-500">{t("Add recipes to generate a shopping list")}</p>
               </div>
             )}
           </div>
@@ -889,13 +881,13 @@ export function MealPlan({
                         : "text-stone-500 dark:text-orange-300/40"
                     )}
                   >
-                    {isToday && "Today \u00B7 "}
-                    {formatDateShort(date)}
+                    {isToday && `${t("Today")} · `}
+                    {formatDay(date)}
                   </h3>
                   {recipeIndex.length > 0 && (
                     <button
                       onClick={() => handleRerollDay(date)}
-                      title="Re-roll recipes"
+                      title={t("Re-roll recipes")}
                       className="p-1 text-stone-400 hover:text-orange-500 dark:text-stone-600 dark:hover:text-orange-400 transition-colors"
                     >
                       <Dice className="w-4 h-4" />
@@ -917,7 +909,7 @@ export function MealPlan({
                       >
                         {mealSlots.length > 1 && (
                           <span className="flex-shrink-0 text-[10px] font-semibold text-stone-400 dark:text-stone-500 uppercase w-4 mt-0.5">
-                            {label.charAt(0)}
+                            {t(label).charAt(0)}
                           </span>
                         )}
 
@@ -938,7 +930,7 @@ export function MealPlan({
                                         : "text-stone-700 dark:text-stone-300"
                                     )}
                                   >
-                                    {meal.title}
+                                    {QUICK_MEAL_TITLES.has(meal.title) ? t(meal.title) : meal.title}
                                   </button>
                                 </div>
                                 <button
@@ -956,7 +948,7 @@ export function MealPlan({
                               <input
                                 ref={inputRef}
                                 className="flex-1 rounded border border-stone-300 bg-white px-2 py-1 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                                placeholder={recipeIndex.length > 0 ? "Search recipes or type..." : "What's for dinner?"}
+                                placeholder={recipeIndex.length > 0 ? t("Search recipes or type...") : t("What's for dinner?")}
                                 value={mealInput}
                                 onChange={(e) => {
                                   setMealInput(e.target.value);
@@ -975,8 +967,7 @@ export function MealPlan({
                                 onClick={() => handleAddMeal()}
                                 className="text-xs text-orange-500 font-medium"
                               >
-                                Add
-                              </button>
+                                {t("Add")}</button>
                             </div>
 
                             {/* Quick-fill options for non-cooking */}
@@ -988,7 +979,7 @@ export function MealPlan({
                                     onClick={() => handleAddMeal(opt)}
                                     className="text-[11px] px-2 py-0.5 rounded-full bg-stone-200 dark:bg-stone-700 text-stone-500 dark:text-stone-400 hover:bg-stone-300 dark:hover:bg-stone-600 transition-colors"
                                   >
-                                    {opt}
+                                    {t(opt)}
                                   </button>
                                 ))}
                               </div>
@@ -1042,11 +1033,10 @@ export function MealPlan({
                             className="flex-1 flex items-center justify-between min-h-[36px] -my-0.5 rounded-md hover:bg-orange-50/50 dark:hover:bg-orange-950/20 transition-colors"
                           >
                             <span className="text-xs text-stone-400 dark:text-stone-500">
-                              {label}
+                              {t(label)}
                             </span>
                             <span className="text-xs text-orange-500 font-medium">
-                              + add
-                            </span>
+                              {t("+ add")}</span>
                           </button>
                         )}
                       </div>
@@ -1077,7 +1067,7 @@ export function MealPlan({
           return (
             <div className="mx-4 mt-3">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 mb-1.5">
-                Suggested for {slotLabel}
+                {t("Suggested for {slot}", { slot: t(slotLabel) })}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {candidates.map(({ recipe: r }) => {
@@ -1108,7 +1098,7 @@ export function MealPlan({
                       {r.avgRating != null && r.avgRating > 0 && (
                         <span className="text-[9px] text-amber-500">{r.avgRating.toFixed(1)}★</span>
                       )}
-                      {isSeasonal && <span className="text-[9px] text-emerald-500" title="In season">🌿</span>}
+                      {isSeasonal && <span className="text-[9px] text-emerald-500" title={t("In season")}>🌿</span>}
                     </button>
                   );
                 })}
@@ -1123,15 +1113,14 @@ export function MealPlan({
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-3.5 h-3.5 text-stone-400" />
               <span className="text-xs text-stone-500 dark:text-stone-400">
-                {linkedRecipeIds.length} recipe{linkedRecipeIds.length !== 1 ? "s" : ""} linked
-              </span>
+                {t(linkedRecipeIds.length === 1 ? "{count} recipe linked" : "{count} recipes linked", { count: linkedRecipeIds.length })}</span>
             </div>
             <button
               onClick={() => handleGenerateShoppingList(true)}
               disabled={shoppingListStatus === "loading"}
               className="text-xs font-medium text-orange-500 hover:text-orange-600 transition-colors disabled:opacity-50"
             >
-              {shoppingListStatus === "loading" ? "Adding..." : "Add Essentials"}
+              {shoppingListStatus === "loading" ? t("Adding...") : t("Add Essentials")}
             </button>
           </div>
         )}
@@ -1143,8 +1132,7 @@ export function MealPlan({
         {wantToMakeRecipes.length > 0 && (
           <div className="mx-4 mt-4 border-t border-stone-200 dark:border-stone-800 pt-3">
             <h3 className="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 mb-1.5">
-              Want to Make
-            </h3>
+              {t("Want to Make")}</h3>
             <div className="max-h-40 overflow-y-auto space-y-1">
               {wantToMakeRecipes.map((recipe) => (
                 <div
@@ -1166,12 +1154,11 @@ export function MealPlan({
                       }}
                       className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-orange-500 text-white hover:bg-orange-600 transition-colors"
                     >
-                      Plan
-                    </button>
+                      {t("Plan")}</button>
                     <button
                       onClick={() => onToggleWantToMake?.(recipe.id)}
                       className="p-0.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
-                      title="Remove"
+                      title={t("Remove")}
                     >
                       <XMark className="w-3 h-3" />
                     </button>
@@ -1182,7 +1169,7 @@ export function MealPlan({
             {planningRecipe && (
               <div className="mt-2 rounded-md border border-orange-300 dark:border-orange-800 bg-white dark:bg-stone-800 p-2">
                 <p className="text-[11px] font-medium text-stone-600 dark:text-stone-300 mb-1.5 truncate">
-                  Plan &ldquo;{planningRecipe.title}&rdquo;
+                  {t("Plan “{name}”", { name: planningRecipe.title })}
                 </p>
                 <div className="flex items-center gap-1.5">
                   <input
@@ -1196,18 +1183,17 @@ export function MealPlan({
                     onChange={(e) => setWtmPlanSlot(e.target.value as MealSlot)}
                     className="rounded border border-stone-300 bg-white px-1.5 py-1 text-xs dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-orange-500"
                   >
-                    <option value="breakfast">Breakfast</option>
-                    <option value="lunch">Lunch</option>
-                    <option value="dinner">Dinner</option>
-                    <option value="snack">Snack</option>
-                    <option value="dessert">Dessert</option>
+                    <option value="breakfast">{t("Breakfast")}</option>
+                    <option value="lunch">{t("Lunch")}</option>
+                    <option value="dinner">{t("Dinner")}</option>
+                    <option value="snack">{t("Snack")}</option>
+                    <option value="dessert">{t("Dessert")}</option>
                   </select>
                   <button
                     onClick={handleWtmAddToPlan}
                     className="text-xs font-medium px-2 py-1 rounded bg-orange-500 text-white hover:bg-orange-600 transition-colors"
                   >
-                    Add
-                  </button>
+                    {t("Add")}</button>
                   <button
                     onClick={() => setPlanningRecipe(null)}
                     className="p-0.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
