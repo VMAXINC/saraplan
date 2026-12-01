@@ -10,7 +10,7 @@ set -euo pipefail
 
 PHASE="${PHASE:-all}"
 PROJECT="${PROJECT:-whisk}"
-PROD_KV_ID="${PROD_KV_ID:-9961b213d1114876af09f83f3884aeb9}"
+PROD_KV_ID="${PROD_KV_ID:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 PROD_R2_NAME="${PROD_R2_NAME:-whisk-photos}"
 PREVIEW_KV_TITLE="${PREVIEW_KV_TITLE:-whisk-preview-kv}"
 PREVIEW_R2_NAME="${PREVIEW_R2_NAME:-whisk-photos-preview}"
