@@ -83,7 +83,7 @@ function BootLoader() {
 export function App() {
   const auth = useAuth();
   const capabilities = useCapabilities();
-  const { theme, setTheme, palette, setPalette, accentOverride, setAccentOverride } = useTheme();
+  const { theme, resolved, setTheme, palette, setPalette, accentOverride, setAccentOverride } = useTheme();
   const { style, setStyle } = useStyle();
 
   // Auto-enter demo guest mode when the backend reports demo mode and no one
@@ -134,6 +134,7 @@ export function App() {
     <BrowserRouter>
       <AppShell
         theme={theme}
+        resolvedTheme={resolved}
         onSetTheme={setTheme}
         palette={palette}
         onSetPalette={setPalette}
@@ -150,6 +151,7 @@ export function App() {
 
 function AppShell({
   theme,
+  resolvedTheme,
   onSetTheme,
   palette,
   onSetPalette,
@@ -161,6 +163,7 @@ function AppShell({
   capabilities,
 }: {
   theme: AppSettings["theme"];
+  resolvedTheme: "light" | "dark";
   onSetTheme: (t: AppSettings["theme"]) => void;
   palette: ThemePalette;
   onSetPalette: (p: ThemePalette) => void;
@@ -257,6 +260,8 @@ function AppShell({
             element={
               <RecipeList
                 recipes={recipes.recipes}
+                resolvedTheme={resolvedTheme}
+                onSetTheme={onSetTheme}
                 isLoading={recipes.isLoading}
                 onToggleFavorite={recipes.toggleFavorite}
                 onToggleWantToMake={recipes.toggleWantToMake}

@@ -10,12 +10,12 @@ set -euo pipefail
 
 PHASE="${PHASE:-all}"
 PROJECT="${PROJECT:-whisk}"
-PROD_KV_ID="${PROD_KV_ID:-9961b213d1114876af09f83f3884aeb9}"
+PROD_KV_ID="${PROD_KV_ID:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 PROD_R2_NAME="${PROD_R2_NAME:-whisk-photos}"
 PREVIEW_KV_TITLE="${PREVIEW_KV_TITLE:-whisk-preview-kv}"
 PREVIEW_R2_NAME="${PREVIEW_R2_NAME:-whisk-photos-preview}"
-PREVIEW_URL="${PREVIEW_URL:-https://cursor-kitchn-discover-hang.whisk-15t.pages.dev}"
-PROD_URL="${PROD_URL:-https://whisk-15t.pages.dev}"
+PREVIEW_URL="${PREVIEW_URL:-}"
+PROD_URL="${PROD_URL:-https://whisk-9dl.pages.dev}"
 STATE_DIR="${STATE_DIR:-${GITHUB_WORKSPACE:-.}/.isolate-preview}"
 WRANGLER_TOML="${WRANGLER_TOML:-wrangler.toml}"
 
@@ -401,12 +401,17 @@ phase_pre_deploy() {
 
   echo "Ensuring preview KV namespace ${PREVIEW_KV_TITLE}" >&2
   local preview_kv
-  preview_kv="$(ensure_preview_kv || true)"
+  preview_kv="$(echo "$raw" | jq -r '.result.deployment_configs.preview.kv_namespaces.WHISK_KV.namespace_id // empty')"
+  if [[ -z "$preview_kv" || "$preview_kv" == "$PROD_KV_ID" ]]; then
+    preview_kv="$(ensure_preview_kv || true)"
+  fi
   echo "Preview KV id=${preview_kv:-<none yet>}" >&2
   echo "Ensuring preview R2 bucket ${PREVIEW_R2_NAME}" >&2
   local preview_r2
-  preview_r2="$(ensure_preview_r2 || true)"
-  preview_r2="${preview_r2:-$PREVIEW_R2_NAME}"
+  preview_r2="$(echo "$raw" | jq -r '.result.deployment_configs.preview.r2_buckets.WHISK_R2.name // empty')"
+  if [[ -z "$preview_r2" || "$preview_r2" == "$PROD_R2_NAME" ]]; then
+    preview_r2="$(ensure_preview_r2 || true)"
+  fi
   if [[ -z "$preview_kv" ]]; then
     echo "REST/wrangler create unavailable; trying Worker auto-provision for both KV and R2" >&2
     preview_kv="$(provision_via_worker || true)"
@@ -414,7 +419,12 @@ phase_pre_deploy() {
   if [[ -z "$preview_kv" ]]; then
     echo "Listing other Pages projects for visibility only (will not bind their KV)." >&2
     discover_non_prod_kv >/dev/null || true
-    echo "No whisk-preview KV could be created with this token." >&2
+    echo "::error::No isolated preview KV available; refusing to deploy with production storage." >&2
+    exit 1
+  fi
+  if [[ -z "$preview_r2" ]]; then
+    echo "::error::No isolated preview R2 available; refusing to deploy with production storage." >&2
+    exit 1
   fi
   echo "Preview R2 name=${preview_r2}" >&2
   if [[ -n "$preview_kv" && "$preview_kv" == "$PROD_KV_ID" ]]; then
@@ -433,13 +443,9 @@ phase_pre_deploy() {
     echo "preview_r2_name=${preview_r2}" >> "$GITHUB_OUTPUT"
   fi
 
-  if [[ -n "$preview_kv" ]]; then
-    inject_wrangler_preview "$preview_kv"
-    ensure_password
-  else
-    echo "::warning::No isolated preview KV id available. Not injecting [env.preview] and not setting APP_SECRET."
-    echo "Deploy token can edit Pages but cannot create Workers KV or R2 (HTTP 401/403)."
-  fi
+  inject_wrangler_preview "$preview_kv"
+  ensure_password
+  set_preview_env "$(read_password)"
 }
 
 capture_preview_bindings() {
@@ -558,27 +564,49 @@ assert_production_unchanged() {
 
 verify_auth() {
   local password="$1"
+  if [[ -z "$PREVIEW_URL" ]]; then echo "::error::PREVIEW_URL is required for auth verification" >&2; exit 1; fi
   echo "GET ${PREVIEW_URL}/api/auth"
-  local preview_get
-  preview_get="$(curl -sS "${PREVIEW_URL}/api/auth")"
-  echo "preview GET: ${preview_get}"
-  if ! echo "$preview_get" | jq -e '.bookExists == false' >/dev/null; then
-    echo "::error::Preview GET /api/auth was not bookExists:false"
+  local preview_get preview_status response_file
+  response_file="$(mktemp)"
+  for attempt in {1..10}; do
+    preview_status="$(curl -sS -o "$response_file" -w '%{http_code}' "${PREVIEW_URL}/api/auth" || true)"
+    preview_get="$(cat "$response_file")"
+    if [[ "$preview_status" == "200" ]] && echo "$preview_get" | jq -e '.bookExists == false' >/dev/null 2>&1; then
+      break
+    fi
+    if [[ "$preview_get" == *"Deployment Not Found"* && "$attempt" -lt 10 ]]; then
+      sleep 3
+      continue
+    fi
+    rm -f "$response_file"
+    echo "::error::Preview GET /api/auth expected bookExists:false (HTTP ${preview_status})" >&2
     exit 1
-  fi
+  done
+  rm -f "$response_file"
+  echo "preview GET: bookExists=false"
 
   echo "POST ${PREVIEW_URL}/api/auth (password masked)"
-  local preview_post
-  preview_post="$(curl -sS -X POST "${PREVIEW_URL}/api/auth" \
-    -H "Content-Type: application/json" \
-    -d "$(jq -nc --arg password "$password" '{password: $password}')")"
-  if echo "$preview_post" | jq -e '.token | type == "string" and length > 0' >/dev/null; then
-    echo "preview POST: token=yes"
-  else
-    echo "::error::Preview POST /api/auth did not return a token"
-    echo "$preview_post" | jq '{error, bookExists}' || echo "$preview_post"
+  local preview_post request_body
+  request_body="$(jq -nc --arg password "$password" '{password: $password}')"
+  response_file="$(mktemp)"
+  for attempt in {1..10}; do
+    preview_status="$(curl -sS -o "$response_file" -w '%{http_code}' -X POST "${PREVIEW_URL}/api/auth" \
+      -H "Content-Type: application/json" -d "$request_body" || true)"
+    preview_post="$(cat "$response_file")"
+    if [[ "$preview_status" == "200" ]] && echo "$preview_post" | jq -e '.token | type == "string" and length > 0' >/dev/null 2>&1; then
+      break
+    fi
+    if [[ "$preview_post" == *"Deployment Not Found"* && "$attempt" -lt 10 ]]; then
+      sleep 3
+      continue
+    fi
+    rm -f "$response_file"
+    echo "::error::Preview POST /api/auth did not return a token (HTTP ${preview_status})" >&2
+    echo "$preview_post" | jq '{error, bookExists}' 2>/dev/null >&2 || true
     exit 1
-  fi
+  done
+  rm -f "$response_file"
+  echo "preview POST: token=yes"
 
   echo "GET ${PROD_URL}/api/auth"
   local prod_get
@@ -603,16 +631,14 @@ phase_post_deploy() {
   local preview_kv
   preview_kv="$(echo "$raw" | jq -r '.result.deployment_configs.preview.kv_namespaces.WHISK_KV.namespace_id // empty')"
   if [[ -z "$preview_kv" || "$preview_kv" == "$PROD_KV_ID" ]]; then
-    echo "::warning::Preview still shares production KV ${PROD_KV_ID}. APP_SECRET was not set."
-    echo "The deploy token can edit Pages but cannot create Workers KV (401) or R2 (403)."
-    echo "Grant Workers KV Storage Write + Workers R2 Storage Write on CLOUDFLARE_API_TOKEN and re-run."
-    REQUIRE_PREVIEW_ISOLATED=0 assert_production_unchanged
-    return 0
+    echo "::error::Preview still shares production KV. Refusing to continue." >&2
+    exit 1
   fi
   capture_preview_bindings "$raw"
   ensure_password
   local password
   password="$(read_password)"
+  write_preview_secret_file "$password"
   bind_preview_storage
   set_preview_env "$password"
   assert_production_unchanged

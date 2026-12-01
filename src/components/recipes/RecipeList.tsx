@@ -12,7 +12,7 @@ import { Button } from "../ui/Button";
 
 import { FirstRunGuide } from "./FirstRunGuide";
 import { CarouselRow } from "../ui/CarouselRow";
-import { WhiskLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays } from "../ui/Icon";
+import { WhiskLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays, Sun, Moon } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 
 type SortOption = "recent" | "alpha" | "cookTime" | "lastViewed" | "category" | "mostCooked" | "simple";
@@ -20,6 +20,8 @@ type SortOption = "recent" | "alpha" | "cookTime" | "lastViewed" | "category" | 
 
 interface RecipeListProps {
   recipes: RecipeIndexEntry[];
+  resolvedTheme: "light" | "dark";
+  onSetTheme: (theme: "light" | "dark") => void;
   isLoading: boolean;
   onToggleFavorite: (id: string) => void;
   onToggleWantToMake: (id: string) => void;
@@ -31,6 +33,8 @@ interface RecipeListProps {
 
 export function RecipeList({
   recipes,
+  resolvedTheme,
+  onSetTheme,
   isLoading,
   onToggleFavorite,
   onToggleWantToMake,
@@ -261,6 +265,15 @@ export function RecipeList({
               title="Add recipe"
             >
               <Plus className="w-6 h-6" strokeWidth={2.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSetTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              className="p-2 rounded-lg text-stone-400 hover:text-orange-500 dark:text-stone-500 dark:hover:text-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {resolvedTheme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
           </div>
         </div>
