@@ -1,6 +1,7 @@
 import type { PendingImport } from "../types";
 import { detectSavePlatform, type SavePlatform } from "./platform";
 import { normalizeSourceUrl } from "./source-url";
+import { translateCurrent } from "../i18n/translate";
 
 export const PENDING_IMPORT_KEY = "whisk_pending_import";
 
@@ -117,7 +118,7 @@ export function pendingImportFromUrl(url: string, sourceLabel?: string, now: num
 }
 
 export function blockedSheetFrameLimitCopy(sourceLabel: string): string {
-  return `Whisk couldn't read this recipe from ${sourceLabel}.`;
+  return translateCurrent("Whisk couldn't read this recipe from {source}.", { source: translateCurrent(sourceLabel) });
 }
 
 export function blockedSheetNextStepCopy(
@@ -125,12 +126,12 @@ export function blockedSheetNextStepCopy(
   platform: SavePlatform = detectSavePlatform(),
 ): string {
   if (platform === "android") {
-    return `Open it on ${sourceLabel}, then Share to Whisk.`;
+    return translateCurrent("Open it on {source}, then Share to Whisk.", { source: translateCurrent(sourceLabel) });
   }
   if (platform === "desktop") {
-    return `Open it on ${sourceLabel}, then click your Save to Whisk bookmark.`;
+    return translateCurrent("Open it on {source}, then click your Save to Whisk bookmark.", { source: translateCurrent(sourceLabel) });
   }
-  return `Open it on ${sourceLabel}, then tap Save to Whisk.`;
+  return translateCurrent("Open it on {source}, then tap Save to Whisk.", { source: translateCurrent(sourceLabel) });
 }
 
 export function preferSameTabOpen(platform: SavePlatform = detectSavePlatform()): boolean {
@@ -147,5 +148,5 @@ export function openSourcePage(url: string, platform: SavePlatform = detectSaveP
 }
 
 export function blockedSheetPasteCopy(): string {
-  return "No bookmark set up? Copy the recipe text from the page and paste it here.";
+  return translateCurrent("No bookmark set up? Copy the recipe text from the page and paste it here.");
 }

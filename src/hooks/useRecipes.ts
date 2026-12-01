@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "../lib/api";
+import { translateCurrent } from "../i18n/translate";
 import { getLocal, setLocal, CACHE_KEYS } from "../lib/cache";
 import type { Recipe, RecipeIndexEntry } from "../types";
 import { normalizeSearch, normalizeRecipe } from "../lib/utils";
@@ -27,7 +28,7 @@ export function useRecipes() {
     } catch (err) {
       // Only set error if we have no cached data
       if (!getLocal(CACHE_KEYS.RECIPE_INDEX)) {
-        setError(err instanceof Error ? err.message : "Failed to load recipes");
+        setError(translateCurrent(err instanceof Error ? err.message : "Failed to load recipes"));
       }
     } finally {
       setIsLoading(false);

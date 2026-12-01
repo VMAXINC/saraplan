@@ -2,8 +2,10 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Inbox, Pencil, Globe, BookOpen, Check } from "../ui/Icon";
 import { api } from "../../lib/api";
+import { useI18n } from "../../i18n";
 
 export function FirstRunGuide() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [importProgress, setImportProgress] = useState<{
@@ -20,7 +22,7 @@ export function FirstRunGuide() {
       const data = JSON.parse(text) as Record<string, unknown>;
       const recipes = (data.recipes ?? []) as Record<string, unknown>[];
       if (!Array.isArray(recipes) || recipes.length === 0) {
-        alert("No recipes found in this file.");
+        alert(t("No recipes found in this file."));
         return;
       }
 
@@ -38,7 +40,7 @@ export function FirstRunGuide() {
       }
       setImportDone(true);
     } catch {
-      alert("Could not read this file. Make sure it's a valid Whisk export (.json).");
+      alert(t("Could not read this file. Make sure it's a valid Whisk export (.json)."));
       setImportProgress(null);
     }
   };
@@ -50,7 +52,7 @@ export function FirstRunGuide() {
     return (
       <div className="flex flex-col items-center py-8 px-4">
         <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">
-          {importDone ? "Import Complete" : "Importing Recipes..."}
+          {importDone ? t("Import Complete") : t("Importing Recipes...")}
         </h2>
         <div className="w-full max-w-sm mt-6 space-y-4">
           {/* Progress bar */}
@@ -61,12 +63,11 @@ export function FirstRunGuide() {
             />
           </div>
           <p className="text-sm text-stone-600 dark:text-stone-300 text-center">
-            {done} of {total} recipes processed
-          </p>
+            {t("{done} of {total} recipes processed", { done, total })}</p>
           <div className="flex justify-center gap-4 text-xs text-stone-500 dark:text-stone-400">
-            <span className="text-green-600 dark:text-green-400">{imported} imported</span>
-            {skipped > 0 && <span>{skipped} skipped</span>}
-            {errors > 0 && <span className="text-red-500">{errors} failed</span>}
+            <span className="text-green-600 dark:text-green-400">{t("{count} imported", { count: imported })}</span>
+            {skipped > 0 && <span>{t("{count} skipped", { count: skipped })}</span>}
+            {errors > 0 && <span className="text-red-500">{t("{count} failed", { count: errors })}</span>}
           </div>
           {importDone && (
             <button
@@ -75,8 +76,7 @@ export function FirstRunGuide() {
             >
               <div className="flex items-center justify-center gap-2">
                 <Check className="w-5 h-5" />
-                View My Recipes
-              </div>
+                {t("View My Recipes")}</div>
             </button>
           )}
         </div>
@@ -87,11 +87,9 @@ export function FirstRunGuide() {
   return (
     <div className="flex flex-col items-center py-8 px-4">
       <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">
-        Welcome to Whisk
-      </h2>
+        {t("Welcome to Whisk")}</h2>
       <p className="text-stone-500 dark:text-stone-400 text-center mb-8 max-w-sm">
-        Your personal recipe book is empty. Let's fill it up!
-      </p>
+        {t("Your personal recipe book is empty. Let's fill it up!")}</p>
 
       <div className="w-full max-w-sm space-y-3">
         {/* Primary: Import from CSV/Google Sheets */}
@@ -103,11 +101,9 @@ export function FirstRunGuide() {
             <Inbox className="w-6 h-6 text-orange-500 shrink-0" />
             <div>
               <p className="font-semibold text-stone-800 dark:text-stone-100">
-                Import Recipes
-              </p>
+                {t("Import Recipes")}</p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                From Google Sheets, CSV, or recipe URLs
-              </p>
+                {t("From Google Sheets, CSV, or recipe URLs")}</p>
             </div>
           </div>
         </button>
@@ -121,11 +117,9 @@ export function FirstRunGuide() {
             <Pencil className="w-6 h-6 text-stone-500 dark:text-stone-400 shrink-0" />
             <div>
               <p className="font-semibold text-stone-800 dark:text-stone-100">
-                Add a Recipe
-              </p>
+                {t("Add a Recipe")}</p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                Type or paste a recipe manually
-              </p>
+                {t("Type or paste a recipe manually")}</p>
             </div>
           </div>
         </button>
@@ -139,11 +133,9 @@ export function FirstRunGuide() {
             <Globe className="w-6 h-6 text-stone-500 dark:text-stone-400 shrink-0" />
             <div>
               <p className="font-semibold text-stone-800 dark:text-stone-100">
-                Import from URL
-              </p>
+                {t("Import from URL")}</p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                Grab a recipe from any website
-              </p>
+                {t("Grab a recipe from any website")}</p>
             </div>
           </div>
         </button>
@@ -151,7 +143,7 @@ export function FirstRunGuide() {
         {/* Divider */}
         <div className="flex items-center gap-3 py-1">
           <div className="flex-1 border-t border-stone-200 dark:border-stone-700" />
-          <span className="text-xs text-stone-400 dark:text-stone-500">or</span>
+          <span className="text-xs text-stone-400 dark:text-stone-500">{t("or")}</span>
           <div className="flex-1 border-t border-stone-200 dark:border-stone-700" />
         </div>
 
@@ -175,11 +167,9 @@ export function FirstRunGuide() {
             <BookOpen className="w-6 h-6 text-stone-500 dark:text-stone-400 shrink-0" />
             <div>
               <p className="font-semibold text-stone-800 dark:text-stone-100">
-                Import Whisk Book
-              </p>
+                {t("Import Whisk Book")}</p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                Restore from a Whisk export (.json) file
-              </p>
+                {t("Restore from a Whisk export (.json) file")}</p>
             </div>
           </div>
         </button>

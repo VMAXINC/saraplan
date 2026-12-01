@@ -10,6 +10,7 @@ import { Check, XMark, ShoppingCart, ArrowUpDown, Sparkles, Trash, Camera, Magni
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { Card } from "../ui/Card";
 import { useKeyboard } from "../../hooks/useKeyboard";
+import { useI18n } from "../../i18n";
 
 
 type GroupMode = "department" | "by-recipe";
@@ -53,6 +54,7 @@ export function ShoppingList({
 }: ShoppingListProps) {
   const navigate = useNavigate();
   const { isKeyboardOpen } = useKeyboard();
+  const { t } = useI18n();
   const [newItem, setNewItem] = useState("");
   const [newItemQty, setNewItemQty] = useState("");
   const [groupMode, setGroupMode] = useState<GroupMode>("department");
@@ -511,11 +513,11 @@ export function ShoppingList({
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm dark:bg-stone-950/95 border-b border-stone-200 dark:border-stone-800 px-4 pt-[var(--sat)] wk-header-decor relative">
         <div className="flex items-center justify-between py-3">
-          <button onClick={() => navigate("/settings")} title="Settings" className="flex items-center gap-1.5">
+          <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
             <span className="text-lg font-bold text-orange-500">W</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
-            <h1 className="text-lg font-bold dark:text-stone-100">List</h1>
+            <h1 className="text-lg font-bold dark:text-stone-100">{t("List")}</h1>
           </button>
           <div className="flex items-center gap-1">
             {visionEnabled && (
@@ -523,7 +525,7 @@ export function ShoppingList({
                 onClick={handleListScan}
                 disabled={isListScanning}
                 className="p-2 text-stone-500 dark:text-stone-400 hover:text-orange-500 transition-colors"
-                title="Scan a handwritten list"
+                title={t("Scan a handwritten list")}
               >
                 {isListScanning ? (
                   <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
@@ -538,7 +540,7 @@ export function ShoppingList({
                 <button
                   onClick={() => setShowOverflow(!showOverflow)}
                   className="p-2 text-stone-500 dark:text-stone-400 hover:text-orange-500 transition-colors"
-                  title="More actions"
+                  title={t("More actions")}
                 >
                   <EllipsisVertical className="w-5 h-5" />
                 </button>
@@ -551,15 +553,14 @@ export function ShoppingList({
                           onClick={() => { onClearChecked(); setShowOverflow(false); }}
                           className="w-full px-4 py-2.5 text-left text-sm dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 flex items-center gap-2"
                         >
-                          <Check className="w-4 h-4" /> Clear checked ({checkedCount})
+                          <Check className="w-4 h-4" /> {t("Clear checked (")}{checkedCount})
                         </button>
                       )}
                       <button
                         onClick={() => { if (confirm("Clear entire shopping list?")) { onClearAll(); setShowOverflow(false); } }}
                         className="w-full px-4 py-2.5 text-left text-sm text-red-500 dark:text-red-400 hover:bg-stone-50 dark:hover:bg-stone-700 flex items-center gap-2"
                       >
-                        <Trash className="w-4 h-4" /> Clear all
-                      </button>
+                        <Trash className="w-4 h-4" /> {t("Clear all")}</button>
                     </div>
                   </>
                 )}
@@ -576,7 +577,7 @@ export function ShoppingList({
                 type="text"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
-                placeholder="Search items..."
+                placeholder={t("Search items...")}
                 autoFocus
                 className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-8 py-2 text-base placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
               />
@@ -602,7 +603,7 @@ export function ShoppingList({
                     ? "text-orange-500 bg-orange-50 dark:bg-orange-950/50"
                     : "text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
                 )}
-                title="Group by"
+                title={t("Group by")}
               >
                 <ArrowUpDown className="w-4.5 h-4.5" />
               </button>
@@ -640,7 +641,7 @@ export function ShoppingList({
                   ? "text-orange-500 bg-orange-50 dark:bg-orange-950/50"
                   : "text-stone-400 hover:text-orange-400 dark:text-stone-500 dark:hover:text-orange-400"
               )}
-              title="Unchecked first"
+              title={t("Unchecked first")}
             >
               <SquareCheck className="w-5 h-5" />
             </button>
@@ -654,10 +655,9 @@ export function ShoppingList({
                   ? "border-orange-500 bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                   : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
               )}
-              title="Sort A-Z (flat list, no groups)"
+              title={t("Sort A-Z (flat list, no groups)")}
             >
-              A-Z
-            </button>
+              {t("A-Z")}</button>
             {/* Clean up: classify + consolidate in one action */}
             {chatEnabled && (
               <button
@@ -695,7 +695,7 @@ export function ShoppingList({
                   ? "text-orange-500 bg-orange-50 dark:bg-orange-950/50"
                   : "text-stone-400 hover:text-orange-400 dark:text-stone-500 dark:hover:text-orange-400"
               )}
-              title="Search list"
+              title={t("Search list")}
             >
               <MagnifyingGlass className="w-5 h-5" />
             </button>
@@ -717,7 +717,7 @@ export function ShoppingList({
                         className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 hover:text-orange-500 dark:hover:text-orange-400 transition-colors"
                       >
                         <Camera className="w-3.5 h-3.5" />
-                        <span>Show scanned image</span>
+                        <span>{t("Show scanned image")}</span>
                         <ChevronDown className="w-3.5 h-3.5" />
                       </button>
                     ) : (
@@ -725,7 +725,7 @@ export function ShoppingList({
                         <div className="rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden">
                           <img
                             src={listScanPreview}
-                            alt="Scanned list"
+                            alt={t("Scanned list")}
                             onClick={() => setZoomPhoto(listScanPreview)}
                             className={classNames(
                               "w-full max-h-32 object-cover transition-opacity cursor-pointer",
@@ -736,7 +736,7 @@ export function ShoppingList({
                         <button
                           onClick={() => setScanImageCollapsed(true)}
                           className="absolute -top-2 -right-2 rounded-full bg-stone-100 dark:bg-stone-700 border border-stone-300 dark:border-stone-600 text-stone-500 dark:text-stone-400 p-0.5 hover:bg-stone-200 dark:hover:bg-stone-600 transition-colors shadow-sm"
-                          title="Collapse image"
+                          title={t("Collapse image")}
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -746,8 +746,7 @@ export function ShoppingList({
                 )}
                 {isListScanning && (
                   <p className="text-xs text-orange-500 animate-pulse">
-                    Reading your list...
-                  </p>
+                    {t("Reading your list...")}</p>
                 )}
                 {listScanResult && !isListScanning && scanPendingItems.length === 0 && (
                   <div className={classNames(
@@ -764,7 +763,7 @@ export function ShoppingList({
                     <button
                       onClick={() => setListScanResult(null)}
                       className="ml-2 opacity-60 hover:opacity-100 transition-opacity"
-                      aria-label="Dismiss"
+                      aria-label={t("Dismiss")}
                     >
                       <XMark className="w-3.5 h-3.5" />
                     </button>
@@ -775,7 +774,7 @@ export function ShoppingList({
                   <div>
                     {scanWarnings.length > 0 && (
                       <div className="mb-2 px-2.5 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400 mb-0.5">Some items may need review</p>
+                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400 mb-0.5">{t("Some items may need review")}</p>
                         {scanWarnings.map((w, i) => (
                           <p key={i} className="text-[10px] text-amber-600 dark:text-amber-500">{w}</p>
                         ))}
@@ -783,8 +782,7 @@ export function ShoppingList({
                     )}
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-medium text-stone-600 dark:text-stone-300">
-                        {scanPendingItems.filter((i) => i.selected).length} of {scanPendingItems.length} selected
-                      </span>
+                        {scanPendingItems.filter((i) => i.selected).length} {t("of")}{scanPendingItems.length} {t("selected")}</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setScanSortAZ((v) => !v)}
@@ -793,8 +791,7 @@ export function ShoppingList({
                             scanSortAZ ? "text-orange-600 dark:text-orange-400" : "text-stone-400 dark:text-stone-500"
                           )}
                         >
-                          A-Z
-                        </button>
+                          {t("A-Z")}</button>
                         <button
                           onClick={() => {
                             setScanPendingItems([]);
@@ -806,8 +803,7 @@ export function ShoppingList({
                           }}
                           className="text-[10px] font-medium text-stone-400 hover:text-red-500 dark:text-stone-500 dark:hover:text-red-400 px-1.5 py-0.5 rounded transition-colors"
                         >
-                          Clear all
-                        </button>
+                          {t("Clear all")}</button>
                       </div>
                     </div>
                     <ul className="space-y-1 max-h-48 overflow-y-auto">
@@ -828,7 +824,7 @@ export function ShoppingList({
                               {item.name}
                               {item.amount && <span className="ml-1 text-xs text-stone-400 dark:text-stone-500">{item.amount}{item.unit ? ` ${item.unit}` : ""}</span>}
                             </span>
-                            {item.confidence === "low" && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 font-medium">unclear</span>}
+                            {item.confidence === "low" && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 font-medium">{t("unclear")}</span>}
                           </li>
                         );
                       })}
@@ -855,8 +851,7 @@ export function ShoppingList({
                         disabled={scanPendingItems.every((i) => !i.selected)}
                         className="flex-1 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-medium disabled:opacity-50"
                       >
-                        Add {scanPendingItems.filter((i) => i.selected).length} items
-                      </button>
+                        {t("Add")}{scanPendingItems.filter((i) => i.selected).length} {t("items")}</button>
                       <button
                         onClick={() => {
                           setScanPendingItems([]);
@@ -868,8 +863,7 @@ export function ShoppingList({
                         }}
                         className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-600 text-xs font-medium text-stone-600 dark:text-stone-400"
                       >
-                        Cancel
-                      </button>
+                        {t("Cancel")}</button>
                     </div>
                   </div>
                 )}
@@ -882,7 +876,7 @@ export function ShoppingList({
             <div className="mx-4 mt-2 flex items-center justify-between rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3 py-2">
               <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
                 <ClipboardList className="w-3.5 h-3.5" />
-                <span>{plannedRecipeIds.length} planned recipe{plannedRecipeIds.length !== 1 ? "s" : ""}</span>
+                <span>{plannedRecipeIds.length} {t("planned recipe")}{plannedRecipeIds.length !== 1 ? "s" : ""}</span>
               </div>
               <div className="flex items-center gap-3">
                 {planAddStatus || syncStatus ? (
@@ -919,7 +913,7 @@ export function ShoppingList({
             {totalCount === 0 ? (
               <EmptyState
                 icon={<ShoppingCart className="w-12 h-12" />}
-                title="List is empty"
+                title={t("List is empty")}
                 description="Add items below or from a recipe"
                 action={plannedRecipeIds.length > 0 && onAddFromPlan ? (
                   <div className="flex flex-col items-center gap-6">
@@ -936,8 +930,7 @@ export function ShoppingList({
                       disabled={isPlanAdding}
                       className="rounded-full border border-stone-300 dark:border-stone-600 px-3 py-1 text-[11px] font-medium text-stone-400 dark:text-stone-500 hover:border-orange-400 hover:text-orange-600 dark:hover:border-orange-500 dark:hover:text-orange-400 transition-colors"
                     >
-                      Include pantry staples (salt, oil, spices, etc.)
-                    </button>
+                      {t("Include pantry staples (salt, oil, spices, etc.)")}</button>
                     {planAddStatus && (
                       <p className="text-xs text-stone-500 dark:text-stone-400">{planAddStatus}</p>
                     )}
@@ -950,7 +943,7 @@ export function ShoppingList({
                 {isSmartLoading ? (
                   <div className="flex items-center justify-center gap-2 py-8 text-sm text-stone-400 dark:text-stone-500">
                     <Sparkles className="w-4 h-4 animate-pulse text-violet-500" />
-                    <span>Consolidating your list...</span>
+                    <span>{t("Consolidating your list...")}</span>
                   </div>
                 ) : (
                   <>
@@ -958,12 +951,11 @@ export function ShoppingList({
                     {smartStats && smartStats.combinedCount > 0 && (
                       <div className="flex items-center justify-between rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 px-3 py-2">
                         <p className="text-xs text-violet-700 dark:text-violet-300">
-                          {smartStats.originalCount} items → {smartStats.smartCount} ({smartStats.combinedCount} combined)
-                        </p>
+                          {smartStats.originalCount} {t("items →")}{smartStats.smartCount} ({smartStats.combinedCount} {t("combined)")}</p>
                         <button
                           onClick={() => fetchSmartList()}
                           className="text-violet-500 hover:text-violet-700 dark:hover:text-violet-300"
-                          title="Refresh"
+                          title={t("Refresh")}
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                         </button>
@@ -971,7 +963,7 @@ export function ShoppingList({
                     )}
                     {smartStats && smartStats.combinedCount === 0 && (
                       <div className="rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 px-3 py-2">
-                        <p className="text-xs text-stone-500 dark:text-stone-400">No duplicates found — your list is already clean!</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400">{t("No duplicates found — your list is already clean!")}</p>
                       </div>
                     )}
 
@@ -1039,8 +1031,7 @@ export function ShoppingList({
                                 </button>
                                 {si.sourceItemIds.length > 1 && (
                                   <span className="text-[10px] rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 px-1.5 py-0.5 font-medium">
-                                    {si.sourceItemIds.length}x
-                                  </span>
+                                    {si.sourceItemIds.length}{t("x")}</span>
                                 )}
                               </li>
                               );
@@ -1052,14 +1043,13 @@ export function ShoppingList({
                     })()}
 
                     <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                      {smartItems.length} consolidated item{smartItems.length !== 1 ? "s" : ""}
+                      {smartItems.length} {t("consolidated item")}{smartItems.length !== 1 ? "s" : ""}
                       {" · "}
                       <button
                         onClick={() => setShowSmartList(false)}
                         className="text-violet-500 hover:text-violet-600 dark:hover:text-violet-400 font-medium"
                       >
-                        Back to full list
-                      </button>
+                        {t("Back to full list")}</button>
                     </div>
                   </>
                 )}
@@ -1077,7 +1067,7 @@ export function ShoppingList({
                     {sortedFlat.some((i) => i.checked) && (
                       <>
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500 mt-4 mb-1.5">
-                          Checked ({checkedCount})
+                          {t("Checked (")}{checkedCount})
                         </h3>
                         <ul className="space-y-1">
                           {sortedFlat.filter((i) => i.checked).map(renderItem)}
@@ -1091,7 +1081,7 @@ export function ShoppingList({
                   </ul>
                 )}
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 mt-4 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} item{totalCount !== 1 ? "s" : ""}
+                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
                   {checkedCount > 0 && ` · ${checkedCount} checked`}
                 </div>
               </div>
@@ -1128,7 +1118,7 @@ export function ShoppingList({
                   );
                 })}
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} item{totalCount !== 1 ? "s" : ""}
+                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
                   {checkedCount > 0 && ` · ${checkedCount} checked`}
                 </div>
               </div>
@@ -1182,8 +1172,7 @@ export function ShoppingList({
                             className="text-[10px] font-medium text-stone-400 hover:text-red-500 dark:text-stone-500 dark:hover:text-red-400 px-1.5 py-0.5 rounded transition-colors"
                             title={`Clear all ${CATEGORY_LABELS[cat]}`}
                           >
-                            clear category
-                          </button>
+                            {t("clear category")}</button>
                         </div>
                       </div>
                       {subcategoryGroups ? (
@@ -1218,7 +1207,7 @@ export function ShoppingList({
                 })}
 
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} item{totalCount !== 1 ? "s" : ""}
+                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
                   {checkedCount > 0 && ` · ${checkedCount} checked`}
                 </div>
               </div>
@@ -1235,7 +1224,7 @@ export function ShoppingList({
           <input
             type="text"
             enterKeyHint="done"
-            placeholder="Qty"
+            placeholder={t("Qty")}
             value={newItemQty}
             onChange={(e) => setNewItemQty(e.target.value)}
             className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-2 text-base sm:text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 text-center"
@@ -1243,7 +1232,7 @@ export function ShoppingList({
           <input
             type="text"
             enterKeyHint="done"
-            placeholder="+ Add item..."
+            placeholder={t("+ Add item...")}
             value={newItem}
             onChange={(e) => setNewItem(e.target.value)}
             className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base sm:text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
@@ -1253,8 +1242,7 @@ export function ShoppingList({
             disabled={!newItem.trim()}
             className="px-3 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium disabled:opacity-50"
           >
-            Add
-          </button>
+            {t("Add")}</button>
         </form>
       </div>
       {/* Photo zoom overlay */}
@@ -1271,7 +1259,7 @@ export function ShoppingList({
           </button>
           <img
             src={zoomPhoto}
-            alt="Scanned photo"
+            alt={t("Scanned photo")}
             className="max-w-full max-h-full object-contain rounded-lg"
             onClick={(e) => e.stopPropagation()}
           />

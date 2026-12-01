@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Card } from "./Card";
 import { Leaf, Flower, Sun, Snowflake } from "./Icon";
 import { getSeasonalContext, SEASONAL_CATEGORIES } from "../../lib/seasonal";
+import { useI18n } from "../../i18n";
 
 const SEASON_ICON: Record<string, typeof Leaf> = {
   spring: Flower,
@@ -64,6 +65,7 @@ interface SeasonalProduceCardProps {
 
 /** Displays seasonal produce by category with holiday badge */
 export function SeasonalProduceCard({ compact = false }: SeasonalProduceCardProps) {
+  const { t } = useI18n();
   const seasonal = useMemo(() => getSeasonalContext(new Date()), []);
   const categories = useMemo(
     () => SEASONAL_CATEGORIES[seasonal.season] ?? [],
@@ -81,13 +83,13 @@ export function SeasonalProduceCard({ compact = false }: SeasonalProduceCardProp
       <div className={`flex items-center gap-2 ${compact ? "mb-1.5" : "mb-3"}`}>
         <SeasonIcon className={`w-4.5 h-4.5 ${iconColor}`} />
         <h2 className={`font-semibold dark:text-stone-100 ${compact ? "text-sm" : "text-base"}`}>
-          What&apos;s in Season
+          {t("What's in Season")}
         </h2>
         {seasonal.upcomingHolidays.length > 0 && (
           <span className="ml-auto inline-flex items-center rounded-full bg-orange-50 dark:bg-orange-950 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:text-orange-300">
-            {seasonal.upcomingHolidays[0]!.name}
+            {t(seasonal.upcomingHolidays[0]!.name)}
             {seasonal.upcomingHolidays[0]!.daysAway > 0 && (
-              <span className="ml-1 text-orange-500/70">{seasonal.upcomingHolidays[0]!.daysAway}d</span>
+              <span className="ml-1 text-orange-500/70">{t("{count}d", { count: seasonal.upcomingHolidays[0]!.daysAway })}</span>
             )}
           </span>
         )}
@@ -98,10 +100,10 @@ export function SeasonalProduceCard({ compact = false }: SeasonalProduceCardProp
             <CategoryIcon category={cat.label} className="w-4 h-4 text-stone-400 dark:text-stone-500 mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-                {cat.label}
+                {t(cat.label)}
               </p>
               <p className="text-xs text-stone-400 dark:text-stone-500">
-                {compact ? cat.items.slice(0, 4).join(", ") : cat.items.join(", ")}
+                {(compact ? cat.items.slice(0, 4) : cat.items).map((item) => t(item)).join(", ")}
               </p>
             </div>
           </div>

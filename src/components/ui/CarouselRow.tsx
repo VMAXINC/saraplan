@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "./Icon";
+import { useI18n } from "../../i18n";
 
 interface CarouselRowProps {
   children: React.ReactNode;
@@ -13,6 +14,7 @@ const EDGE_SLACK = 4;
  * peeks on phones. Adds chevron buttons on mouse devices (touch uses swipe).
  */
 export function CarouselRow({ children, category }: CarouselRowProps) {
+  const { t } = useI18n();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
@@ -57,12 +59,12 @@ export function CarouselRow({ children, category }: CarouselRowProps) {
         {children}
       </div>
       {canLeft && (
-        <button type="button" onClick={() => scrollByPage(-1)} aria-label="Scroll left" className={`${arrow} left-2`}>
+        <button type="button" onClick={() => scrollByPage(-1)} aria-label={t("Scroll left")} className={`${arrow} left-2`}>
           <ChevronLeft className="w-5 h-5" />
         </button>
       )}
       {canRight && (
-        <button type="button" onClick={() => scrollByPage(1)} aria-label="Scroll right" className={`${arrow} right-2`}>
+        <button type="button" onClick={() => scrollByPage(1)} aria-label={t("Scroll right")} className={`${arrow} right-2`}>
           <ChevronRight className="w-5 h-5" />
         </button>
       )}

@@ -40,6 +40,7 @@ import { useTags } from "../../hooks/useTags";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { DemoBanner } from "../ui/DemoBanner";
 import { useWakeLock } from "../../hooks/useWakeLock";
+import { useI18n } from "../../i18n";
 import type {
   Recipe,
   RecipeIndexEntry,
@@ -312,14 +313,14 @@ function getYouTubeEmbedUrl(url: string): string | null {
   return match?.[1] ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
-function timeAgo(dateStr: string): string {
+function timeAgo(dateStr: string, t: (english: string, params?: Record<string, string | number>) => string): string {
   const ms = Date.now() - new Date(dateStr).getTime();
   const hours = Math.floor(ms / (1000 * 60 * 60));
-  if (hours < 1) return "just now";
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 1) return t("just now");
+  if (hours < 24) return t("{hours}h ago", { hours });
   const days = Math.floor(hours / 24);
-  if (days === 1) return "yesterday";
-  return `${days}d ago`;
+  if (days === 1) return t("yesterday");
+  return t("{days}d ago", { days });
 }
 
 // ── Component ───────────────────────────────────────────
@@ -332,6 +333,7 @@ export function Discover({
   isDemoRestricted,
 }: DiscoverProps) {
   const navigate = useNavigate();
+  const { t, language } = useI18n();
   const tags = useTags();
   const { openBlockedSheet } = useBlockedImport();
 
@@ -403,12 +405,12 @@ export function Discover({
 
   /** Look up display label for a source ID */
   const sourceLabel = useCallback((sourceId: string | undefined): string => {
-    if (!sourceId) return "Recipe";
+    if (!sourceId) return t("Recipe");
     // Check config first, then legacy fallback
     const fromConfig = discoverConfig?.sources.find((s) => s.id === sourceId);
     if (fromConfig) return fromConfig.label;
     return LEGACY_SOURCE_LABELS[sourceId] ?? sourceId;
-  }, [discoverConfig]);
+  }, [discoverConfig, t]);
 
   // ── Feed loading ──
 
@@ -428,22 +430,22 @@ export function Discover({
         // limited should stay silent — the cached feed is already current, so
         // there's nothing for the user to act on.
         if (force && data.warnings?.length) {
-          setFeedWarnings(data.warnings);
+          setFeedWarnings(data.warnings.map((warning) => t(warning)));
         }
         // Positive feedback on a manual refresh: the server's authoritative
         // count of items added this crawl (same set the "new" pills mark)
         if (force && typeof data.newCount === "number" && data.newCount > 0) {
-          setFeedNotice(`${data.newCount} new recipe${data.newCount !== 1 ? "s" : ""} added to your feed.`);
+          setFeedNotice(t("{count} new recipes added to your feed.", { count: data.newCount }));
         }
         setFeed(data);
         setLocal(FEED_CACHE_KEY, data);
       }
     } catch {
-      setFeedError("Could not refresh. Try again later.");
+      setFeedError(t("Could not refresh. Try again later."));
     } finally {
       setFeedLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const autoRefreshEnabled = discoverConfig?.autoRefreshEnabled !== false;
 
@@ -613,7 +615,7 @@ export function Discover({
             }
           }
         } else {
-          setImportError("Could not parse recipe from this page.");
+          setImportError(t("Could not parse recipe from this page."));
           setImportErrorCode(null);
         }
       } catch (err) {
@@ -621,13 +623,13 @@ export function Discover({
           ? err.message
           : "Could not load recipe. The site may be blocking access.";
         const code = err instanceof ApiRequestError ? err.code ?? null : null;
-        setImportError(message);
+        setImportError(t(message));
         setImportErrorCode(code);
       } finally {
         setIsImporting(false);
       }
     },
-    [isDemoRestricted]
+    [isDemoRestricted, t]
   );
 
   const handleSaveFeedRecipe = useCallback(async () => {
@@ -1145,7 +1147,7 @@ export function Discover({
             onClick={handleFeedBack}
             className="flex items-center gap-1 text-stone-600 dark:text-stone-400 font-medium text-sm"
           >
-            <ChevronLeft className="w-4 h-4" /> Back
+            <ChevronLeft className="w-4 h-4" />{t("Back")}
           </button>
           <div className="flex items-center gap-0.5">
             <button onClick={handleShareFeed} className="p-2">
@@ -1156,7 +1158,7 @@ export function Discover({
                 onClick={handleSaveFeedRecipe}
                 disabled={isSavingFeed}
                 className="p-2 text-orange-500 dark:text-orange-400"
-                title="Add to My Recipes"
+                title={t("Add to My Recipes")}
               >
                 <Plus className="w-5 h-5" />
               </button>
@@ -1165,7 +1167,7 @@ export function Discover({
               <button
                 onClick={() => navigate(`/recipes/${savedFeedRecipeId}`)}
                 className="p-2 text-green-500 dark:text-green-400"
-                title="View saved recipe"
+                title={t("View saved recipe")}
               >
                 <Check className="w-5 h-5" />
               </button>
@@ -1191,8 +1193,7 @@ export function Discover({
                       }}
                       className="flex items-center gap-2 w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-stone-700"
                     >
-                      <Trash className="w-4 h-4" />
-                      Remove from Feed
+                      <Trash className="w-4 h-4" />{t("Remove from Feed")}
                     </button>
                   </div>
                 </>
@@ -1237,7 +1238,7 @@ export function Discover({
                             className="w-full h-full"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
-                            title="Recipe video"
+                            title={t("Recipe video")}
                           />
                         ) : (
                           <a
@@ -1247,7 +1248,7 @@ export function Discover({
                             className="flex flex-col items-center gap-2 text-white"
                           >
                             <PlayCircle className="w-12 h-12" />
-                            <span className="text-sm font-medium">Watch Recipe Video</span>
+                            <span className="text-sm font-medium">{t("Watch Recipe Video")}</span>
                           </a>
                         )}
                       </div>
@@ -1316,7 +1317,7 @@ export function Discover({
                   onClick={() => scrollToSlide(detailPhotos.length)}
                   className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white flex items-center gap-1"
                 >
-                  <PlayCircle className="w-4 h-4" /> Video &rarr;
+                  <PlayCircle className="w-4 h-4" /> {t("Video →")}
                 </button>
               )}
             </div>
@@ -1354,7 +1355,7 @@ export function Discover({
               <Card>
                 <p className="text-sm text-stone-600 dark:text-stone-300 text-center pt-4 pb-2">
                   {importErrorCode === "source_blocked"
-                    ? `Whisk couldn't read this recipe from ${sourceLabel(selectedFeedItem.source)}. Open it there and save it with Save to Whisk.`
+                    ? t("Whisk couldn't read this recipe from {source}. Open it there and save it with Save to Whisk.", { source: sourceLabel(selectedFeedItem.source) })
                     : importError}
                 </p>
                 <div className="flex flex-col items-center gap-2 pb-4 pt-1 px-2">
@@ -1374,14 +1375,13 @@ export function Discover({
                     className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600"
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Open on {sourceLabel(selectedFeedItem.source)}
+                    {t("Open on {source}", { source: sourceLabel(selectedFeedItem.source) })}
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate("/settings?tab=data")}
                     className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-                  >
-                    Set up one-tap Save to Whisk
+                  >{t("Set up one-tap Save to Whisk")}
                   </button>
                 </div>
               </Card>
@@ -1405,18 +1405,18 @@ export function Discover({
                   {(importedRecipe.prepTime || importedRecipe.cookTime) && (
                     <span className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      {formatTotalTime(importedRecipe.prepTime, importedRecipe.cookTime)}
+                      {formatTotalTime(importedRecipe.prepTime, importedRecipe.cookTime, language)}
                     </span>
                   )}
                   {importedRecipe.servings && (
                     <span className="flex items-center gap-1">
-                      <Users className="w-4 h-4" /> {importedRecipe.servings} servings
+                      <Users className="w-4 h-4" /> {t("{count} servings", { count: importedRecipe.servings })}
                     </span>
                   )}
                   {importedRecipe.sourceRating != null && (
                     <span
                       className="flex items-center gap-1 text-amber-500"
-                      title={`Source rating${importedRecipe.sourceRatingCount ? ` (${importedRecipe.sourceRatingCount} reviews)` : ""}`}
+                      title={importedRecipe.sourceRatingCount ? t("Source rating ({count} reviews)", { count: importedRecipe.sourceRatingCount }) : t("Source rating")}
                     >
                       <svg className="w-4 h-4 fill-none stroke-amber-400" viewBox="0 0 24 24" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
@@ -1449,7 +1449,7 @@ export function Discover({
                           : "border-stone-300 text-stone-400 dark:border-stone-600 dark:text-stone-500"
                       )}
                     >
-                      <Tag className="w-3 h-3" /> {showTagEditor ? "Done" : "Edit"}
+                      <Tag className="w-3 h-3" /> {showTagEditor ? t("Done") : t("Edit")}
                     </button>
                   </div>
                   {showTagEditor && (
@@ -1459,8 +1459,7 @@ export function Discover({
                         const categorySet = new Set<string>(CATEGORY_ORDER);
                         const hasCategory = (importedRecipe.tags ?? []).some((t) => categorySet.has(t));
                         if (!hasCategory) return (
-                          <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-lg px-3 py-1.5">
-                            No category tag selected — this recipe will appear under Dinner by default. Add a tag like dinner, breakfast, dessert, etc.
+                          <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-lg px-3 py-1.5">{t("No category tag selected — this recipe will appear under Dinner by default. Add a tag like dinner, breakfast, dessert, etc.")}
                           </p>
                         );
                         return null;
@@ -1481,7 +1480,7 @@ export function Discover({
                       <div className="flex gap-2">
                         <input
                           className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                          placeholder="New tag..."
+                          placeholder={t("New tag...")}
                           value={newTag}
                           onChange={(e) => setNewTag(e.target.value)}
                           onKeyDown={(e) => {
@@ -1496,8 +1495,7 @@ export function Discover({
                           size="sm"
                           onClick={handleAddNewDiscoverTag}
                           disabled={!newTag.trim()}
-                        >
-                          Add
+                        >{t("Add")}
                         </Button>
                       </div>
                     </div>
@@ -1510,7 +1508,7 @@ export function Discover({
               <div className="border-t border-stone-200 dark:border-stone-700" />
               <section>
                   <h2 className="mb-3 text-lg font-bold text-stone-900 dark:text-stone-100">
-                    Ingredients{importedRecipe.ingredients.length > 0 ? ` (${importedRecipe.ingredients.length})` : ""}
+                    {t("Ingredients")}{importedRecipe.ingredients.length > 0 ? ` (${importedRecipe.ingredients.length})` : ""}
                   </h2>
                   {importedRecipe.ingredients.length > 0 ? (
                     <>
@@ -1533,7 +1531,7 @@ export function Discover({
                                 : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                             )}
                           >
-                            {label}
+                            {t(label)}
                           </button>
                         ))}
                         {checkedIngredientIndices.size > 0 && (
@@ -1543,8 +1541,7 @@ export function Discover({
                               setCheckedIngredientIndices(new Set());
                             }}
                             className="ml-auto px-2.5 py-0.5 rounded-full text-xs font-medium border border-stone-300 text-stone-500 hover:border-orange-500 hover:text-orange-600 dark:border-stone-600 dark:text-stone-400 dark:hover:border-orange-500 dark:hover:text-orange-400 transition-colors"
-                          >
-                            Clear checked
+                          >{t("Clear checked")}
                           </button>
                         )}
                       </div>
@@ -1563,8 +1560,7 @@ export function Discover({
                       />
                     </>
                   ) : (
-                    <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-                      No ingredients listed
+                    <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">{t("No ingredients listed")}
                     </p>
                   )}
                 </section>
@@ -1572,7 +1568,7 @@ export function Discover({
               {/* Steps */}
               <section className="border-t border-stone-200 dark:border-stone-700 pt-4">
                   <h2 className="mb-3 text-lg font-bold text-stone-900 dark:text-stone-100">
-                    Steps{importedRecipe.steps.length > 0 ? ` (${importedRecipe.steps.length})` : ""}
+                    {t("Steps")}{importedRecipe.steps.length > 0 ? ` (${importedRecipe.steps.length})` : ""}
                   </h2>
                   {importedRecipe.steps.length > 0 ? (
                     <>
@@ -1618,7 +1614,7 @@ export function Discover({
                                 : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                             )}
                           >
-                            {isGroupingSteps ? "Grouping..." : (groupedSteps ?? importedRecipe.steps).some((s) => s.group) ? "Grouped by Section" : "Group Sections"}
+                            {isGroupingSteps ? t("Grouping...") : (groupedSteps ?? importedRecipe.steps).some((s) => s.group) ? t("Grouped by Section") : t("Group Sections")}
                           </button>
                         )}
                         {completedSteps.size > 0 && (
@@ -1642,14 +1638,13 @@ export function Discover({
                           )}
                         >
                           <Sun className="w-3.5 h-3.5" />
-                          {wakeLock.isActive ? "Screen On" : "Keep Screen On"}
+                          {wakeLock.isActive ? t("Screen On") : t("Keep Screen On")}
                         </button>
                       </div>
                       <StepsList steps={groupedSteps ?? importedRecipe.steps} completedSteps={completedSteps} onToggleStep={(i) => setCompletedSteps((prev) => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next; })} />
                     </>
                   ) : (
-                    <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-                      No steps listed
+                    <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">{t("No steps listed")}
                     </p>
                   )}
                 </section>
@@ -1663,7 +1658,7 @@ export function Discover({
                     disabled={isSavingFeed}
                   >
                     <span className="flex items-center justify-center gap-2">
-                      <Plus className="w-5 h-5" /> Add to My Recipes
+                      <Plus className="w-5 h-5" />{t("Add to My Recipes")}
                     </span>
                   </Button>
                 </div>
@@ -1676,7 +1671,7 @@ export function Discover({
                     onClick={() => navigate(`/recipes/${savedFeedRecipeId}`)}
                   >
                     <span className="flex items-center justify-center gap-2">
-                      <Check className="w-5 h-5" /> View Saved Recipe
+                      <Check className="w-5 h-5" />{t("View Saved Recipe")}
                     </span>
                   </Button>
                 </div>
@@ -1685,7 +1680,7 @@ export function Discover({
               {/* Source link + added date */}
               <div className="border-t border-stone-200 dark:border-stone-700 pt-4 text-sm text-stone-400 dark:text-stone-500 space-y-1">
                 <div>
-                  Source:{" "}
+                  {t("Source:")}{" "}
                   <a
                     href={selectedFeedItem.url}
                     target="_blank"
@@ -1697,7 +1692,7 @@ export function Discover({
                 </div>
                 {selectedFeedItem.addedAt && (
                   <div>
-                    Added {new Date(selectedFeedItem.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    {t("Added")} {new Date(selectedFeedItem.addedAt).toLocaleDateString(language === "ja" ? "ja-JP" : language === "ko" ? "ko-KR" : "en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </div>
                 )}
               </div>
@@ -1738,13 +1733,13 @@ export function Discover({
         <div className="flex items-center justify-between py-3">
           <button
             onClick={() => navigate("/settings")}
-            title="Settings"
+            title={t("Settings")}
             className="flex items-center gap-1.5"
           >
             <SeasonalBrandIcon />
             <span className="text-lg font-bold text-orange-500">W</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
-            <h1 className="text-lg font-bold dark:text-stone-100">Discover</h1>
+            <h1 className="text-lg font-bold dark:text-stone-100">{t("Discover")}</h1>
           </button>
           <div className="flex items-center gap-1">
             <button
@@ -1759,18 +1754,18 @@ export function Discover({
                   ? "text-orange-500 ring-1 ring-orange-300 dark:ring-orange-700"
                   : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
               )}
-              title="Search discover recipes"
+              title={t("Search discover recipes")}
             >
               {searchOpen ? <XMark className="w-5 h-5" /> : <MagnifyingGlass className="w-5 h-5" />}
             </button>
             <button
               onClick={() => {
                 if (isDemoRestricted) {
-                  setFeedError("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes.");
+                  setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
                   return;
                 }
                 if (!autoRefreshEnabled) {
-                  setFeedError("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed.");
+                  setFeedError(t("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed."));
                   return;
                 }
                 refreshFeed(true);
@@ -1784,7 +1779,7 @@ export function Discover({
                     ? "text-orange-500 ring-1 ring-orange-300 dark:ring-orange-700"
                     : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
               )}
-              title={isDemoRestricted ? "Refresh not available in demo" : autoRefreshEnabled ? "Refresh trending recipes" : "Auto-refresh paused"}
+              title={isDemoRestricted ? t("Refresh not available in demo") : autoRefreshEnabled ? t("Refresh trending recipes") : t("Auto-refresh paused")}
             >
               <RefreshCw
                 className={classNames(
@@ -1810,7 +1805,7 @@ export function Discover({
                     ref={searchInputRef}
                     type="search"
                     enterKeyHint="search"
-                    placeholder="Search discover recipes..."
+                    placeholder={t("Search discover recipes...")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLElement).blur(); }}
@@ -1839,7 +1834,7 @@ export function Discover({
                     ? "text-orange-500 bg-orange-50 dark:bg-orange-950/50"
                     : "text-stone-400 hover:text-orange-400 dark:text-stone-500 dark:hover:text-orange-400"
                 )}
-                title={newOnly ? "Show all recipes" : "Show new only"}
+                title={newOnly ? t("Show all recipes") : t("Show new only")}
               >
                 <Sparkles className="w-5 h-5" />
                 {newCount > 0 && !newOnly && (
@@ -1853,7 +1848,7 @@ export function Discover({
               <button
                 onClick={(e) => openDropdownAt("sort", e)}
                 className="shrink-0 p-1.5 text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200 transition-colors"
-                title={`Sort: ${({ category: "Category", recent: "Recent", expiring: "Expiring", alpha: "A-Z" } as Record<DiscoverSort, string>)[sort]}`}
+                title={t("Sort: {sort}", { sort: t(({ category: "Category", recent: "Recent", expiring: "Expiring", alpha: "A-Z" } as Record<DiscoverSort, string>)[sort]) })}
               >
                 <ArrowUpDown className="w-4.5 h-4.5" />
               </button>
@@ -1872,7 +1867,7 @@ export function Discover({
                       : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                 )}
               >
-                {selectedType ? TYPE_LABELS[selectedType] : "Type"}
+                {selectedType ? t(TYPE_LABELS[selectedType]) : t("Type")}
                 <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "type" && "rotate-180")} />
               </button>
 
@@ -1889,7 +1884,7 @@ export function Discover({
                         : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   )}
                 >
-                  {selectedCuisine ? CUISINE_LABELS[selectedCuisine] : "Cuisine"}
+                  {selectedCuisine ? t(CUISINE_LABELS[selectedCuisine]) : t("Cuisine")}
                   <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "cuisine" && "rotate-180")} />
                 </button>
               )}
@@ -1926,7 +1921,7 @@ export function Discover({
                         : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   )}
                 >
-                  {selectedDiet ? DIET_LABELS[selectedDiet] : "Diet"}
+                  {selectedDiet ? t(DIET_LABELS[selectedDiet]) : t("Diet")}
                   <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "diet" && "rotate-180")} />
                 </button>
               )}
@@ -1945,7 +1940,7 @@ export function Discover({
                   )}
                 >
                   <Sun className="w-3 h-3" />
-                  {selectedSeason ? SEASON_LABELS[selectedSeason] : "Season"}
+                  {selectedSeason ? t(SEASON_LABELS[selectedSeason]) : t("Season")}
                   <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "season" && "rotate-180")} />
                 </button>
               )}
@@ -1977,7 +1972,7 @@ export function Discover({
                           : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                       )}
                     >
-                      {label}
+                      {t(label)}
                       {sort === value && <Check className="w-4 h-4 text-orange-500" />}
                     </button>
                   ))}
@@ -1992,7 +1987,7 @@ export function Discover({
                           : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                       )}
                     >
-                      {TYPE_LABELS[cat]}
+                      {t(TYPE_LABELS[cat])}
                       {selectedType === cat && <Check className="w-4 h-4 text-orange-500" />}
                     </button>
                   ))}
@@ -2007,7 +2002,7 @@ export function Discover({
                           : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                       )}
                     >
-                      {CUISINE_LABELS[cuisine]}
+                      {t(CUISINE_LABELS[cuisine])}
                       {selectedCuisine === cuisine && <Check className="w-4 h-4 text-orange-500" />}
                     </button>
                   ))}
@@ -2022,7 +2017,7 @@ export function Discover({
                           : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                       )}
                     >
-                      {DIET_LABELS[diet]}
+                      {t(DIET_LABELS[diet])}
                       {selectedDiet === diet && <Check className="w-4 h-4 text-orange-500" />}
                     </button>
                   ))}
@@ -2037,7 +2032,7 @@ export function Discover({
                           : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                       )}
                     >
-                      {SEASON_LABELS[season]}
+                      {t(SEASON_LABELS[season])}
                       {selectedSeason === season && <Check className="w-4 h-4 text-orange-500" />}
                     </button>
                   ))}
@@ -2054,7 +2049,7 @@ export function Discover({
                             : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                         )}
                       >
-                        {range.label}
+                        {t(range.label)}
                         {isActive && <Check className="w-4 h-4 text-orange-500" />}
                       </button>
                     );
@@ -2073,7 +2068,7 @@ export function Discover({
                       onClick={() => setSelectedType(null)}
                       className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                     >
-                      {TYPE_LABELS[selectedType]}
+                      {t(TYPE_LABELS[selectedType])}
                       <XMark className="w-3 h-3" />
                     </button>
                   )}
@@ -2082,7 +2077,7 @@ export function Discover({
                       onClick={() => setSelectedCuisine(null)}
                       className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300 capitalize"
                     >
-                      {CUISINE_LABELS[selectedCuisine]}
+                      {t(CUISINE_LABELS[selectedCuisine])}
                       <XMark className="w-3 h-3" />
                     </button>
                   )}
@@ -2091,7 +2086,7 @@ export function Discover({
                       onClick={() => setMaxTime(null)}
                       className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                     >
-                      {TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time"}
+                      {t(TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time")}
                       <XMark className="w-3 h-3" />
                     </button>
                   )}
@@ -2100,7 +2095,7 @@ export function Discover({
                       onClick={() => setSelectedDiet(null)}
                       className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                     >
-                      {DIET_LABELS[selectedDiet]}
+                      {t(DIET_LABELS[selectedDiet])}
                       <XMark className="w-3 h-3" />
                     </button>
                   )}
@@ -2109,7 +2104,7 @@ export function Discover({
                       onClick={() => setSelectedSeason(null)}
                       className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                     >
-                      {SEASON_LABELS[selectedSeason]}
+                      {t(SEASON_LABELS[selectedSeason])}
                       <XMark className="w-3 h-3" />
                     </button>
                   )}
@@ -2117,8 +2112,7 @@ export function Discover({
                 <button
                   onClick={() => { setSelectedType(null); setSelectedCuisine(null); setSelectedDiet(null); setSelectedSeason(null); setMaxTime(null); }}
                   className="inline-flex items-center rounded-full border border-stone-300 px-2.5 py-0.5 text-xs font-medium text-stone-500 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-400 dark:hover:bg-stone-800 shrink-0 transition-colors"
-                >
-                  Clear all
+                >{t("Clear all")}
                 </button>
               </div>
             )}
@@ -2149,8 +2143,7 @@ export function Discover({
                 <p className="text-sm text-stone-500 dark:text-stone-400">
                   {feedError}
                 </p>
-                <Button size="sm" onClick={() => refreshFeed(true)} disabled={feedLoading}>
-                  Try Again
+                <Button size="sm" onClick={() => refreshFeed(true)} disabled={feedLoading}>{t("Try Again")}
                 </Button>
               </div>
             </Card>
@@ -2189,16 +2182,13 @@ export function Discover({
           <div className="px-4 py-8">
             <Card>
               <div className="text-center py-6 space-y-3">
-                <p className="text-base font-semibold dark:text-stone-100">
-                  What&apos;s Trending
+                <p className="text-base font-semibold dark:text-stone-100">{t("What's Trending")}
                 </p>
                 <p className="text-sm text-stone-500 dark:text-stone-400">
-                  See trending recipes from NYT Cooking, AllRecipes, and Serious
-                  Eats
+                  {t("See trending recipes from NYT Cooking, AllRecipes, and Serious Eats")}
                 </p>
                 <Button onClick={() => refreshFeed(true)} disabled={feedLoading}>
-                  <RefreshCw className="w-4 h-4 mr-1.5" />
-                  Load Recipes
+                  <RefreshCw className="w-4 h-4 mr-1.5" />{t("Load Recipes")}
                 </Button>
               </div>
             </Card>
@@ -2225,19 +2215,19 @@ export function Discover({
               return (
                 <div key={category}>
                   <div className="px-4 flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-semibold text-stone-600 dark:text-stone-300">
-                      {TYPE_LABELS[category]}
+                    <h3 className="min-w-0 flex-1 flex flex-wrap items-center gap-1 text-sm font-semibold text-stone-600 dark:text-stone-300">
+                      {t(TYPE_LABELS[category])}
                       <span className="ml-1.5 text-xs font-normal text-stone-400 dark:text-stone-500">
                         {items.length}
                       </span>
                       {catNewCount > 0 && (
                         <span className="ml-1.5 text-[10px] font-medium text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 px-1.5 py-0.5 rounded-full">
-                          {catNewCount} new
+                          {catNewCount} {t("new")}
                         </span>
                       )}
                       {catExpiringCount > 0 && (
                         <span className="ml-1.5 text-[10px] font-medium text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded-full">
-                          {catExpiringCount} leaving soon{!expirationEnabled && " (paused)"}
+                          {catExpiringCount} {t("leaving soon")}{!expirationEnabled && t(" (paused)")}
                         </span>
                       )}
                       {showDrinkPills && (
@@ -2250,8 +2240,7 @@ export function Discover({
                                 ? "border-orange-400 bg-orange-50 text-orange-600 dark:border-orange-600 dark:bg-orange-950 dark:text-orange-400"
                                 : "border-stone-300 text-stone-500 dark:border-stone-600 dark:text-stone-400"
                             )}
-                          >
-                            Alcoholic
+                          >{t("Alcoholic")}
                           </button>
                           <button
                             onClick={() => setDiscoverDrinkFilter(discoverDrinkFilter === "non-alcoholic" ? "all" : "non-alcoholic")}
@@ -2261,8 +2250,7 @@ export function Discover({
                                 ? "border-orange-400 bg-orange-50 text-orange-600 dark:border-orange-600 dark:bg-orange-950 dark:text-orange-400"
                                 : "border-stone-300 text-stone-500 dark:border-stone-600 dark:text-stone-400"
                             )}
-                          >
-                            Non-alcoholic
+                          >{t("Non-alcoholic")}
                           </button>
                         </>
                       )}
@@ -2270,16 +2258,16 @@ export function Discover({
                     {groupIdx === 0 && feed?.lastRefreshed && (
                       <div className="flex items-center gap-1">
                         <span className="text-xs text-stone-400 dark:text-stone-500">
-                          {timeAgo(feed.lastRefreshed)}
+                          {timeAgo(feed.lastRefreshed, t)}
                         </span>
                         <button
                           onClick={() => {
                             if (isDemoRestricted) {
-                              setFeedError("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes.");
+                              setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
                               return;
                             }
                             if (!autoRefreshEnabled) {
-                              setFeedError("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed.");
+                              setFeedError(t("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed."));
                               return;
                             }
                             refreshFeed(true);
@@ -2291,7 +2279,7 @@ export function Discover({
                               ? "text-stone-300 dark:text-stone-600"
                               : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
                           )}
-                          title={isDemoRestricted ? "Refresh not available in demo" : autoRefreshEnabled ? "Refresh" : "Auto-refresh paused"}
+                          title={isDemoRestricted ? t("Refresh not available in demo") : autoRefreshEnabled ? t("Refresh") : t("Auto-refresh paused")}
                         >
                           <RefreshCw className={classNames("w-3.5 h-3.5", feedLoading && !isDemoRestricted && "animate-spin")} />
                           {(isDemoRestricted || !autoRefreshEnabled) && (
@@ -2327,22 +2315,22 @@ export function Discover({
           /* Grid view (filters active or non-category sort) */
           <div className="py-4 px-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-stone-600 dark:text-stone-300">
-                {filteredItems.length} recipe{filteredItems.length !== 1 ? "s" : ""}
+              <h2 className="min-w-0 flex-1 flex flex-wrap items-center gap-1 text-sm font-semibold text-stone-600 dark:text-stone-300">
+                {t("{count} recipes", { count: filteredItems.length })}
               </h2>
               {feed?.lastRefreshed && (
                 <div className="flex items-center gap-1">
                   <span className="text-xs text-stone-400 dark:text-stone-500">
-                    {timeAgo(feed.lastRefreshed)}
+                    {timeAgo(feed.lastRefreshed, t)}
                   </span>
                   <button
                     onClick={() => {
                       if (isDemoRestricted) {
-                        setFeedError("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes.");
+                        setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
                         return;
                       }
                       if (!autoRefreshEnabled) {
-                        setFeedError("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed.");
+                        setFeedError(t("Auto-refresh is paused. Enable it in Settings > Display > Discover Feed."));
                         return;
                       }
                       refreshFeed(true);
@@ -2354,7 +2342,7 @@ export function Discover({
                         ? "text-stone-300 dark:text-stone-600"
                         : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
                     )}
-                    title={isDemoRestricted ? "Refresh not available in demo" : autoRefreshEnabled ? "Refresh" : "Auto-refresh paused"}
+                    title={isDemoRestricted ? t("Refresh not available in demo") : autoRefreshEnabled ? t("Refresh") : t("Auto-refresh paused")}
                   >
                     <RefreshCw className={classNames("w-3.5 h-3.5", feedLoading && !isDemoRestricted && "animate-spin")} />
                     {(isDemoRestricted || !autoRefreshEnabled) && (
@@ -2367,15 +2355,13 @@ export function Discover({
             {filteredItems.length === 0 ? (
               <Card>
                 <div className="text-center py-6 space-y-2">
-                  <p className="text-sm text-stone-500 dark:text-stone-400">
-                    No recipes match your filters
+                  <p className="text-sm text-stone-500 dark:text-stone-400">{t("No recipes match your filters")}
                   </p>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => { setSearch(""); setNewOnly(false); setSelectedType(null); setSelectedCuisine(null); setSelectedDiet(null); setSelectedSeason(null); setMaxTime(null); }}
-                  >
-                    Clear filters
+                  >{t("Clear filters")}
                   </Button>
                 </div>
               </Card>
@@ -2427,6 +2413,7 @@ function FeedCard({
   sourceLabel: string;
   expirationEnabled?: boolean;
 }) {
+  const { t, language } = useI18n();
   const itemIsNew = isNewItem(item, lastRefreshed);
   const itemIsExpiring = !itemIsNew && isExpiringItem(item);
   const expiryDays = daysUntilExpiry(item);
@@ -2446,17 +2433,17 @@ function FeedCard({
         ) : (
           <div className="flex h-full w-full items-center justify-center text-stone-300 dark:text-stone-600">
             <span className="text-xs font-medium">
-              {TYPE_LABELS[category]}
+              {t(TYPE_LABELS[category])}
             </span>
           </div>
         )}
         {itemIsNew && (
-          <div className="absolute top-1.5 left-1.5 p-1 rounded-full bg-orange-500/90 backdrop-blur-sm" title="New recipe">
+          <div className="absolute top-1.5 left-1.5 p-1 rounded-full bg-orange-500/90 backdrop-blur-sm" title={t("New recipe")}>
             <Sparkles className="w-3.5 h-3.5 text-white" />
           </div>
         )}
         {itemIsExpiring && (
-          <div className="absolute top-1.5 left-1.5 p-1 rounded-full bg-amber-500/90 backdrop-blur-sm" title={expirationEnabled === false ? "Expiration paused" : expiryDays === 0 ? "Expiring today — save to keep" : `Leaving in ${expiryDays}d — save to keep`}>
+          <div className="absolute top-1.5 left-1.5 p-1 rounded-full bg-amber-500/90 backdrop-blur-sm" title={expirationEnabled === false ? t("Expiration paused") : expiryDays === 0 ? t("Expiring today — save to keep") : t("Leaving in {days}d — save to keep", { days: expiryDays ?? 0 })}>
             <Hourglass className="w-3.5 h-3.5 text-white" />
           </div>
         )}
@@ -2475,7 +2462,7 @@ function FeedCard({
               }
             }}
             className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-black/30 backdrop-blur-sm cursor-pointer"
-            title={isSaved ? "Added to recipes" : "Add to recipes"}
+            title={isSaved ? t("Added to recipes") : t("Add to recipes")}
           >
             {isSaving ? (
               <LoadingSpinner size="sm" className="w-4 h-4" />
@@ -2494,7 +2481,7 @@ function FeedCard({
         <div className="flex items-center justify-between text-[10px] text-stone-400 dark:text-stone-500">
           <span className="flex items-center gap-0.5">
             {item.totalTime && item.totalTime > 0 ? (
-              <><Clock className="w-3 h-3" /> {formatTime(item.totalTime)}</>
+              <><Clock className="w-3 h-3" /> {formatTime(item.totalTime, language)}</>
             ) : null}
           </span>
           {item.source && (
@@ -2513,6 +2500,7 @@ function BlockedSaveHint({
   onInstallBookmarklet: () => void;
   onOpenShortcut: () => void;
 }) {
+  const { t } = useI18n();
   const [platform, setPlatform] = useState(() =>
     typeof navigator === "undefined" ? "desktop" : detectSavePlatform(),
   );
@@ -2526,12 +2514,10 @@ function BlockedSaveHint({
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       {platform === "android" ? (
-        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
-          Share → Whisk
+        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Share → Whisk")}
         </p>
       ) : (
-        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
-          Tap your Save to Whisk bookmark
+        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Tap your Save to Whisk bookmark")}
         </p>
       )}
       {!hasBookmarklet && platform !== "android" && (
@@ -2539,8 +2525,7 @@ function BlockedSaveHint({
           type="button"
           onClick={onInstallBookmarklet}
           className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-        >
-          Install the Save to Whisk bookmarklet
+        >{t("Install the Save to Whisk bookmarklet")}
         </button>
       )}
       {platform === "ios" && (
@@ -2548,8 +2533,7 @@ function BlockedSaveHint({
           type="button"
           onClick={onOpenShortcut}
           className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-        >
-          Or build the iOS Shortcut
+        >{t("Or build the iOS Shortcut")}
         </button>
       )}
       {platform === "android" && (
@@ -2557,8 +2541,7 @@ function BlockedSaveHint({
           type="button"
           onClick={onInstallBookmarklet}
           className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-        >
-          How to install Save to Whisk
+        >{t("How to install Save to Whisk")}
         </button>
       )}
     </div>

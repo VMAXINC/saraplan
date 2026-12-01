@@ -20,6 +20,7 @@ import { useWakeLock } from "../../hooks/useWakeLock";
 import { GroupedIngredients, StepsList } from "./RecipeComponents";
 import { categorizeIngredientForDrink } from "../../lib/categories";
 import { isStapleIngredient } from "../../lib/grocery";
+import { useI18n } from "../../i18n";
 
 interface RecipeDetailProps {
   onStartTimer: (label: string, minutes: number, recipeId: string, stepIndex: number) => void;
@@ -34,6 +35,7 @@ interface RecipeDetailProps {
 const DRINK_NON_ESSENTIALS = new Set<string>(["garnish", "bitters_modifiers"]);
 
 export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShoppingList, onAddMeal, isDemoRestricted }: RecipeDetailProps) {
+  const { t, language } = useI18n();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getRecipe, toggleFavorite, toggleWantToMake, deleteRecipe, updateRecipe, markCooked } = useRecipes();
@@ -101,10 +103,10 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
   }, [id, getRecipe, deleteRecipe, navigate]);
 
   const handleDelete = useCallback(async () => {
-    if (!recipe || !confirm("Delete this recipe?")) return;
+    if (!recipe || !confirm(t("Delete this recipe?"))) return;
     await deleteRecipe(recipe.id);
     navigate("/");
-  }, [recipe, deleteRecipe, navigate]);
+  }, [recipe, deleteRecipe, navigate, t]);
 
   const handleFavorite = useCallback(async () => {
     if (!recipe) return;
@@ -143,18 +145,18 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
     const result = await onAddToShoppingList(ings, recipe.id);
     if (result.added > 0) {
       setShoppingToast({
-        message: `Added ${result.added} item${result.added !== 1 ? "s" : ""} to list`,
+        message: t(result.added === 1 ? "Added {count} item to list" : "Added {count} items to list", { count: result.added }),
         recipeId: recipe.id,
       });
       setTimeout(() => setShoppingToast(null), 5000);
     } else if (result.skippedDuplicates > 0) {
       setShoppingToast({
-        message: "Already on your list",
+        message: t("Already on your list"),
         recipeId: "",
       });
       setTimeout(() => setShoppingToast(null), 3000);
     }
-  }, [recipe, onAddToShoppingList]);
+  }, [recipe, onAddToShoppingList, t]);
 
   const handleToggleIngredient = useCallback((index: number) => {
     setCheckedIndices((prev) => {
@@ -174,7 +176,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
     const result = await onAddToShoppingList(selected, recipe.id);
     if (result.added > 0) {
       setShoppingToast({
-        message: `Added ${result.added} item${result.added !== 1 ? "s" : ""} to list`,
+        message: t(result.added === 1 ? "Added {count} item to list" : "Added {count} items to list", { count: result.added }),
         recipeId: recipe.id,
       });
       setTimeout(() => setShoppingToast(null), 5000);
@@ -182,12 +184,12 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
       setIngredientResetKey((k) => k + 1);
     } else if (result.skippedDuplicates > 0) {
       setShoppingToast({
-        message: "Already on your list",
+        message: t("Already on your list"),
         recipeId: "",
       });
       setTimeout(() => setShoppingToast(null), 3000);
     }
-  }, [recipe, checkedIndices, scaledServings, onAddToShoppingList]);
+  }, [recipe, checkedIndices, scaledServings, onAddToShoppingList, t]);
 
   const handleUndoAdd = useCallback(async () => {
     if (!shoppingToast?.recipeId) return;
@@ -235,8 +237,8 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         const newCount = (updates.ingredients as { name: string }[]).filter(
           (i) => !existingNames.has(i.name.toLowerCase().trim())
         ).length;
-        if (newCount > 0) parts.push(`${newCount} new ingredient${newCount !== 1 ? "s" : ""}`);
-        else if ((recipe.ingredients ?? []).length === 0) parts.push(`${(updates.ingredients as unknown[]).length} ingredients`);
+        if (newCount > 0) parts.push(t(newCount === 1 ? "{count} new ingredient" : "{count} new ingredients", { count: newCount }));
+        else if ((recipe.ingredients ?? []).length === 0) parts.push(t("{count} ingredients", { count: (updates.ingredients as unknown[]).length }));
       }
       if (Array.isArray(updates.steps)) {
         const existingSteps = new Set(
@@ -245,21 +247,21 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         const newCount = (updates.steps as { text: string }[]).filter(
           (s) => !existingSteps.has(s.text.toLowerCase().trim())
         ).length;
-        if (newCount > 0) parts.push(`${newCount} new step${newCount !== 1 ? "s" : ""}`);
-        else if ((recipe.steps ?? []).length === 0) parts.push(`${(updates.steps as unknown[]).length} steps`);
+        if (newCount > 0) parts.push(t(newCount === 1 ? "{count} new step" : "{count} new steps", { count: newCount }));
+        else if ((recipe.steps ?? []).length === 0) parts.push(t("{count} steps", { count: (updates.steps as unknown[]).length }));
       }
-      if (updates.title && updates.title !== recipe.title) parts.push("title");
+      if (updates.title && updates.title !== recipe.title) parts.push(t("title"));
       if (updates.photos) {
         const existingUrls = new Set((recipe.photos ?? []).map((p: { url: string }) => p.url));
         const newPhotos = (updates.photos as { url: string }[]).filter((p) => !existingUrls.has(p.url));
-        if (newPhotos.length > 0) parts.push(`${newPhotos.length} new photo${newPhotos.length !== 1 ? "s" : ""}`);
+        if (newPhotos.length > 0) parts.push(t(newPhotos.length === 1 ? "{count} new photo" : "{count} new photos", { count: newPhotos.length }));
       }
 
       await updateRecipe(recipe.id, updates);
       setRecipe((r) => (r ? { ...r, ...updates } as Recipe : r));
       // Reset scaling if servings changed
       if (updates.servings) setScaledServings(updates.servings as number);
-      setRefetchSummary(parts.length > 0 ? `Found ${parts.join(", ")}` : "Up to date — no new data from source");
+      setRefetchSummary(parts.length > 0 ? t("Found {changes}", { changes: parts.join(", ") }) : t("Up to date — no new data from source"));
       setRefetchResult("success");
     } catch {
       setRefetchResult("error");
@@ -268,7 +270,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
       setIsRefetching(false);
       setTimeout(() => { setRefetchResult(null); setRefetchSummary(""); }, 5000);
     }
-  }, [recipe, isRefetching, updateRecipe]);
+  }, [recipe, isRefetching, updateRecipe, t]);
 
   const handleAddNote = useCallback(async () => {
     const text = noteText.trim();
@@ -306,10 +308,10 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         ? `${recipe.title}\n${shareUrl}`
         : `${recipe.title}${recipe.description ? `\n${recipe.description}` : ""}`;
       await navigator.clipboard.writeText(text);
-      setShoppingToast({ message: "Copied to clipboard", recipeId: "" });
+      setShoppingToast({ message: t("Copied to clipboard"), recipeId: "" });
       setTimeout(() => setShoppingToast(null), 2000);
     }
-  }, [recipe]);
+  }, [recipe, t]);
 
   const handleGroupSteps = useCallback(async () => {
     if (!recipe || isGroupingSteps) return;
@@ -429,8 +431,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
           onClick={() => navigate(-1)}
           className="flex items-center gap-1 text-stone-600 dark:text-stone-400 font-medium text-sm"
         >
-          <ChevronLeft className="w-4 h-4" /> Back
-        </button>
+          <ChevronLeft className="w-4 h-4" /> {t("Back")}</button>
         <div className="flex items-center gap-0.5">
           <button onClick={handleShare} className="p-2">
             <Share className="w-5 h-5 text-stone-500 dark:text-stone-400" />
@@ -462,13 +463,13 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
               toggleWantToMake(recipe.id);
               setRecipe((r) => r ? { ...r, wantToMake: !r.wantToMake } : r);
               setShoppingToast({
-                message: wasWanted ? "Removed from Want to Make" : "Added to Want to Make · Plan tab",
+                message: wasWanted ? t("Removed from Want to Make") : t("Added to Want to Make · Plan tab"),
                 recipeId: "",
               });
               setTimeout(() => setShoppingToast(null), 3000);
             }}
             className="p-2"
-            title={recipe.wantToMake ? "Remove from Want to Make" : "Want to Make"}
+            title={recipe.wantToMake ? t("Remove from Want to Make") : t("Want to Make")}
           >
             <CalendarDays className={classNames("w-5 h-5", recipe.wantToMake ? "text-orange-500" : "text-stone-400")} />
           </button>
@@ -495,8 +496,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                       }}
                       className="w-full px-4 py-2.5 text-left text-sm hover:bg-stone-50 dark:hover:bg-stone-700 dark:text-stone-200"
                     >
-                      Edit Recipe
-                    </button>
+                      {t("Edit Recipe")}</button>
                     {recipe.source?.url && (
                       <button
                         onClick={() => {
@@ -505,7 +505,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                         }}
                         className="w-full px-4 py-2.5 text-left text-sm hover:bg-stone-50 dark:hover:bg-stone-700 dark:text-stone-200"
                       >
-                        {isRefetching ? "Updating..." : "Update from Source"}
+                        {isRefetching ? t("Updating...") : t("Update from Source")}
                       </button>
                     )}
                     <div className="my-1 border-t border-stone-200 dark:border-stone-700" />
@@ -516,8 +516,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                       }}
                       className="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-stone-700"
                     >
-                      Delete Recipe
-                    </button>
+                      {t("Delete Recipe")}</button>
                   </div>
                 </>
               )}
@@ -568,7 +567,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
-                    title="Recipe video"
+                    title={t("Recipe video")}
                   />
                 ) : (
                   <a
@@ -578,7 +577,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                     className="flex flex-col items-center gap-2 text-white"
                   >
                     <PlayCircle className="w-12 h-12" />
-                    <span className="text-sm font-medium">Watch Recipe Video</span>
+                    <span className="text-sm font-medium">{t("Watch Recipe Video")}</span>
                   </a>
                 )}
               </div>
@@ -625,8 +624,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
               onClick={() => scrollToSlide(photos.length)}
               className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white flex items-center gap-1"
             >
-              <PlayCircle className="w-4 h-4" /> Video &rarr;
-            </button>
+              <PlayCircle className="w-4 h-4" /> {t("Video →")}</button>
           )}
         </div>
         );
@@ -665,18 +663,17 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   {!isDrinks && (recipe.prepTime || recipe.cookTime) && (
                     <span className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      {formatTime((recipe.prepTime ?? 0) + (recipe.cookTime ?? 0))}
+                      {formatTime((recipe.prepTime ?? 0) + (recipe.cookTime ?? 0), language)}
                     </span>
                   )}
                   {recipe.servings && (
                     <span className="flex items-center gap-1">
-                      <Users className="w-4 h-4" /> {recipe.servings} servings
-                    </span>
+                      <Users className="w-4 h-4" /> {recipe.servings} {t("servings")}</span>
                   )}
                   {recipe.sourceRating != null && (
                     <span
                       className="flex items-center gap-1 text-amber-500"
-                      title={`Source rating${recipe.sourceRatingCount ? ` (${recipe.sourceRatingCount} reviews)` : ""}`}
+                      title={recipe.sourceRatingCount ? t("Source rating ({count} reviews)", { count: recipe.sourceRatingCount }) : t("Source rating")}
                     >
                       <svg className="w-4 h-4 fill-none stroke-amber-400" viewBox="0 0 24 24" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
@@ -689,10 +686,10 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   )}
                   {recipe.yield && <span>{recipe.yield}</span>}
                   {recipe.difficulty && (
-                    <span className="capitalize">{recipe.difficulty}</span>
+                    <span className="capitalize">{t(recipe.difficulty)}</span>
                   )}
                   {isDrinks && (
-                    <span>{isAlcoholic ? "Alcoholic" : "Non-alcoholic"}</span>
+                    <span>{isAlcoholic ? t("Alcoholic") : t("Non-alcoholic")}</span>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2 items-center">
@@ -714,7 +711,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   : "border-stone-300 text-stone-400 dark:border-stone-600 dark:text-stone-500"
               )}
             >
-              <Tag className="w-3 h-3" /> {showTagEditor ? "Done" : "Edit"}
+              <Tag className="w-3 h-3" /> {showTagEditor ? t("Done") : t("Edit")}
             </button>
           </div>
           {showTagEditor && (
@@ -735,7 +732,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
               <div className="flex gap-2">
                 <input
                   className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-base sm:text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-                  placeholder="New tag..."
+                  placeholder={t("New tag...")}
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
                   onKeyDown={(e) => {
@@ -751,8 +748,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   onClick={handleAddNewTag}
                   disabled={!newTag.trim()}
                 >
-                  Add
-                </Button>
+                  {t("Add")}</Button>
               </div>
             </div>
           )}
@@ -768,8 +764,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         {isRefetching && (
           <div className="flex items-center justify-center gap-2 py-2.5 bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 text-sm font-medium">
             <RefreshCw className="w-4 h-4 animate-spin" />
-            Updating from source…
-          </div>
+            {t("Updating from source…")}</div>
         )}
         {refetchResult === "success" && !isRefetching && (
           <div className="flex items-center justify-center gap-2 py-2.5 bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 text-sm font-medium">
@@ -780,19 +775,16 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         {refetchResult === "error" && !isRefetching && (
           <div className="flex items-center justify-center gap-2 py-2.5 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 text-sm font-medium">
             <XMark className="w-4 h-4" />
-            Refresh failed — site may block access
-          </div>
+            {t("Refresh failed — site may block access")}</div>
         )}
 
         {/* Ingredients */}
         <section>
           <h2 className="mb-3 text-lg font-bold text-stone-900 dark:text-stone-100">
-            Ingredients
-          </h2>
+            {t("Ingredients")}</h2>
             <div className="flex items-center gap-3 mb-3">
               <span className="text-sm text-stone-500 dark:text-stone-400 shrink-0">
-                Scale:
-              </span>
+                {t("Scale:")}</span>
               <div className="flex gap-1.5">
                 {[
                   { label: "½×", mult: 0.5 },
@@ -820,8 +812,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                 })}
               </div>
               <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
-                {servings} servings
-              </span>
+                {servings} {t("servings")}</span>
             </div>
 
             {/* Ingredient sort toggle + clear checked */}
@@ -843,7 +834,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                       : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                   )}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               ))}
               {checkedIndices.size > 0 && (
@@ -854,8 +845,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   }}
                   className="wk-pill ml-auto px-2.5 py-0.5 rounded-full text-xs font-medium border border-stone-300 text-stone-500 hover:border-orange-500 hover:text-orange-600 dark:border-stone-600 dark:text-stone-400 dark:hover:border-orange-500 dark:hover:text-orange-400 transition-colors"
                 >
-                  Clear checked
-                </button>
+                  {t("Clear checked")}</button>
               )}
             </div>
 
@@ -863,8 +853,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
               <GroupedIngredients ingredients={ingredients} sort={ingredientSort} resetKey={ingredientResetKey} showGrams={showGrams} checkedIndices={checkedIndices} onToggleIndex={handleToggleIngredient} isDrink={isDrink} />
             ) : (
               <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-                No ingredients listed
-              </p>
+                {t("No ingredients listed")}</p>
             )}
 
           </section>
@@ -872,7 +861,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         {/* Steps */}
         <section className="border-t border-stone-200 dark:border-stone-700 pt-4">
             <h2 className="mb-3 text-lg font-bold text-stone-900 dark:text-stone-100">
-              Steps{recipe.steps.length > 0 && ` (${recipe.steps.length})`}
+              {t("Steps")}{recipe.steps.length > 0 && ` (${recipe.steps.length})`}
             </h2>
             {recipe.steps.length > 0 ? (
               <>
@@ -888,7 +877,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                           : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                       )}
                     >
-                      {isGroupingSteps ? "Grouping..." : recipe.steps.some((s) => s.group) ? "Grouped by Section" : "Group Sections"}
+                      {isGroupingSteps ? t("Grouping...") : recipe.steps.some((s) => s.group) ? t("Grouped by Section") : t("Group Sections")}
                     </button>
                   )}
                   {completedSteps.size > 0 && (
@@ -912,7 +901,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                     )}
                   >
                     <Sun className="w-3.5 h-3.5" />
-                    {wakeLock.isActive ? "Screen On" : "Keep Screen On"}
+                    {wakeLock.isActive ? t("Screen On") : t("Keep Screen On")}
                   </button>
                 </div>
 
@@ -920,8 +909,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
               </>
             ) : (
               <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-                No steps listed
-              </p>
+                {t("No steps listed")}</p>
             )}
           </section>
 
@@ -929,8 +917,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         <section className="border-t border-stone-200 dark:border-stone-700 pt-4">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-              Notes
-            </h2>
+              {t("Notes")}</h2>
             <button
               onClick={() => {
                 setShowNoteInput(!showNoteInput);
@@ -952,24 +939,21 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                 ref={noteInputRef}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Add a note..."
+                placeholder={t("Add a note...")}
                 rows={2}
                 className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" size="sm" onClick={() => { setShowNoteInput(false); setNoteText(""); }}>
-                  Cancel
-                </Button>
+                  {t("Cancel")}</Button>
                 <Button size="sm" onClick={handleAddNote} disabled={!noteText.trim()}>
-                  Save
-                </Button>
+                  {t("Save")}</Button>
               </div>
             </div>
           )}
           {!recipe.notes && !showNoteInput && (
             <p className="text-sm text-stone-400 dark:text-stone-500">
-              No notes yet
-            </p>
+              {t("No notes yet")}</p>
           )}
         </section>
 
@@ -979,8 +963,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
             {/* Log & Planning */}
             <div className="space-y-2.5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Log & Planning
-              </h3>
+                {t("Log & Planning")}</h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowMadeDate(!showMadeDate)}
@@ -994,7 +977,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   )}
                 >
                   <Check className="w-4 h-4" />
-                  {justCooked ? "Logged!" : "Made This"}
+                  {justCooked ? t("Logged!") : t("Made This")}
                 </button>
                 {onAddMeal && (
                   <button
@@ -1009,7 +992,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                     )}
                   >
                     <CalendarPlus className="w-4 h-4" />
-                    {justPlanned ? "Planned!" : "Plan This"}
+                    {justPlanned ? t("Planned!") : t("Plan This")}
                   </button>
                 )}
               </div>
@@ -1035,8 +1018,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                       }
                     }}
                   >
-                    Log
-                  </Button>
+                    {t("Log")}</Button>
                 </div>
               )}
               {showPlanDate && (
@@ -1052,14 +1034,13 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                     onChange={(e) => setPlanSlot(e.target.value as MealSlot)}
                     className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-orange-500"
                   >
-                    <option value="breakfast">Breakfast</option>
-                    <option value="lunch">Lunch</option>
-                    <option value="dinner">Dinner</option>
-                    <option value="snack">Snack</option>
+                    <option value="breakfast">{t("Breakfast")}</option>
+                    <option value="lunch">{t("Lunch")}</option>
+                    <option value="dinner">{t("Dinner")}</option>
+                    <option value="snack">{t("Snack")}</option>
                   </select>
                   <Button size="sm" onClick={() => handlePlanThis(planDate, planSlot)}>
-                    Add
-                  </Button>
+                    {t("Add")}</Button>
                 </div>
               )}
               {(recipe.cookedCount || recipe.lastCookedAt) && (
@@ -1080,11 +1061,11 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                           } : r);
                         }}
                         className="w-5 h-5 rounded-full border border-stone-300 dark:border-stone-600 flex items-center justify-center hover:border-orange-500 hover:text-orange-500 transition-colors"
-                        title="Decrease cooked count"
+                        title={t("Decrease cooked count")}
                       >
                         -
                       </button>
-                      <span>{isDrink ? "Made" : "Cooked"} {recipe.cookedCount} time{recipe.cookedCount !== 1 ? "s" : ""}</span>
+                      <span>{t(isDrink ? "Made {count} times" : "Cooked {count} times", { count: recipe.cookedCount })}</span>
                       <button
                         onClick={() => {
                           const newCount = (recipe.cookedCount ?? 0) + 1;
@@ -1092,14 +1073,14 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                           setRecipe((r) => r ? { ...r, cookedCount: newCount, lastCookedAt: new Date().toISOString() } : r);
                         }}
                         className="w-5 h-5 rounded-full border border-stone-300 dark:border-stone-600 flex items-center justify-center hover:border-orange-500 hover:text-orange-500 transition-colors"
-                        title="Increase cooked count"
+                        title={t("Increase cooked count")}
                       >
                         +
                       </button>
                     </span>
                   ) : null}
                   {recipe.cookedCount && recipe.lastCookedAt ? " · " : ""}
-                  {recipe.lastCookedAt ? `Last made ${new Date(recipe.lastCookedAt).toLocaleDateString()}` : ""}
+                  {recipe.lastCookedAt ? t("Last made {date}", { date: new Date(recipe.lastCookedAt).toLocaleDateString(language === "ja" ? "ja-JP" : language === "ko" ? "ko-KR" : "en-US") }) : ""}
                 </div>
               )}
             </div>
@@ -1107,15 +1088,13 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
             {/* Shopping */}
             <div className="space-y-2.5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Shopping List
-              </h3>
+                {t("Shopping List")}</h3>
               <div className="flex gap-2">
                 <Button
                   fullWidth
                   onClick={() => handleAddToList(true)}
                 >
-                  Add Essentials
-                </Button>
+                  {t("Add Essentials")}</Button>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -1123,7 +1102,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   onClick={handleAddSelected}
                   disabled={checkedIndices.size === 0}
                 >
-                  Selected ({checkedIndices.size})
+                  {t("Selected ({count})", { count: checkedIndices.size })}
                 </Button>
                 <Button
                   variant="secondary"
@@ -1131,15 +1110,13 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   className="shrink-0"
                   onClick={() => handleAddToList(false)}
                 >
-                  All
-                </Button>
+                  {t("All")}</Button>
               </div>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
                 {isDrink
-                  ? "Essentials skips garnishes, bitters & modifiers."
-                  : "Essentials skips common pantry staples."}
-                {" "}Check ingredients above to add only selected items.
-              </p>
+                  ? t("Essentials skips garnishes, bitters & modifiers.")
+                  : t("Essentials skips common pantry staples.")}
+                {" "}{t("Check ingredients above to add only selected items.")}</p>
             </div>
           </div>
         </section>
@@ -1149,7 +1126,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
           <div className="border-t border-stone-200 dark:border-stone-700 pt-4 text-sm text-stone-400 dark:text-stone-500 space-y-0.5">
             <div className="flex items-center gap-2">
               <div>
-                Source:{" "}
+                {t("Source:")}{" "}
                 {recipe.source.url ? (
                   <a
                     href={recipe.source.url}
@@ -1168,7 +1145,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                   onClick={handleRefetch}
                   disabled={isRefetching}
                   className="shrink-0 p-1 rounded-full hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors disabled:opacity-50"
-                  title={isRefetching ? "Refreshing..." : "Refresh from source"}
+                  title={isRefetching ? t("Refreshing...") : t("Refresh from source")}
                 >
                   {refetchResult === "success" ? (
                     <Check className="w-4 h-4 text-green-500" />
@@ -1182,9 +1159,9 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
             </div>
             {recipe.lastCrawledAt && (
               <div className="text-xs">
-                Last fetched {new Date(recipe.lastCrawledAt).toLocaleDateString()}
+                {t("Last fetched")} {new Date(recipe.lastCrawledAt).toLocaleDateString(language === "ja" ? "ja-JP" : language === "ko" ? "ko-KR" : "en-US")}
                 {refetchResult === "error" && (
-                  <span className="text-red-500 ml-1">— refresh failed, site may block access</span>
+                  <span className="text-red-500 ml-1">{t("— refresh failed, site may block access")}</span>
                 )}
               </div>
             )}
@@ -1202,8 +1179,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
                 onClick={handleUndoAdd}
                 className="ml-3 font-semibold text-orange-400 hover:text-orange-300"
               >
-                Undo
-              </button>
+                {t("Undo")}</button>
             )}
           </div>
         </div>
@@ -1216,6 +1192,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
 const STAR_PATH = "M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z";
 
 function HeaderStarRating({ ratings, onRate }: { ratings?: Record<string, number>; onRate: (value: number) => void }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const displayName = localStorage.getItem("whisk_display_name") ?? "User";
   const myRating = ratings?.[displayName] ?? 0;
@@ -1267,9 +1244,9 @@ function HeaderStarRating({ ratings, onRate }: { ratings?: Record<string, number
                   "dark:text-stone-200",
                   star === myRating ? "font-semibold text-amber-600 dark:text-amber-400" : "text-stone-600"
                 )}>
-                  {star === 5 ? "Amazing" : star === 4 ? "Great" : star === 3 ? "Good" : star === 2 ? "OK" : "Meh"}
+                  {t(star === 5 ? "Amazing" : star === 4 ? "Great" : star === 3 ? "Good" : star === 2 ? "OK" : "Meh")}
                 </span>
-                {star === myRating && <span className="ml-auto text-xs text-amber-500">yours</span>}
+                {star === myRating && <span className="ml-auto text-xs text-amber-500">{t("yours")}</span>}
               </button>
             ))}
             {myRating > 0 && (
@@ -1277,8 +1254,7 @@ function HeaderStarRating({ ratings, onRate }: { ratings?: Record<string, number
                 onClick={() => { onRate(0); setOpen(false); }}
                 className="w-full px-3 py-2 text-left text-xs text-stone-400 hover:bg-stone-50 dark:hover:bg-stone-700 border-t border-stone-100 dark:border-stone-700"
               >
-                Clear my rating
-              </button>
+                {t("Clear my rating")}</button>
             )}
           </div>
         </>

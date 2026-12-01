@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Ingredient, PendingImport, Recipe, Step } from "../../types";
 import { api } from "../../lib/api";
+import { useI18n } from "../../i18n";
 import {
   blockedSheetFrameLimitCopy,
   blockedSheetPasteCopy,
@@ -41,6 +42,7 @@ function hostOf(url: string): string | undefined {
 
 export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSourceSheetProps) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [platform, setPlatform] = useState(() =>
     typeof navigator === "undefined" ? "desktop" : detectSavePlatform(),
   );
@@ -141,7 +143,7 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
               type="button"
               onClick={onClose}
               className="p-1 -mr-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
-              aria-label="Close"
+              aria-label={t("Close")}
             >
               <XMark className="w-5 h-5" />
             </button>
@@ -162,7 +164,7 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
             }}
             className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
           >
-            Set up one-tap Save to Whisk
+            {t("Set up one-tap Save to Whisk")}
           </button>
 
           {onCreateRecipe && (
@@ -173,7 +175,7 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
                   onClick={() => setPasteOpen(true)}
                   className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
                 >
-                  Paste recipe text instead
+                  {t("Paste recipe text instead")}
                 </button>
               ) : (
                 <>
@@ -183,12 +185,12 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
                     onChange={(e) => setPasted(e.target.value)}
                     rows={6}
                     maxLength={12000}
-                    placeholder="Paste the ingredients and steps here"
+                    placeholder={t("Paste the ingredients and steps here")}
                     className="w-full rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 p-2 text-sm dark:text-stone-100"
                   />
-                  {pasteError && <p className="text-xs text-red-600 dark:text-red-400">{pasteError}</p>}
+                  {pasteError && <p className="text-xs text-red-600 dark:text-red-400">{t(pasteError)}</p>}
                   <Button fullWidth variant="secondary" disabled={importing || pasted.trim().length < 40} onClick={importPasted}>
-                    {importing ? "Importing…" : "Import"}
+                    {importing ? t("Importing…") : t("Import")}
                   </Button>
                 </>
               )}
@@ -197,10 +199,10 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
 
           <div className="flex flex-col gap-2 pt-1">
             <Button fullWidth onClick={openSource}>
-              Open on {sourceLabel}
+              {t("Open on {source}", { source: sourceLabel })}
             </Button>
             <Button variant="ghost" fullWidth onClick={onClose}>
-              Not now
+              {t("Not now")}
             </Button>
           </div>
         </div>

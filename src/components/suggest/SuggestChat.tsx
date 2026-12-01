@@ -10,6 +10,7 @@ import { classNames, decodeEntities } from "../../lib/utils";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { getSeasonalContext, buildSeasonalSystemContext } from "../../lib/seasonal";
 import { renderMarkdown } from "../../lib/markdown";
+import { useI18n } from "../../i18n";
 import type { RecipeIndexEntry, PlannedMeal, ShoppingItem, UserPreferences, MealSlot, DiscoverFeedItem } from "../../types";
 import { toDateString, normalizeSearch } from "../../lib/utils";
 
@@ -118,6 +119,7 @@ function AddIngredientsButton({ recipeId, title, onAdd }: {
   title: string;
   onAdd: (recipeId: string) => Promise<{ added: number; skippedDuplicates: number }>;
 }) {
+  const { t } = useI18n();
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState("");
 
@@ -126,13 +128,10 @@ function AddIngredientsButton({ recipeId, title, onAdd }: {
     setState("loading");
     try {
       const { added, skippedDuplicates } = await onAdd(recipeId);
-      const msg = skippedDuplicates > 0
-        ? `Added ${added} item${added !== 1 ? "s" : ""} (${skippedDuplicates} already on list)`
-        : `Added ${added} item${added !== 1 ? "s" : ""}`;
-      setResult(msg);
+      setResult(skippedDuplicates > 0 ? t("Added {count} items ({skipped} already on list)", { count: added, skipped: skippedDuplicates }) : t("Added {count} items", { count: added }));
       setState("done");
     } catch {
-      setResult("Recipe not found");
+      setResult(t("Recipe not found"));
       setState("error");
     }
   };
@@ -157,7 +156,7 @@ function AddIngredientsButton({ recipeId, title, onAdd }: {
       ) : (
         <Plus className="w-3 h-3" />
       )}
-      {state === "done" || state === "error" ? result : `Add ingredients for \u201c${title}\u201d`}
+      {state === "done" || state === "error" ? result : t("Add ingredients for {title}", { title })}
     </button>
   );
 }
@@ -196,6 +195,7 @@ function stripActionMarkers(text: string): string {
 }
 
 export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], shoppingList = [], preferences, onAddMeal, onAddToList, onAddRecipeIngredients }: SuggestChatProps) {
+  const { t } = useI18n();
   const recipeCount = recipes.length;
   const navigate = useNavigate();
 
@@ -544,12 +544,12 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
       const isTimeout = errMsg.includes("timeout") || errMsg.includes("abort");
       const isEmptyResponse = errMsg.includes("Empty response");
       const userMessage = isAuthError
-        ? "Your session may have expired. Try refreshing the page or logging in again."
+        ? t("Your session may have expired. Try refreshing the page or logging in again.")
         : isTimeout
-          ? "The AI took too long to respond. Try again with a simpler question, or check your AI provider status in Settings."
+          ? t("The AI took too long to respond. Try again with a simpler question, or check your AI provider status in Settings.")
           : isEmptyResponse
-            ? "The AI returned an empty response. This can happen when the model is overloaded — try again in a moment."
-            : "Something went wrong getting a response. Check Settings to make sure your AI provider is configured correctly.";
+            ? t("The AI returned an empty response. This can happen when the model is overloaded — try again in a moment.")
+            : t("Something went wrong getting a response. Check Settings to make sure your AI provider is configured correctly.");
       setMessages((prev) => [
         ...prev,
         {
@@ -636,7 +636,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
       : pool;
 
     if (source.length === 0) {
-      setMessages((prev) => [...prev, { role: "assistant", content: "You don't have enough recipes in your collection yet. Try adding some recipes first!" }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: t("You don't have enough recipes in your collection yet. Try adding some recipes first!") }]);
       return;
     }
 
@@ -686,11 +686,11 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
     <div className="flex flex-col min-h-screen pb-16">
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm dark:bg-stone-950/95 border-b border-stone-200 dark:border-stone-800 px-4 pt-[var(--sat)] wk-header-decor relative">
         <div className="flex items-center justify-between py-3">
-          <button onClick={() => navigate("/settings")} title="Settings" className="flex items-center gap-1.5">
+          <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
             <span className="text-lg font-bold text-orange-500">W</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
-            <h1 className="text-lg font-bold dark:text-stone-100">Ask</h1>
+            <h1 className="text-lg font-bold dark:text-stone-100">{t("Ask")}</h1>
           </button>
           {/* New chat pill — centered, highlights when there's an active conversation */}
           <button
@@ -702,7 +702,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                 : "border-stone-200 dark:border-stone-700 text-stone-400 dark:text-stone-500"
             )}
           >
-            New chat
+            {t("New chat")}
           </button>
           <div className="flex items-center gap-1">
             <button
@@ -719,14 +719,14 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                   ? "text-orange-500 ring-1 ring-orange-300 dark:ring-orange-700"
                   : "text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300"
               )}
-              title="Search recipes"
+              title={t("Search recipes")}
             >
               {searchOpen ? <XMark className="w-5 h-5" /> : <MagnifyingGlass className="w-5 h-5" />}
             </button>
             <button
               onClick={() => chatInputRef.current?.focus()}
               className="p-2 rounded-lg text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 transition-all"
-              title={chatEnabled ? "AI connected — start chatting" : "Configure AI in Settings"}
+              title={t(chatEnabled ? "AI connected — start chatting" : "Configure AI in Settings")}
             >
               <Sparkles className="w-5 h-5" />
             </button>
@@ -743,7 +743,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (document.activeElement as HTMLElement | null)?.blur()}
-                placeholder="Search recipes & discover..."
+                placeholder={t("Search recipes & discover...")}
                 className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-8 py-2 text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
               />
               {searchQuery && (
@@ -760,12 +760,12 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
       {searchOpen && searchQuery.trim() && (
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {searchResults.recipes.length === 0 && searchResults.discover.length === 0 ? (
-            <p className="text-sm text-stone-400 dark:text-stone-500 text-center py-8">No results for &ldquo;{searchQuery}&rdquo;</p>
+            <p className="text-sm text-stone-400 dark:text-stone-500 text-center py-8">{t("No results for {query}", { query: searchQuery })}</p>
           ) : (
             <>
               {searchResults.recipes.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">My Recipes</p>
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">{t("My Recipes")}</p>
                   <div className="space-y-1.5">
                     {searchResults.recipes.map((r) => (
                       <button
@@ -791,7 +791,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
               )}
               {searchResults.discover.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">Discover</p>
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">{t("Discover")}</p>
                   <div className="space-y-1.5">
                     {searchResults.discover.map((d, i) => (
                       <button
@@ -832,10 +832,10 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
         {!chatEnabled && messages.length === 0 && (
           <div className="rounded-lg bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 px-3 py-2">
             <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-              AI suggestions — limited mode
+              {t("AI suggestions — limited mode")}
             </p>
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
-              Chat requires an AI API key. You can still browse recipes by season and use quick actions below.
+              {t("Chat requires an AI API key. You can still browse recipes by season and use quick actions below.")}
             </p>
           </div>
         )}
@@ -847,7 +847,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
             {recipeCount > 0 && (
               <Card>
                 <p className="text-sm font-semibold text-stone-700 dark:text-stone-200 mb-2">
-                  Open to a suggestion?
+                  {t("Open to a suggestion?")}
                 </p>
                 <div className="flex items-center gap-1.5 mb-3">
                   <button
@@ -876,7 +876,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                           : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                     )}
                   >
-                    {seasonFilter ? seasonOptions.find((o) => o.value === seasonFilter)?.label ?? "Season" : "Season"}
+                    {t(seasonFilter ? seasonOptions.find((o) => o.value === seasonFilter)?.label ?? "Season" : "Season")}
                     <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "season" && "rotate-180")} />
                   </button>
                   <button
@@ -905,7 +905,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                           : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                     )}
                   >
-                    {PICK_CATEGORIES.find((c) => c.value === pickCategory)?.label ?? "Dinner"}
+                    {t(PICK_CATEGORIES.find((c) => c.value === pickCategory)?.label ?? "Dinner")}
                     <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "category" && "rotate-180")} />
                   </button>
                   <button
@@ -913,7 +913,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                     className="ml-auto flex items-center gap-1.5 text-xs font-medium text-orange-500 hover:text-orange-600 dark:hover:text-orange-400 transition-colors"
                   >
                     <Dice className={classNames("w-5 h-5", diceAnimating && "animate-dice")} />
-                    Roll
+                    {t("Roll")}
                   </button>
                 </div>
 
@@ -962,7 +962,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                                     : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                                 )}
                               >
-                                {opt.label}
+                                {t(opt.label)}
                                 {isActive && <Check className="w-4 h-4 text-orange-500" />}
                               </button>
                             );
@@ -997,7 +997,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                                     : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-700"
                                 )}
                               >
-                                {cat.label}
+                                {t(cat.label)}
                                 {isActive && <Check className="w-4 h-4 text-orange-500" />}
                               </button>
                             );
@@ -1038,7 +1038,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                           const label = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m} min`;
                           return <span className="text-xs text-stone-600 dark:text-stone-400 shrink-0">{label}</span>;
                         })()}
-                        {pickedRecipe.servings && <span className="text-xs text-stone-600 dark:text-stone-400">Serves {pickedRecipe.servings}</span>}
+                        {pickedRecipe.servings && <span className="text-xs text-stone-600 dark:text-stone-400">{t("Serves {count}", { count: pickedRecipe.servings })}</span>}
                       </div>
                       {pickedRecipe.tags.length > 0 && (
                         <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
@@ -1049,7 +1049,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                   </button>
                 ) : (
                   <div className="flex items-center justify-center py-6 text-stone-300 dark:text-stone-600">
-                    <p className="text-sm">No {pickCategory !== "any" ? pickCategory : ""} recipes found</p>
+                    <p className="text-sm">{t("No recipes found")}</p>
                   </div>
                 )}
               </Card>
@@ -1062,12 +1062,12 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
             <Card>
               <div className="flex items-center gap-2 mb-1.5">
                 <MessageCircle className="w-4 h-4 text-stone-400 dark:text-stone-500" />
-                <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">Or try asking</p>
+                <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">{t("Or try asking")}</p>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <QuickAction
                   icon={CalendarDays}
-                  label="What should I make this week?"
+                  label={t("What should I make this week?")}
                   onClick={() => {
                     if (recipeCount > 0) {
                       handleLocalSuggestion("What should I make this week?", 3, "dinner");
@@ -1080,8 +1080,8 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                   icon={Sparkles}
                   label={
                     seasonal.upcomingHolidays.some((h) => h.daysAway <= 7)
-                      ? `What should I make for ${seasonal.upcomingHolidays.find((h) => h.daysAway <= 7)!.name}?`
-                      : "What's a quick dinner tonight?"
+                      ? t("What should I make for {holiday}?", { holiday: t(seasonal.upcomingHolidays.find((h) => h.daysAway <= 7)!.name) })
+                      : t("What's a quick dinner tonight?")
                   }
                   onClick={() => {
                     const soonHoliday = seasonal.upcomingHolidays.find((h) => h.daysAway <= 7);
@@ -1186,7 +1186,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                 {isError && (
                   <div className="mt-2 flex items-center gap-2 border-t border-red-200 dark:border-red-800 pt-2">
                     <p className="text-xs text-red-600 dark:text-red-400 flex-1">
-                      {errorReason || "Failed to send"}
+                      {errorReason ? t(errorReason) : t("Failed to send")}
                     </p>
                     <button
                       onClick={() => {
@@ -1196,7 +1196,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                       disabled={isLoading}
                       className="inline-flex items-center gap-1 rounded-full bg-red-200 dark:bg-red-900 px-2.5 py-1 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-300 dark:hover:bg-red-800 transition-colors disabled:opacity-40"
                     >
-                      <RefreshCw className="w-3 h-3" /> Retry
+                      <RefreshCw className="w-3 h-3" /> {t("Retry")}
                     </button>
                   </div>
                 )}
@@ -1222,7 +1222,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                         }}
                         className="w-full rounded-lg bg-orange-500 text-white py-2 text-sm font-medium hover:bg-orange-600 transition-colors"
                       >
-                        Add all {planActions.length} meals to plan
+                        {t("Add all {count} meals to plan", { count: planActions.length })}
                       </button>
                     )}
                     {recipeCards.map((action, ai) => {
@@ -1247,7 +1247,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                               <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">{decodeEntities(recipe.title)}</p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 {totalTime > 0 && <span className="text-xs text-stone-400">{totalTime >= 60 ? `${Math.floor(totalTime / 60)}h${totalTime % 60 > 0 ? ` ${totalTime % 60}m` : ""}` : `${totalTime} min`}</span>}
-                                {recipe.servings && <span className="text-xs text-stone-400">Serves {recipe.servings}</span>}
+                                {recipe.servings && <span className="text-xs text-stone-400">{t("Serves {count}", { count: recipe.servings })}</span>}
                               </div>
                             </div>
                           </button>
@@ -1259,7 +1259,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                                 onAddMeal(d, plan.slot, plan.title, plan.recipeId);
                               }}
                               className="flex items-center justify-center w-11 shrink-0 border-l border-stone-200 dark:border-stone-600 text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-950/30 active:bg-orange-100 dark:active:bg-orange-950/50 transition-colors"
-                              title="Add to plan"
+                              title={t("Add to plan")}
                             >
                               <CalendarDays className="w-4.5 h-4.5" />
                             </button>
@@ -1310,7 +1310,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                             <button
                               onClick={() => onAddMeal(new Date(), "dinner" as MealSlot, displayTitle)}
                               className="flex items-center justify-center w-11 shrink-0 border-l border-orange-200 dark:border-orange-800 text-orange-500 hover:bg-orange-100 dark:hover:bg-orange-950/50 active:bg-orange-200 dark:active:bg-orange-950/70 transition-colors"
-                              title="Add to plan"
+                              title={t("Add to plan")}
                             >
                               <CalendarDays className="w-4.5 h-4.5" />
                             </button>
@@ -1391,8 +1391,8 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                           className="w-full rounded-lg bg-green-600 text-white py-2 text-sm font-medium hover:bg-green-700 transition-colors"
                         >
                           {hasBoth
-                            ? `Add ${essentialItems.length} essential${essentialItems.length !== 1 ? "s" : ""} to list`
-                            : `Add all ${listActions.length} items to list`}
+                            ? t("Add {count} essentials to list", { count: essentialItems.length })
+                            : t("Add all {count} items to list", { count: listActions.length })}
                         </button>
                         {/* Secondary: Add all (including staples) */}
                         {hasBoth && (
@@ -1407,7 +1407,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                             }}
                             className="w-full rounded-lg border border-stone-300 dark:border-stone-600 text-stone-600 dark:text-stone-300 py-1.5 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
                           >
-                            Add all {listActions.length} items including staples
+                            {t("Add all {count} items including staples", { count: listActions.length })}
                           </button>
                         )}
                       </div>
@@ -1432,7 +1432,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                               : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900"
                           )}
                         >
-                          <Plus className="w-3 h-3" /> {isStaple && <span className="opacity-60">staple:</span>} {itemName}
+                          <Plus className="w-3 h-3" /> {isStaple && <span className="opacity-60">{t("staple:")}</span>} {itemName}
                         </button>
                       );
                     })}
@@ -1442,7 +1442,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                         onClick={() => sendMessage(`Search my recipes for "${action.params}"`)}
                         className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900 transition-colors"
                       >
-                        Search &ldquo;{action.params}&rdquo;
+                        {t("Search")} &ldquo;{action.params}&rdquo;
                       </button>
                     ))}
                   </div>
@@ -1481,7 +1481,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                         }
                         className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-xs font-medium text-orange-700 dark:bg-orange-950 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900 transition-colors"
                       >
-                        <Plus className="w-3 h-3" /> Save Recipe
+                        <Plus className="w-3 h-3" /> {t("Save Recipe")}
                       </button>
                     ))}
                   </div>
@@ -1499,7 +1499,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                 <span className="w-1.5 h-1.5 rounded-full bg-stone-300 dark:bg-stone-600 animate-bounce" style={{ animationDelay: "150ms" }} />
                 <span className="w-1.5 h-1.5 rounded-full bg-stone-300 dark:bg-stone-600 animate-bounce" style={{ animationDelay: "300ms" }} />
               </span>
-              Thinking
+              {t("Thinking")}
             </div>
           </div>
         )}
@@ -1517,7 +1517,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
             enterKeyHint="send"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={recipeCount > 0 ? "Ask me anything..." : "What should I cook?"}
+            placeholder={t(recipeCount > 0 ? "Ask me anything..." : "What should I cook?")}
             className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base sm:text-sm placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
           />
           <button

@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Lock, XMark } from "./Icon";
 import { classNames } from "../../lib/utils";
+import { useI18n } from "../../i18n";
 
 const REPO_URL = "https://github.com/rsmedstad/whisk";
 
@@ -19,6 +20,7 @@ export function showDemoToast(message: string, variant: DemoToastDetail["variant
 }
 
 export function DemoToastHost() {
+  const { t } = useI18n();
   const [toast, setToast] = useState<DemoToastDetail | null>(null);
 
   useEffect(() => {
@@ -42,14 +44,14 @@ export function DemoToastHost() {
     >
       <div className="flex items-center gap-2 rounded-full bg-stone-900/95 dark:bg-stone-100/95 px-4 py-2 shadow-lg backdrop-blur-sm text-sm text-white dark:text-stone-900 animate-[slideUp_180ms_ease-out]">
         <Lock className="w-4 h-4 shrink-0" />
-        <span>{toast.message}</span>
+        <span>{t(toast.message)}</span>
         <a
           href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="ml-1 font-medium underline decoration-orange-400 underline-offset-2 pointer-events-auto"
         >
-          Set up your own
+          {t("Set up your own")}
         </a>
       </div>
     </div>
@@ -63,14 +65,15 @@ interface DemoPillProps {
 }
 
 export function DemoPill({ onClick }: DemoPillProps) {
+  const { t } = useI18n();
   return (
     <button
       onClick={onClick}
       className="no-print fixed top-[calc(var(--sat)+0.5rem)] left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-1.5 rounded-full bg-orange-500 text-white px-3 py-1 text-xs font-semibold shadow-md shadow-orange-500/25 hover:bg-orange-600 transition-colors"
-      aria-label="About this demo"
+      aria-label={t("About this demo")}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-      Demo
+      {t("Demo")}
     </button>
   );
 }
@@ -84,6 +87,7 @@ interface DemoInfoModalProps {
 }
 
 export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModalProps) {
+  const { t } = useI18n();
   if (!open) return null;
 
   return (
@@ -96,11 +100,11 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold dark:text-stone-100">You're viewing a demo</h2>
+          <h2 className="text-lg font-bold dark:text-stone-100">{t("You're viewing a demo")}</h2>
           <button
             onClick={onClose}
             className="p-1 -mr-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             <XMark className="w-5 h-5" />
           </button>
@@ -108,20 +112,20 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
 
         <div className="space-y-3 text-sm text-stone-600 dark:text-stone-300">
           <p>
-            Whisk is a personal recipe manager PWA. This demo uses a real recipe book but everything you change lives only in your browser.
+            {t("Whisk is a personal recipe manager PWA. This demo uses a real recipe book but everything you change lives only in your browser.")}
           </p>
           <ul className="space-y-1.5 text-xs">
             <li className="flex gap-2">
               <span className="text-green-500 shrink-0">&#x2714;</span>
-              <span>Browse recipes, try Ask, play with the shopping list and plan</span>
+              <span>{t("Browse recipes, try Ask, play with the shopping list and plan")}</span>
             </li>
             <li className="flex gap-2">
               <span className="text-green-500 shrink-0">&#x2714;</span>
-              <span>Changes feel real &mdash; they just don't save. Refresh for a clean slate.</span>
+              <span>{t("Changes feel real — they just don't save. Refresh for a clean slate.")}</span>
             </li>
             <li className="flex gap-2">
               <span className="text-stone-400 shrink-0">&#x2717;</span>
-              <span>A few admin-only features are locked (look for the lock icon)</span>
+              <span>{t("A few admin-only features are locked (look for the lock icon)")}</span>
             </li>
           </ul>
         </div>
@@ -132,7 +136,7 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
           rel="noopener noreferrer"
           className="block w-full text-center rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 text-sm transition-colors"
         >
-          Set up your own Whisk
+          {t("Set up your own Whisk")}
         </a>
 
         {onOpenAdminLogin && (
@@ -143,7 +147,7 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
             }}
             className="block w-full text-center text-xs text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
           >
-            Admin access
+            {t("Admin access")}
           </button>
         )}
       </div>
@@ -174,6 +178,7 @@ export function DemoLock({
   className,
   showBadge = true,
 }: DemoLockProps) {
+  const { t } = useI18n();
   if (!active) return <>{children}</>;
 
   return (
@@ -189,7 +194,7 @@ export function DemoLock({
           showDemoToast(reason);
         }}
         className="absolute inset-0 w-full h-full cursor-not-allowed"
-        aria-label={reason}
+        aria-label={t(reason)}
       >
         {showBadge && (
           <span className="absolute top-1 right-1 inline-flex items-center justify-center w-5 h-5 rounded-full bg-stone-900/80 dark:bg-stone-100/80 text-white dark:text-stone-900 shadow-sm">
