@@ -586,17 +586,27 @@ verify_auth() {
   echo "preview GET: bookExists=false"
 
   echo "POST ${PREVIEW_URL}/api/auth (password masked)"
-  local preview_post
-  preview_post="$(curl -sS -X POST "${PREVIEW_URL}/api/auth" \
-    -H "Content-Type: application/json" \
-    -d "$(jq -nc --arg password "$password" '{password: $password}')")"
-  if echo "$preview_post" | jq -e '.token | type == "string" and length > 0' >/dev/null; then
-    echo "preview POST: token=yes"
-  else
-    echo "::error::Preview POST /api/auth did not return a token"
-    echo "$preview_post" | jq '{error, bookExists}' || echo "$preview_post"
+  local preview_post request_body
+  request_body="$(jq -nc --arg password "$password" '{password: $password}')"
+  response_file="$(mktemp)"
+  for attempt in {1..10}; do
+    preview_status="$(curl -sS -o "$response_file" -w '%{http_code}' -X POST "${PREVIEW_URL}/api/auth" \
+      -H "Content-Type: application/json" -d "$request_body" || true)"
+    preview_post="$(cat "$response_file")"
+    if [[ "$preview_status" == "200" ]] && echo "$preview_post" | jq -e '.token | type == "string" and length > 0' >/dev/null 2>&1; then
+      break
+    fi
+    if [[ "$preview_post" == *"Deployment Not Found"* && "$attempt" -lt 10 ]]; then
+      sleep 3
+      continue
+    fi
+    rm -f "$response_file"
+    echo "::error::Preview POST /api/auth did not return a token (HTTP ${preview_status})" >&2
+    echo "$preview_post" | jq '{error, bookExists}' 2>/dev/null >&2 || true
     exit 1
-  fi
+  done
+  rm -f "$response_file"
+  echo "preview POST: token=yes"
 
   echo "GET ${PROD_URL}/api/auth"
   local prod_get
