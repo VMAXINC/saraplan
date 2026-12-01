@@ -444,6 +444,8 @@ phase_pre_deploy() {
   fi
 
   inject_wrangler_preview "$preview_kv"
+  ensure_password
+  set_preview_env "$(read_password)"
 }
 
 capture_preview_bindings() {
@@ -626,6 +628,7 @@ phase_post_deploy() {
   ensure_password
   local password
   password="$(read_password)"
+  write_preview_secret_file "$password"
   bind_preview_storage
   set_preview_env "$password"
   assert_production_unchanged
