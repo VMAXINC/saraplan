@@ -74,6 +74,27 @@ describe("discover translation", () => {
     }
   });
 
+  test("keeps an unsafe numeric translation in its source language without losing the batch", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => Response.json({ data: { translations: [
+      { translatedText: "수프 10" }, { translatedText: "따뜻한 수프" }, { translatedText: "파이" },
+    ] } });
+    try {
+      const kv = { get: async () => null, put: async () => {} };
+      const request = new Request("https://example.test/api/discover/translate", {
+        method: "POST", body: JSON.stringify({ language: "ko", cards: [
+          { title: "Soup 15", description: "Warm soup" }, { title: "Pie" },
+        ] }),
+      });
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GOOGLE_TRANSLATE_API_KEY: "test-only" } } as never);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ cards: [
+        { title: "Soup 15", description: "따뜻한 수프" }, { title: "파이" },
+      ] });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
   test("reports only the provider status when Cloud Translation rejects a translation", async () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response("sensitive provider diagnostics", { status: 429 });
