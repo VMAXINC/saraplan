@@ -1,6 +1,6 @@
 import type { ProviderEnv } from "../../lib/ai-providers";
 
-interface Env extends ProviderEnv { WHISK_KV: KVNamespace }
+interface Env extends ProviderEnv { WHISK_KV: KVNamespace; GOOGLE_TRANSLATE_API_KEY?: string }
 
 type Language = "ja" | "ko";
 interface CardText { title: string; description?: string }
@@ -86,7 +86,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
-  if (!env.GEMINI_API_KEY) return json({ error: "Translation model unavailable" }, 503);
+  if (!env.GOOGLE_TRANSLATE_API_KEY) return json({ error: "Translation model unavailable" }, 503);
   const output = structuredClone(body.cards ? { cards: body.cards } : { recipe: body.recipe });
   const fields: { source: string; set: (value: string) => void }[] = [];
   function collect(node: unknown): void {
@@ -109,9 +109,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     for (let start = 0; start < fields.length; start += 100) {
       const batch = fields.slice(start, start + 100);
-      const provider = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+      const provider = await fetch("https://translation.googleapis.com/language/translate/v2", {
         method: "POST", signal: AbortSignal.timeout(30000),
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GOOGLE_TRANSLATE_API_KEY },
         body: JSON.stringify({ q: batch.map((field) => field.source), target: body.language, format: "text" }),
       });
       if (!provider.ok) throw new Error(`Google Translation API error ${provider.status}: ${await provider.text()}`);
