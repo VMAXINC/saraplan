@@ -28,7 +28,7 @@ describe("discover translation", () => {
   });
 
   test("stops before a model call when the monthly reservation limit is reached", async () => {
-    const kv = { get: async (key: string) => key.startsWith("discover_translation_budget:") ? "250" : null };
+    const kv = { get: async (key: string) => key.startsWith("discover_translation_budget:") ? "120" : null };
     const request = new Request("https://example.test/api/discover/translate", {
       method: "POST", body: JSON.stringify({ language: "ja", cards: [{ title: "Adobo" }] }),
     });
@@ -52,9 +52,12 @@ describe("discover translation", () => {
       put: async (key: string, value: string) => { values.set(key, value); },
     };
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async () => new Response(JSON.stringify({
+    globalThis.fetch = async (input) => {
+      expect(String(input)).toContain("/models/gemini-3.5-flash-lite:generateContent");
+      return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify({ cards: [{ title: "아도보" }] }) }] } }],
     }), { headers: { "Content-Type": "application/json" } });
+    };
     try {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
