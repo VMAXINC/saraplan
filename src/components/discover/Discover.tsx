@@ -309,6 +309,13 @@ interface ImportedRecipe {
   sourceRatingCount?: number;
 }
 
+interface TranslatedCard { title: string; description?: string }
+interface TranslatedRecipe extends TranslatedCard {
+  ingredients: { name: string; unit?: string; group?: string }[];
+  steps: { text: string; group?: string }[];
+  tags?: string[];
+}
+
 // ── Helpers ─────────────────────────────────────────────
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -375,6 +382,10 @@ export function Discover({
   const [importedRecipe, setImportedRecipe] = useState<ImportedRecipe | null>(
     null
   );
+  const [translatedCards, setTranslatedCards] = useState<Record<string, TranslatedCard>>({});
+  const [translatedRecipe, setTranslatedRecipe] = useState<{ language: string; title: string; data: TranslatedRecipe } | null>(null);
+  const [cardTranslationUnavailable, setCardTranslationUnavailable] = useState(false);
+  const [recipeTranslationUnavailable, setRecipeTranslationUnavailable] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [importErrorCode, setImportErrorCode] = useState<string | null>(null);
@@ -396,6 +407,7 @@ export function Discover({
   const [checkedIngredientIndices, setCheckedIngredientIndices] = useState<Set<number>>(new Set());
   const [isGroupingSteps, setIsGroupingSteps] = useState(false);
   const [groupedSteps, setGroupedSteps] = useState<Step[] | null>(null);
+  useEffect(() => { setGroupedSteps(null); }, [language]);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   const [showTagEditor, setShowTagEditor] = useState(false);
   const [newTag, setNewTag] = useState("");
@@ -553,6 +565,7 @@ export function Discover({
       const source = item.source ?? "nyt";
       setSelectedFeedItem({ ...item, source });
       setImportedRecipe(null);
+      setTranslatedRecipe(null);
       setImportError(null);
       setImportErrorCode(null);
       setSavedFeedRecipeId(null);
@@ -1018,6 +1031,51 @@ export function Discover({
     return [...withImage, ...valid.filter((item) => !item.imageUrl)];
   }, [feed, discoverConfig?.expirationEnabled]);
 
+  useEffect(() => {
+    if (language === "en" || allItems.length === 0) { setTranslatedCards({}); setCardTranslationUnavailable(false); return; }
+    let cancelled = false;
+    setTranslatedCards({});
+    setCardTranslationUnavailable(false);
+    void (async () => {
+      for (let offset = 0; offset < allItems.length && !cancelled; offset += 12) {
+        const batch = allItems.slice(offset, offset + 12);
+        try {
+          const result = await api.post<{ cards: TranslatedCard[] }>("/discover/translate", {
+            language,
+            cards: batch.map((item) => ({ title: item.title.slice(0, 250), description: item.description?.slice(0, 650) })),
+          });
+          if (cancelled) return;
+          setTranslatedCards((previous) => ({ ...previous, ...Object.fromEntries(batch.map((item, index) => [item.url, result.cards[index] ?? { title: item.title }])) }));
+        } catch {
+          if (!cancelled) setCardTranslationUnavailable(true);
+          return;
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [allItems, language]);
+
+  useEffect(() => {
+    setTranslatedRecipe(null);
+    setRecipeTranslationUnavailable(false);
+    if (language === "en" || !importedRecipe) return;
+    let cancelled = false;
+    const title = importedRecipe.title;
+    void api.post<{ recipe: TranslatedRecipe }>("/discover/translate", {
+      language,
+      recipe: {
+        title,
+        description: importedRecipe.description,
+        ingredients: importedRecipe.ingredients.map(({ name, unit, group }) => ({ name, unit, group })),
+        steps: importedRecipe.steps.map(({ text, group }) => ({ text, group })),
+        tags: importedRecipe.tags,
+      },
+    }).then((result) => {
+      if (!cancelled) setTranslatedRecipe({ language, title, data: result.recipe });
+    }).catch(() => { if (!cancelled) setRecipeTranslationUnavailable(true); });
+    return () => { cancelled = true; };
+  }, [importedRecipe, language]);
+
   const filteredItems = useMemo(() => {
     let items = allItems;
 
@@ -1132,6 +1190,16 @@ export function Discover({
   );
 
   if (selectedFeedItem) {
+    const translated = translatedRecipe?.language === language && translatedRecipe.title === importedRecipe?.title
+      ? translatedRecipe.data : null;
+    const displayRecipe = importedRecipe && translated ? {
+      ...importedRecipe,
+      title: translated.title,
+      description: translated.description ?? importedRecipe.description,
+      ingredients: importedRecipe.ingredients.map((ingredient, index) => ({ ...ingredient, ...translated.ingredients[index] })),
+      steps: importedRecipe.steps.map((step, index) => ({ ...step, ...translated.steps[index] })),
+    } : importedRecipe;
+    const displayCard = translatedCards[selectedFeedItem.url];
     const hasVideo = !!importedRecipe?.videoUrl;
     const embedUrl = importedRecipe?.videoUrl
       ? getYouTubeEmbedUrl(importedRecipe.videoUrl)
@@ -1340,14 +1408,17 @@ export function Discover({
           )}
 
           {/* Title from the feed card so a blocked/timeout import isn't a blank page */}
+          {(recipeTranslationUnavailable || (!importedRecipe && cardTranslationUnavailable)) && language !== "en" && (
+            <p className="mx-4 mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">{t("Translation unavailable. Showing the original recipe.")}</p>
+          )}
           {!importedRecipe && (
             <div className="px-4 pt-4 space-y-1">
               <h1 className="text-2xl font-bold dark:text-stone-100">
-                {selectedFeedItem.title}
+                {displayCard?.title ?? selectedFeedItem.title}
               </h1>
               {selectedFeedItem.description && (
                 <p className="text-sm text-stone-500 dark:text-stone-400">
-                  {selectedFeedItem.description}
+                  {displayCard?.description ?? selectedFeedItem.description}
                 </p>
               )}
             </div>
@@ -1401,11 +1472,11 @@ export function Discover({
               {/* Title & meta */}
               <div>
                 <h1 className="text-2xl font-bold dark:text-stone-100">
-                  {importedRecipe.title ?? selectedFeedItem.title}
+                  {displayRecipe?.title ?? displayCard?.title ?? selectedFeedItem.title}
                 </h1>
                 {importedRecipe.description && (
                   <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                    {importedRecipe.description}
+                    {displayRecipe?.description}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-3 mt-2 text-sm text-stone-500 dark:text-stone-400">
@@ -1438,10 +1509,10 @@ export function Discover({
                 {((importedRecipe.tags && importedRecipe.tags.length > 0) || showTagEditor) && (
                   <>
                   <div className="flex flex-wrap gap-1.5 mt-2 items-center">
-                    {(importedRecipe.tags ?? []).map((tag) => (
+                    {(importedRecipe.tags ?? []).map((tag, index) => (
                       <TagChip
                         key={tag}
-                        label={tag.charAt(0).toUpperCase() + tag.slice(1)}
+                        label={translated?.tags?.[index] ?? tag.charAt(0).toUpperCase() + tag.slice(1)}
                         size="sm"
                         selected={showTagEditor}
                         onToggle={showTagEditor ? () => handleToggleDiscoverTag(tag) : undefined}
@@ -1553,7 +1624,7 @@ export function Discover({
                         )}
                       </div>
                       <GroupedIngredients
-                        ingredients={importedRecipe.ingredients}
+                        ingredients={displayRecipe?.ingredients ?? importedRecipe.ingredients}
                         sort={ingredientSort}
                         resetKey={ingredientResetKey}
                         showGrams={false}
@@ -1583,10 +1654,10 @@ export function Discover({
                         {importedRecipe.steps.length >= 3 && (
                           <button
                             onClick={async () => {
-                              const steps = groupedSteps ?? importedRecipe.steps;
+                              const steps = groupedSteps ?? displayRecipe?.steps ?? importedRecipe.steps;
                               const hasGroups = steps.some((s) => s.group);
                               if (hasGroups) {
-                                setGroupedSteps(importedRecipe.steps.map((s) => ({ ...s, group: undefined })));
+                                setGroupedSteps((displayRecipe?.steps ?? importedRecipe.steps).map((s) => ({ ...s, group: undefined })));
                                 return;
                               }
                               setIsGroupingSteps(true);
@@ -1598,14 +1669,15 @@ export function Discover({
                                     Authorization: `Bearer ${localStorage.getItem("whisk_token")}`,
                                   },
                                   body: JSON.stringify({
-                                    title: importedRecipe.title,
-                                    steps: importedRecipe.steps.map((s) => s.text),
+                                    title: displayRecipe?.title ?? importedRecipe.title,
+                                    steps: (displayRecipe?.steps ?? importedRecipe.steps).map((s) => s.text),
+                                    language,
                                   }),
                                 });
                                 if (!res.ok) throw new Error("Failed");
                                 const data = (await res.json()) as { groups: string[] };
                                 if (data.groups.length === importedRecipe.steps.length) {
-                                  setGroupedSteps(importedRecipe.steps.map((s, i) => ({ ...s, group: data.groups[i] })));
+                                  setGroupedSteps((displayRecipe?.steps ?? importedRecipe.steps).map((s, i) => ({ ...s, group: data.groups[i] })));
                                 }
                               } catch {
                                 // Silent fail
@@ -1616,12 +1688,12 @@ export function Discover({
                             disabled={isGroupingSteps}
                             className={classNames(
                               "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
-                              (groupedSteps ?? importedRecipe.steps).some((s) => s.group)
+                              (groupedSteps ?? displayRecipe?.steps ?? importedRecipe.steps).some((s) => s.group)
                                 ? "border-orange-500 bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
                                 : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400"
                             )}
                           >
-                            {isGroupingSteps ? t("Grouping...") : (groupedSteps ?? importedRecipe.steps).some((s) => s.group) ? t("Grouped by Section") : t("Group Sections")}
+                            {isGroupingSteps ? t("Grouping...") : (groupedSteps ?? displayRecipe?.steps ?? importedRecipe.steps).some((s) => s.group) ? t("Grouped by Section") : t("Group Sections")}
                           </button>
                         )}
                         {completedSteps.size > 0 && (
@@ -1648,7 +1720,7 @@ export function Discover({
                           {wakeLock.isActive ? t("Screen On") : t("Keep Screen On")}
                         </button>
                       </div>
-                      <StepsList steps={groupedSteps ?? importedRecipe.steps} completedSteps={completedSteps} onToggleStep={(i) => setCompletedSteps((prev) => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next; })} />
+                      <StepsList steps={groupedSteps ?? displayRecipe?.steps ?? importedRecipe.steps} completedSteps={completedSteps} onToggleStep={(i) => setCompletedSteps((prev) => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next; })} />
                     </>
                   ) : (
                     <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">{t("No steps listed")}
@@ -2186,6 +2258,10 @@ export function Discover({
           </div>
         )}
 
+        {cardTranslationUnavailable && language !== "en" && hasFeedContent && (
+          <p className="mx-4 mb-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">{t("Translation unavailable. Showing the original recipe.")}</p>
+        )}
+
         {!hasFeedContent && !feedLoading && !feedError && (
           <div className="px-4 py-8">
             <Card>
@@ -2302,6 +2378,7 @@ export function Discover({
                       <FeedCard
                         key={`${category}-${i}`}
                         item={item}
+                        translated={translatedCards[item.url]}
                         category={category}
                         onClick={() => handleFeedItemClick(item)}
                         lastRefreshed={feed?.lastRefreshed}
@@ -2379,6 +2456,7 @@ export function Discover({
                   <FeedCard
                     key={`grid-${i}`}
                     item={item}
+                    translated={translatedCards[item.url]}
                     category={item.category}
                     onClick={() => handleFeedItemClick(item)}
                     lastRefreshed={feed?.lastRefreshed}
@@ -2402,6 +2480,7 @@ export function Discover({
 
 function FeedCard({
   item,
+  translated,
   category,
   onClick,
   lastRefreshed,
@@ -2412,6 +2491,7 @@ function FeedCard({
   expirationEnabled,
 }: {
   item: DiscoverFeedItem;
+  translated?: TranslatedCard;
   category: DiscoverCategory;
   onClick: () => void;
   lastRefreshed?: string;
@@ -2434,7 +2514,7 @@ function FeedCard({
         {item.imageUrl ? (
           <FeedImage
             src={item.imageUrl}
-            alt={item.title}
+            alt={translated?.title ?? item.title}
             className="h-full w-full object-cover"
             loading="lazy"
           />
@@ -2484,7 +2564,7 @@ function FeedCard({
       </div>
       <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
         <h4 className="text-xs font-normal line-clamp-3 min-h-[1.9rem] text-stone-800 dark:text-stone-100 leading-tight">
-          {item.title}
+          {translated?.title ?? item.title}
         </h4>
         <div className="flex items-center justify-between text-[10px] text-stone-400 dark:text-stone-500">
           <span className="flex items-center gap-0.5">

@@ -45,6 +45,7 @@ const translations: Record<string, readonly [string, string]> = {
   "Alcoholic": ["アルコール", "주류"],
   "Non-alcoholic": ["ノンアル", "무알코올"],
   "No recipes match your filters": ["条件に合うレシピがありません", "조건에 맞는 레시피가 없어요"],
+  "Translation unavailable. Showing the original recipe.": ["翻訳できないため、元のレシピを表示しています。", "번역할 수 없어 원본 레시피를 표시하고 있어요."],
   "New recipe": ["新しいレシピ", "새 레시피"],
   "Share → Whisk": ["共有 → Whisk", "공유 → Whisk"],
   "Tap your Save to Whisk bookmark": ["Save to Whiskのブックマークをタップ", "Save to Whisk 북마크를 누르세요"],
