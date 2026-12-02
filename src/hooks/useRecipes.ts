@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "../lib/api";
 import { translateCurrent } from "../i18n/translate";
-import { getLocal, setLocal, CACHE_KEYS } from "../lib/cache";
+import { getLocal, setLocal, removeLocal, CACHE_KEYS } from "../lib/cache";
 import type { Recipe, RecipeIndexEntry } from "../types";
 import { normalizeSearch, normalizeRecipe } from "../lib/utils";
 
@@ -39,9 +39,13 @@ export function useRecipes() {
     fetchRecipes();
   }, [fetchRecipes]);
 
-  // Other screens (e.g. recipe detail clearing a ghost entry) ask for a refresh
+  // Keep independently mounted recipe screens in sync after a deletion.
   useEffect(() => {
-    const onChanged = () => { fetchRecipes(); };
+    const onChanged = () => {
+      const cached = getLocal<RecipeIndexEntry[]>(CACHE_KEYS.RECIPE_INDEX);
+      if (cached) setRecipes(cached);
+      else fetchRecipes();
+    };
     window.addEventListener("whisk:recipes-changed", onChanged);
     return () => window.removeEventListener("whisk:recipes-changed", onChanged);
   }, [fetchRecipes]);
@@ -137,15 +141,12 @@ export function useRecipes() {
 
   const deleteRecipe = useCallback(
     async (id: string) => {
-      // Optimistic: remove from local immediately
-      setRecipes((prev) => {
-        const updated = prev.filter((r) => r.id !== id);
-        setLocal(CACHE_KEYS.RECIPE_INDEX, updated);
-        return updated;
-      });
-
-      // Network sync
       await api.delete(`/recipes/${id}`);
+      const cached = getLocal<RecipeIndexEntry[]>(CACHE_KEYS.RECIPE_INDEX);
+      if (cached) setLocal(CACHE_KEYS.RECIPE_INDEX, cached.filter((recipe) => recipe.id !== id));
+      removeLocal(CACHE_KEYS.RECIPE(id));
+      setRecipes((prev) => prev.filter((recipe) => recipe.id !== id));
+      window.dispatchEvent(new Event("whisk:recipes-changed"));
     },
     []
   );
