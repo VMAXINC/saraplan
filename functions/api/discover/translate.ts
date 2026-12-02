@@ -121,7 +121,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         translations.some((item) => !validText(item.translatedText, 2400))) {
         return json({ error: "Invalid translation result" }, 502);
       }
-      batch.forEach((field, index) => field.set(translations[index]!.translatedText as string));
+      batch.forEach((field, index) => {
+        field.set(translations[index]!.translatedText as string);
+        if (!validTranslationResult(output, body)) field.set(field.source);
+      });
     }
     if (!validTranslationResult(output, body)) return json({ error: "Invalid translation result" }, 502);
     const response = JSON.stringify(output);
