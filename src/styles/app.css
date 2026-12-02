@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Use one Japanese typeface across the app, including style-specific headings. */
+html:lang(ja) {
+  --font-sans: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-family: var(--font-sans);
+}
+html:lang(ja)[data-style="soft"],
+html:lang(ja)[data-style="editorial"] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+}
+
 /* Match native select menus to the app's dark theme. */
 html.dark select { color-scheme: dark; }
 
