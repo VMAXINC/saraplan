@@ -28,11 +28,11 @@ describe("discover translation", () => {
   });
 
   test("stops before a model call when the monthly reservation limit is reached", async () => {
-    const kv = { get: async (key: string) => key.startsWith("discover_translation_budget:") ? "120" : null };
+    const kv = { get: async (key: string) => key.startsWith("discover_translation_characters:") ? "250000" : null };
     const request = new Request("https://example.test/api/discover/translate", {
       method: "POST", body: JSON.stringify({ language: "ja", cards: [{ title: "Adobo" }] }),
     });
-    const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
+    const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
     expect(response.status).toBe(429);
   });
 
@@ -53,26 +53,26 @@ describe("discover translation", () => {
     };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async (input) => {
-      expect(String(input)).toBe("https://api.openai.com/v1/chat/completions");
+      expect(String(input)).toBe("https://translation.googleapis.com/language/translate/v2");
       return new Response(JSON.stringify({
-      choices: [{ message: { content: JSON.stringify({ cards: [{ title: "아도보" }] }) } }],
+      data: { translations: [{ translatedText: "아도보" }] },
     }), { headers: { "Content-Type": "application/json" } });
     };
     try {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ cards: [{ title: "아도보" }] });
-      expect([...values.keys()].some((key) => key.startsWith("discover_translation_budget:"))).toBe(true);
+      expect([...values.keys()].some((key) => key.startsWith("discover_translation_characters:"))).toBe(true);
       expect([...values.keys()].some((key) => key.startsWith("discover_translation:"))).toBe(true);
     } finally {
       globalThis.fetch = originalFetch;
     }
   });
 
-  test("reports only the provider status when OpenAI rejects a translation", async () => {
+  test("reports only the provider status when Cloud Translation rejects a translation", async () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response("sensitive provider diagnostics", { status: 429 });
     try {
@@ -80,7 +80,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
       expect(response.status).toBe(502);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 429 });
     } finally {
@@ -99,7 +99,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400, providerReason: "API_KEY_INVALID" });
     } finally {
       globalThis.fetch = originalFetch;
@@ -117,11 +117,37 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400,
         providerReason: "FAILED_PRECONDITION", providerHint: "FREE_TIER_REGION" });
     } finally {
       globalThis.fetch = originalFetch;
     }
   });
-});
+
+  test("translates every recipe field while preserving structure and quantities", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (_input, init) => {
+      const body = JSON.parse(String(init?.body)) as { q: string[]; target: string; format: string };
+      expect(body).toEqual({ q: ["Soup", "Hot soup", "salt", "tsp", "Broth", "Boil 15 minutes", "Cook", "Dinner"], target: "ko", format: "text" });
+      const translated = ["수프", "뜨거운 수프", "소금", "작은술", "국물", "15분 끓이세요", "조리", "저녁"];
+      return Response.json({ data: { translations: translated.map((translatedText) => ({ translatedText })) } });
+    };
+    try {
+      const kv = { get: async () => null, put: async () => {} };
+      const request = new Request("https://example.test/api/discover/translate", {
+        method: "POST", body: JSON.stringify({ language: "ko", recipe: {
+          title: "Soup", description: "Hot soup", ingredients: [{ name: "salt", unit: "tsp", group: "Broth" }],
+          steps: [{ text: "Boil 15 minutes", group: "Cook" }], tags: ["Dinner"],
+        } }),
+      });
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ recipe: {
+        title: "수프", description: "뜨거운 수프", ingredients: [{ name: "소금", unit: "작은술", group: "국물" }],
+        steps: [{ text: "15분 끓이세요", group: "조리" }], tags: ["저녁"],
+      } });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });});
