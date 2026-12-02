@@ -57,7 +57,10 @@ describe("discover translation", () => {
     const values = new Map<string, string>();
     const kv = {
       get: async (key: string) => values.get(key) ?? null,
-      put: async (key: string, value: string) => { values.set(key, value); },
+      put: async (key: string, value: string, options?: { expirationTtl?: number }) => {
+        if (key.startsWith("discover_translation:v2:")) expect(options).toBeUndefined();
+        values.set(key, value);
+      },
     };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async (input, init) => {
