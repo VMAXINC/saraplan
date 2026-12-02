@@ -32,7 +32,7 @@ describe("discover translation", () => {
     const request = new Request("https://example.test/api/discover/translate", {
       method: "POST", body: JSON.stringify({ language: "ja", cards: [{ title: "Adobo" }] }),
     });
-    const response = await onRequestPost({ request, env: { WHISK_KV: kv, GROQ_API_KEY: "test-only" } } as never);
+    const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
     expect(response.status).toBe(429);
   });
 
@@ -53,7 +53,7 @@ describe("discover translation", () => {
     };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async (input) => {
-      expect(String(input)).toBe("https://api.groq.com/openai/v1/chat/completions");
+      expect(String(input)).toBe("https://api.openai.com/v1/chat/completions");
       return new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({ cards: [{ title: "아도보" }] }) } }],
     }), { headers: { "Content-Type": "application/json" } });
@@ -62,7 +62,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GROQ_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ cards: [{ title: "아도보" }] });
       expect([...values.keys()].some((key) => key.startsWith("discover_translation_budget:"))).toBe(true);
@@ -72,7 +72,7 @@ describe("discover translation", () => {
     }
   });
 
-  test("reports only the provider status when Groq rejects a translation", async () => {
+  test("reports only the provider status when OpenAI rejects a translation", async () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response("sensitive provider diagnostics", { status: 429 });
     try {
@@ -80,7 +80,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GROQ_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
       expect(response.status).toBe(502);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 429 });
     } finally {
@@ -99,7 +99,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GROQ_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400, providerReason: "API_KEY_INVALID" });
     } finally {
       globalThis.fetch = originalFetch;
@@ -117,7 +117,7 @@ describe("discover translation", () => {
       const request = new Request("https://example.test/api/discover/translate", {
         method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
       });
-      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GROQ_API_KEY: "test-only" } } as never);
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, OPENAI_API_KEY: "test-only" } } as never);
       expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400,
         providerReason: "FAILED_PRECONDITION", providerHint: "FREE_TIER_REGION" });
     } finally {
