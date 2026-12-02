@@ -105,4 +105,23 @@ describe("discover translation", () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  test("classifies a paid-tier precondition without returning Google details", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: {
+      status: "FAILED_PRECONDITION",
+      message: "Gemini API free tier is not available in your country. Project details are private.",
+    } }), { status: 400 });
+    try {
+      const kv = { get: async () => null, put: async () => {} };
+      const request = new Request("https://example.test/api/discover/translate", {
+        method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
+      });
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
+      expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400,
+        providerReason: "FAILED_PRECONDITION", providerHint: "FREE_TIER_REGION" });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
