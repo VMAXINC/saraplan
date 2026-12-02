@@ -84,4 +84,22 @@ describe("discover translation", () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  test("reports a safe Google error reason without exposing the provider message", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: {
+      status: "INVALID_ARGUMENT", message: "API key not valid: sensitive value",
+      details: [{ reason: "API_KEY_INVALID" }],
+    } }), { status: 400 });
+    try {
+      const kv = { get: async () => null, put: async () => {} };
+      const request = new Request("https://example.test/api/discover/translate", {
+        method: "POST", body: JSON.stringify({ language: "ko", cards: [{ title: "Adobo" }] }),
+      });
+      const response = await onRequestPost({ request, env: { WHISK_KV: kv, GEMINI_API_KEY: "test-only" } } as never);
+      expect(await response.json()).toEqual({ error: "Translation provider failed", providerStatus: 400, providerReason: "API_KEY_INVALID" });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

@@ -111,7 +111,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const message = error instanceof Error ? error.message : "";
     const providerStatus = /^Gemini API error (\d{3}):/.exec(message)?.[1];
     // Expose only the status, never the provider response (which may include request data).
-    if (providerStatus) return json({ error: "Translation provider failed", providerStatus: Number(providerStatus) }, 502);
+    if (providerStatus) {
+      let providerReason: string | undefined;
+      try {
+        const payload = JSON.parse(message.slice(message.indexOf(": ") + 2)) as {
+          error?: { status?: unknown; details?: { reason?: unknown }[] };
+        };
+        const reason = payload.error?.details?.find((detail) => detail.reason)?.reason ?? payload.error?.status;
+        if (typeof reason === "string" && /^[A-Z_]{3,40}$/.test(reason)) providerReason = reason;
+      } catch { /* The provider may return a non-JSON error. */ }
+      return json({ error: "Translation provider failed", providerStatus: Number(providerStatus), providerReason }, 502);
+    }
     return json({ error: "Translation failed" }, 502);
   }
 };
