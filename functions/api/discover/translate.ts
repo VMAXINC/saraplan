@@ -86,10 +86,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
-  // Gemini 3.5 Flash-Lite costs at most about four cents for our bounded input and output.
-  // Reserve 120 uncached calls to keep translation below the user's $5 monthly limit.
-  if (!env.GEMINI_API_KEY) return json({ error: "Translation model unavailable" }, 503);
-  const model = { provider: "gemini", model: "gemini-3.5-flash-lite" };
+  // 120 bounded GPT-OSS 20B calls stay below the user's $5 monthly limit.
+  if (!env.GROQ_API_KEY) return json({ error: "Translation model unavailable" }, 503);
+  const model = { provider: "groq", model: "openai/gpt-oss-20b" };
 
   const budgetKey = `discover_translation_budget:${new Date().toISOString().slice(0, 7)}`;
   const used = Number(await env.WHISK_KV.get(budgetKey)) || 0;
@@ -110,7 +109,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return new Response(response, { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const providerStatus = /^Gemini API error (\d{3}):/.exec(message)?.[1];
+    const providerStatus = / API error (\d{3}):/.exec(message)?.[1];
     // Expose only the status, never the provider response (which may include request data).
     if (providerStatus) {
       let providerReason: string | undefined;
