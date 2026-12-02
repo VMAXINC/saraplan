@@ -315,10 +315,12 @@ function AppShell({
           />
 
           {/* Other tabs — lazy loaded */}
-          <Route path="/discover" element={<Discover onSaveRecipe={recipes.createRecipe} onUpdateRecipe={recipes.updateRecipe} chatEnabled={capabilities.chat} recipes={recipes.recipes} isDemoRestricted={isDemoRestricted} />} />
+          <Route path="/discover" element={<Discover resolvedTheme={resolvedTheme} onSetTheme={onSetTheme} onSaveRecipe={recipes.createRecipe} onUpdateRecipe={recipes.updateRecipe} chatEnabled={capabilities.chat} recipes={recipes.recipes} isDemoRestricted={isDemoRestricted} />} />
           <Route path="/identify" element={<Navigate to="/discover" replace />} />
           <Route path="/ask" element={
             <AskChat
+              resolvedTheme={resolvedTheme}
+              onSetTheme={onSetTheme}
               chatEnabled={capabilities.chat}
               recipes={recipes.recipes}
               mealPlan={mealPlan.plan.meals}
@@ -334,6 +336,8 @@ function AppShell({
             path="/list"
             element={
               <ShoppingList
+                resolvedTheme={resolvedTheme}
+                onSetTheme={onSetTheme}
                 list={shoppingList.list}
                 isLoading={shoppingList.isLoading}
                 onAddItem={(name: string, options?: Parameters<typeof shoppingList.addItem>[1]) => shoppingList.addItem(name, options)}
@@ -357,6 +361,8 @@ function AppShell({
             path="/plan"
             element={
               <MealPlan
+                resolvedTheme={resolvedTheme}
+                onSetTheme={onSetTheme}
                 currentDate={mealPlan.currentDate}
                 getMealsForDate={mealPlan.getMealsForDate}
                 onAddMeal={mealPlan.addMeal}

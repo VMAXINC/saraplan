@@ -102,8 +102,6 @@ const translations: Record<string, readonly [string, string]> = {
   "Chinese": ["中国", "중국"],
   "Thai": ["タイ", "태국"],
   "Indian": ["インド", "인도"],
-  "Japanese": ["日本", "일본"],
-  "Korean": ["韓国", "한국"],
   "Mediterranean": ["地中海", "지중해"],
   "American": ["アメリカ", "미국"],
   "French": ["フランス", "프랑스"],

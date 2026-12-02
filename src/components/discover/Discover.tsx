@@ -38,6 +38,7 @@ import {
 } from "../ui/Icon";
 import { useTags } from "../../hooks/useTags";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
+import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { DemoBanner } from "../ui/DemoBanner";
 import { useWakeLock } from "../../hooks/useWakeLock";
 import { useI18n } from "../../i18n";
@@ -56,6 +57,8 @@ import type {
 // ── Props ───────────────────────────────────────────────
 
 interface DiscoverProps {
+  resolvedTheme: "light" | "dark";
+  onSetTheme: (theme: "light" | "dark") => void;
   onSaveRecipe?: (
     recipe: Omit<Recipe, "id" | "createdAt" | "updatedAt">
   ) => Promise<Recipe>;
@@ -106,7 +109,7 @@ function isAlcoholicDrink(item: { title: string; description?: string }): boolea
 /** Cuisine keywords for text-matching against discover item titles/descriptions */
 const CUISINE_OPTIONS = [
   "italian", "mexican", "chinese", "thai", "indian",
-  "japanese", "korean", "mediterranean", "american", "french",
+  "japanese", "korean", "filipino", "mediterranean", "american", "french",
 ] as const;
 type CuisineOption = typeof CUISINE_OPTIONS[number];
 
@@ -116,8 +119,9 @@ const CUISINE_LABELS: Record<CuisineOption, string> = {
   chinese: "Chinese",
   thai: "Thai",
   indian: "Indian",
-  japanese: "Japanese",
-  korean: "Korean",
+  japanese: "Japan",
+  korean: "Korea",
+  filipino: "Filipino",
   mediterranean: "Mediterranean",
   american: "American",
   french: "French",
@@ -132,6 +136,7 @@ const CUISINE_KEYWORDS: Record<CuisineOption, string[]> = {
   indian: ["indian", "tandoori", "tikka", "masala", "naan", "biryani", "samosa", "paneer", "dal", "chutney", "vindaloo", "korma", "chapati"],
   japanese: ["japanese", "sushi", "ramen", "teriyaki", "tempura", "miso", "sashimi", "udon", "yakitori", "gyoza", "katsu", "onigiri", "edamame"],
   korean: ["korean", "bibimbap", "kimchi", "bulgogi", "gochujang", "japchae", "tteokbokki", "galbi", "banchan", "jjigae", "kimbap"],
+  filipino: ["filipino", "philippine", "pinoy", "adobo", "sinigang", "pancit", "kare-kare", "sisig", "lechon", "lumpia", "tinola", "menudo", "caldereta", "halo-halo"],
   mediterranean: ["mediterranean", "falafel", "hummus", "tzatziki", "pita", "shawarma", "tabbouleh", "dolma", "olive oil", "couscous", "baba ganoush"],
   american: ["american", "burger", "bbq", "mac and cheese", "fried chicken", "buffalo", "grilled cheese", "hot dog", "coleslaw", "cornbread", "biscuits"],
   french: ["french", "soufflé", "crêpe", "croissant", "ratatouille", "coq au vin", "beurre", "gratin", "béarnaise", "quiche", "bouillabaisse", "crème"],
@@ -326,6 +331,8 @@ function timeAgo(dateStr: string, t: (english: string, params?: Record<string, s
 // ── Component ───────────────────────────────────────────
 
 export function Discover({
+  resolvedTheme,
+  onSetTheme,
   onSaveRecipe,
   onUpdateRecipe,
   chatEnabled,
@@ -1791,6 +1798,7 @@ export function Discover({
                 <XMark className="w-3 h-3 absolute -top-0.5 -right-0.5 text-red-500 bg-white dark:bg-stone-900 rounded-full" />
               )}
             </button>
+            <ThemeLanguageControls resolvedTheme={resolvedTheme} onSetTheme={onSetTheme} />
           </div>
         </div>
 
@@ -1903,8 +1911,8 @@ export function Discover({
               >
                 <Clock className="w-3 h-3" />
                 {maxTime != null
-                  ? TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time"
-                  : "Time"}
+                  ? t(TIME_RANGES.find((r) => r.maxMinutes === maxTime)?.label ?? "Time")
+                  : t("Time")}
                 <ChevronDown className={classNames("w-3 h-3 transition-transform", openDropdown === "time" && "rotate-180")} />
               </button>
 

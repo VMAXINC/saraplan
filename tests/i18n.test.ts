@@ -15,6 +15,12 @@ describe("translate", () => {
     expect(translate("ko", "Japan")).toBe("일본");
     expect(translate("ko", "Korea")).toBe("한국");
     expect(translate("ko", "Filipino")).toBe("필리핀");
+    expect(translate("ja", "Japan")).toBe("日本");
+    expect(translate("ja", "Korea")).toBe("韓国");
+    expect(translate("ja", "Filipino")).toBe("フィリピン");
+    expect(translate("ko", "Time")).toBe("시간");
+    expect(translate("ko", "By department")).toBe("매장 구역별");
+    expect(translate("ko", "{count} items", { count: 3 })).toBe("항목 3개");
   });
 
   test("localizes dynamic API provider errors using the active document language", () => {
