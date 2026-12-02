@@ -146,7 +146,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     if (!validTranslationResult(output, body)) return json({ error: "Invalid translation result" }, 502);
     const response = JSON.stringify(output);
-    await env.WHISK_KV.put(cacheKey, response, { expirationTtl: 90 * 24 * 60 * 60 });
+    await env.WHISK_KV.put(cacheKey, response);
     return new Response(response, { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
