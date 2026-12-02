@@ -23,7 +23,25 @@ function optionalText(value: unknown, max: number): boolean {
 }
 
 function sameNumbers(source: string, translated: string): boolean {
-  return JSON.stringify((source.match(/\d+(?:[.,]\d+)*/g) ?? []).sort()) === JSON.stringify((translated.match(/\d+(?:[.,]\d+)*/g) ?? []).sort());
+  const required: string[] = [...(source.match(/\d+(?:[.,]\d+)*/g) ?? [])];
+  const actual = translated.match(/\d+(?:[.,]\d+)*/g) ?? [];
+  const written: Record<string, string> = {
+    zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6",
+    seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12",
+  };
+  const optional = [...source.matchAll(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi)]
+    .map((match) => written[match[1]!.toLowerCase()]!);
+  for (const match of source.matchAll(/\b(?:a|an)\s+(?:hour|minute|second|day|week)\b/gi)) optional.push("1");
+  for (const number of actual) {
+    const index = required.indexOf(number);
+    if (index >= 0) required.splice(index, 1);
+    else {
+      const optionalIndex = optional.indexOf(number);
+      if (optionalIndex < 0) return false;
+      optional.splice(optionalIndex, 1);
+    }
+  }
+  return required.length === 0;
 }
 
 export function validTranslationRequest(body: unknown): body is { language: Language; cards?: CardText[]; recipe?: RecipeText } {
@@ -82,7 +100,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const input = JSON.stringify(body);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  const cacheKey = `discover_translation:${hash}`;
+  const cacheKey = `discover_translation:v2:${hash}`;
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
