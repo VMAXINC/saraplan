@@ -86,9 +86,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
-  // 120 bounded GPT-OSS 20B calls stay below the user's $5 monthly limit.
-  if (!env.GROQ_API_KEY) return json({ error: "Translation model unavailable" }, 503);
-  const model = { provider: "groq", model: "openai/gpt-oss-20b" };
+  // 120 bounded GPT-4.1 mini calls stay below the user's $5 monthly limit.
+  if (!env.OPENAI_API_KEY) return json({ error: "Translation model unavailable" }, 503);
+  const model = { provider: "openai", model: "gpt-4.1-mini" };
 
   const budgetKey = `discover_translation_budget:${new Date().toISOString().slice(0, 7)}`;
   const used = Number(await env.WHISK_KV.get(budgetKey)) || 0;
