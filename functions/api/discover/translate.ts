@@ -86,13 +86,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
-  // Gemini Flash-Lite plus a conservative two-cent reservation keeps this feature below $5/month at 250 calls.
+  // Gemini 3.5 Flash-Lite costs at most about four cents for our bounded input and output.
+  // Reserve 120 uncached calls to keep translation below the user's $5 monthly limit.
   if (!env.GEMINI_API_KEY) return json({ error: "Translation model unavailable" }, 503);
-  const model = { provider: "gemini", model: "gemini-2.5-flash-lite" };
+  const model = { provider: "gemini", model: "gemini-3.5-flash-lite" };
 
   const budgetKey = `discover_translation_budget:${new Date().toISOString().slice(0, 7)}`;
   const used = Number(await env.WHISK_KV.get(budgetKey)) || 0;
-  if (used >= 250) return json({ error: "Monthly translation budget reached" }, 429);
+  if (used >= 120) return json({ error: "Monthly translation budget reached" }, 429);
   // shortcut: KV increments can race under concurrent requests; use an atomic counter if traffic grows.
   await env.WHISK_KV.put(budgetKey, String(used + 1), { expirationTtl: 35 * 24 * 60 * 60 });
 
