@@ -114,14 +114,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // Expose only the status, never the provider response (which may include request data).
     if (providerStatus) {
       let providerReason: string | undefined;
+      let providerHint: string | undefined;
       try {
         const payload = JSON.parse(message.slice(message.indexOf(": ") + 2)) as {
-          error?: { status?: unknown; details?: { reason?: unknown }[] };
+          error?: { status?: unknown; message?: unknown; details?: { reason?: unknown }[] };
         };
         const reason = payload.error?.details?.find((detail) => detail.reason)?.reason ?? payload.error?.status;
         if (typeof reason === "string" && /^[A-Z_]{3,40}$/.test(reason)) providerReason = reason;
+        const detail = typeof payload.error?.message === "string" ? payload.error.message.toLowerCase() : "";
+        if (/free tier/.test(detail) && /country|region|location/.test(detail)) providerHint = "FREE_TIER_REGION";
+        else if (/billing|paid tier|payment|prepay|credit/.test(detail)) providerHint = "BILLING";
+        else if (/country|region|location/.test(detail)) providerHint = "REGION";
+        else if (/not allowed|not eligible|not authorized|permission|access/.test(detail)) providerHint = "ACCESS";
+        else if (/model/.test(detail)) providerHint = "MODEL";
+        else if (/enable.*api|api.*enable/.test(detail)) providerHint = "API_DISABLED";
       } catch { /* The provider may return a non-JSON error. */ }
-      return json({ error: "Translation provider failed", providerStatus: Number(providerStatus), providerReason }, 502);
+      return json({ error: "Translation provider failed", providerStatus: Number(providerStatus), providerReason, providerHint }, 502);
     }
     return json({ error: "Translation failed" }, 502);
   }
