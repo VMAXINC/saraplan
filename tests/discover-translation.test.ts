@@ -53,8 +53,8 @@ describe("discover translation", () => {
     };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async (input, init) => {
-      expect(String(input)).toBe("https://translation.googleapis.com/language/translate/v2");
-      expect(init?.headers).toEqual({ "Content-Type": "application/json", "x-goog-api-key": "test-only" });
+      expect(String(input)).toBe("https://translation.googleapis.com/language/translate/v2?key=test-only");
+      expect(init?.headers).toEqual({ "Content-Type": "application/json" });
       return new Response(JSON.stringify({
       data: { translations: [{ translatedText: "아도보" }] },
     }), { headers: { "Content-Type": "application/json" } });
