@@ -1,5 +1,5 @@
 import { safeFetch } from "./ssrf";
-import { DEFAULT_DISCOVER_CONFIG } from "./discover-config";
+import { DEFAULT_DISCOVER_CONFIG, SMITTEN_KITCHEN_FEED_URL } from "./discover-config";
 
 /** Hard cap on the server-side recipe page fetch. Challenge pages (e.g. The
  *  Kitchn / PerimeterX) 403 in well under a second; hanging on Browser
@@ -169,6 +169,7 @@ function findRecipeObject(data: unknown): Record<string, unknown> | null {
 export function sourceLabelForUrl(url: string): string {
   try {
     const host = new URL(url).hostname.replace(/^www\./, "");
+    if (host === "smittenkitchen.com") return "Smitten Kitchen";
     const src = DEFAULT_DISCOVER_CONFIG.sources.find((s) => {
       try {
         return new URL(s.url).hostname.replace(/^www\./, "") === host;
@@ -186,6 +187,7 @@ export function sourceLabelForUrl(url: string): string {
 export function feedUrlForPage(pageUrl: string): string | undefined {
   try {
     const host = new URL(pageUrl).hostname.replace(/^www\./, "");
+    if (host === "smittenkitchen.com") return SMITTEN_KITCHEN_FEED_URL;
     return DEFAULT_DISCOVER_CONFIG.sources.find((s) => {
       try {
         return new URL(s.url).hostname.replace(/^www\./, "") === host;
@@ -412,18 +414,11 @@ export async function resolveRecipeSource(
   return { html, page, failFastCode, fromFeed };
 }
 
-/** True for hosts flagged `wpRest` in the Discover source list. */
+/** Keep the Smitten Kitchen import fallback after removing its failed Discover feed. */
 export function isWpRestHost(pageUrl: string): boolean {
   try {
     const host = new URL(pageUrl).hostname.replace(/^www\./, "");
-    return DEFAULT_DISCOVER_CONFIG.sources.some((s) => {
-      if (!s.wpRest) return false;
-      try {
-        return new URL(s.url).hostname.replace(/^www\./, "") === host;
-      } catch {
-        return false;
-      }
-    });
+    return host === "smittenkitchen.com";
   } catch {
     return false;
   }

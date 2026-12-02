@@ -19,7 +19,7 @@ import { classNames } from "../lib/utils";
 import {
   ChevronLeft, Trash, Globe, Share, Check, ChevronDown, XMark, Sun, Moon, ComputerDesktop, CalendarDays, Sparkles,
   Pumpkin, ChristmasTree, Snowflake, HeartArrow, Shamrock, EasterEgg, Firework, TurkeyLeg,
-  RefreshCw, Flower, Leaf, ExternalLink,
+  RefreshCw, Flower, Leaf,
 } from "./ui/Icon";
 
 interface SettingsProps {
@@ -1246,7 +1246,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       {tr("Favorite Cuisines")}
                     </label>
                     <div className="flex gap-2 flex-wrap">
-                      {["Italian", "Mexican", "Asian", "Indian", "Mediterranean", "American", "French", "Japanese", "Thai", "Middle Eastern"].map((cuisine) => {
+                      {["Italian", "Mexican", "Asian", "Indian", "Mediterranean", "American", "French", "Japanese", "Korean", "Filipino", "Thai", "Middle Eastern"].map((cuisine) => {
                         const active = favoriteCuisines.includes(cuisine.toLowerCase());
                         return (
                           <button
@@ -1264,7 +1264,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                               active ? activeClass : inactiveClass
                             )}
                           >
-                            {tr(cuisine)}
+                            {tr(cuisine === "Japanese" ? "Japan" : cuisine === "Korean" ? "Korea" : cuisine)}
                           </button>
                         );
                       })}
@@ -1943,40 +1943,6 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
               </Card>
             </section>
 
-            {/* Support / Donate */}
-            <section>
-              <h2 className="text-sm font-semibold text-stone-500 dark:text-orange-300/50 uppercase tracking-wide mb-3">
-                {tr("Support")}
-              </h2>
-              <Card>
-                <div className="space-y-3">
-                  <p className="text-sm text-stone-600 dark:text-stone-400">
-                    {tr("Found Whisk helpful? If you'd like to show your appreciation, consider making a donation to the American Diabetes Association.")}
-                  </p>
-                  <a
-                    href="https://diabetes.org/ways-to-contribute"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-[var(--wk-radius-btn)] border border-stone-200 dark:border-stone-700 hover:border-orange-400 dark:hover:border-orange-500 transition-colors group"
-                  >
-                    {/* ADA official "A" logo — cropped from ADA85 SVG */}
-                    <svg viewBox="0 0 164 144" className="w-10 h-10 shrink-0" aria-hidden="true">
-                      <polygon points="65.2 32.1 82.2 61.8 126.4 139 160.4 139 81.9 3 65.2 32.1" fill="#a6192e" />
-                      <polygon points="48 61.1 3.4 139 90.9 139 108.8 108.2 55.1 108.2 81.9 61.1 48 61.1" fill="#a6192e" />
-                    </svg>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-stone-700 dark:text-stone-300 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                        {tr("American Diabetes Association")}
-                      </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {tr("diabetes.org")}
-                      </p>
-                    </div>
-                    <ExternalLink className="w-4 h-4 text-stone-400 dark:text-stone-500 group-hover:text-orange-500 transition-colors shrink-0" />
-                  </a>
-                </div>
-              </Card>
-            </section>
           </>
         )}
 

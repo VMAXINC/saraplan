@@ -8,6 +8,7 @@ import { classNames, decodeEntities } from "../../lib/utils";
 import { EmptyState } from "../ui/EmptyState";
 import { Check, XMark, ShoppingCart, ArrowUpDown, Sparkles, Trash, Camera, MagnifyingGlass, SquareCheck, ClipboardList, RefreshCw, ChevronDown, ChevronUp, EllipsisVertical } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
+import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { Card } from "../ui/Card";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { useI18n } from "../../i18n";
@@ -16,6 +17,8 @@ import { useI18n } from "../../i18n";
 type GroupMode = "department" | "by-recipe";
 
 interface ShoppingListProps {
+  resolvedTheme: "light" | "dark";
+  onSetTheme: (theme: "light" | "dark") => void;
   list: ShoppingListType;
   isLoading: boolean;
   onAddItem: (name: string, options?: { amount?: string; unit?: string; category?: ShoppingCategory; addedBy?: "manual" | "recipe" | "ai" | "scan" }) => void;
@@ -35,6 +38,8 @@ interface ShoppingListProps {
 }
 
 export function ShoppingList({
+  resolvedTheme,
+  onSetTheme,
   list,
   isLoading,
   onAddItem,
@@ -113,20 +118,20 @@ export function ShoppingList({
       }
 
       if (totalAdded > 0) {
-        setPlanAddStatus(`Added ${totalAdded} item${totalAdded !== 1 ? "s" : ""}${totalSkipped > 0 ? ` (${totalSkipped} already on list)` : ""}`);
+        setPlanAddStatus(t("Added {count} items{skipped}", { count: totalAdded, skipped: totalSkipped > 0 ? t(" ({count} already on list)", { count: totalSkipped }) : "" }));
       } else if (totalSkipped > 0) {
-        setPlanAddStatus("All ingredients already on your list");
+        setPlanAddStatus(t("All ingredients already on your list"));
       } else {
-        setPlanAddStatus("No ingredients to add");
+        setPlanAddStatus(t("No ingredients to add"));
       }
       setTimeout(() => setPlanAddStatus(null), 4000);
     } catch {
-      setPlanAddStatus("Failed to add ingredients");
+      setPlanAddStatus(t("Failed to add ingredients"));
       setTimeout(() => setPlanAddStatus(null), 3000);
     } finally {
       setIsPlanAdding(false);
     }
-  }, [onAddFromPlan, plannedRecipeIds]);
+  }, [onAddFromPlan, plannedRecipeIds, t]);
 
   // Count stale recipe items (from recipes no longer in the plan)
   const staleRecipeItemCount = useMemo(() => {
@@ -147,9 +152,9 @@ export function ShoppingList({
     try {
       const result = await onSyncWithPlan(plannedRecipeIds);
       if (result.removed > 0) {
-        setSyncStatus(`Removed ${result.removed} item${result.removed !== 1 ? "s" : ""} from ${result.recipesAffected} old recipe${result.recipesAffected !== 1 ? "s" : ""}`);
+        setSyncStatus(t("Removed {items} items from {recipes} old recipes", { items: result.removed, recipes: result.recipesAffected }));
       } else {
-        setSyncStatus("List is already in sync with plan");
+        setSyncStatus(t("List is already in sync with plan"));
       }
       // Then add essentials from any new recipes
       if (onAddFromPlan && plannedRecipeIds.length > 0) {
@@ -166,17 +171,17 @@ export function ShoppingList({
           totalAdded += addResult.added;
         }
         if (totalAdded > 0) {
-          setSyncStatus((prev) => `${prev ?? "Synced"} · Added ${totalAdded} new item${totalAdded !== 1 ? "s" : ""}`);
+          setSyncStatus((prev) => `${prev ?? t("Synced")} · ${t("Added {count} new items", { count: totalAdded })}`);
         }
       }
       setTimeout(() => setSyncStatus(null), 4000);
     } catch {
-      setSyncStatus("Sync failed");
+      setSyncStatus(t("Sync failed"));
       setTimeout(() => setSyncStatus(null), 3000);
     } finally {
       setIsSyncing(false);
     }
-  }, [onSyncWithPlan, onAddFromPlan, plannedRecipeIds]);
+  }, [onSyncWithPlan, onAddFromPlan, plannedRecipeIds, t]);
 
   // Combine duplicate items by normalized name + unit
   const combinedItems = useMemo(() => {
@@ -404,23 +409,23 @@ export function ShoppingList({
 
         const data = (await res.json()) as { items?: { name: string; amount?: string | null; unit?: string | null; category?: string | null; confidence?: string }[]; warnings?: string[]; message?: string; error?: string; errorKind?: "parse" | "vision" };
         if (!res.ok) {
-          setListScanResult({ count: 0, message: data.error ?? data.message ?? `Scan failed (${res.status})` });
+          setListScanResult({ count: 0, message: t(data.error ?? data.message ?? "Scan failed ({status})", { status: res.status }) });
           return;
         }
         const items = data.items ?? [];
         const validItems = items.filter((item) => item.name).map((item) => ({ name: item.name, amount: item.amount, unit: item.unit, category: item.category, selected: true, confidence: (item.confidence ?? "high") as "high" | "low" }));
         if (validItems.length > 0) {
           setScanPendingItems(validItems);
-          setScanWarnings(data.warnings ?? []);
+          setScanWarnings((data.warnings ?? []).map((warning) => t(warning)));
           setListScanResult({ count: validItems.length });
         } else {
           const fallbackMessage = data.errorKind === "parse"
-            ? "The AI response couldn't be parsed. Try again or switch providers in Settings."
-            : data.message ?? "No items found in the image. Try a clearer photo.";
+            ? t("The AI response couldn't be parsed. Try again or switch providers in Settings.")
+            : t(data.message ?? "No items found in the image. Try a clearer photo.");
           setListScanResult({ count: 0, message: fallbackMessage });
         }
       } catch {
-        setListScanResult({ count: 0, message: "Failed to scan. Check your connection and try again." });
+        setListScanResult({ count: 0, message: t("Failed to scan. Check your connection and try again.") });
       } finally {
         setIsListScanning(false);
       }
@@ -553,11 +558,11 @@ export function ShoppingList({
                           onClick={() => { onClearChecked(); setShowOverflow(false); }}
                           className="w-full px-4 py-2.5 text-left text-sm dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 flex items-center gap-2"
                         >
-                          <Check className="w-4 h-4" /> {t("Clear checked (")}{checkedCount})
+                          <Check className="w-4 h-4" /> {t("Clear checked ({count})", { count: checkedCount })}
                         </button>
                       )}
                       <button
-                        onClick={() => { if (confirm("Clear entire shopping list?")) { onClearAll(); setShowOverflow(false); } }}
+                        onClick={() => { if (confirm(t("Clear entire shopping list?"))) { onClearAll(); setShowOverflow(false); } }}
                         className="w-full px-4 py-2.5 text-left text-sm text-red-500 dark:text-red-400 hover:bg-stone-50 dark:hover:bg-stone-700 flex items-center gap-2"
                       >
                         <Trash className="w-4 h-4" /> {t("Clear all")}</button>
@@ -566,6 +571,7 @@ export function ShoppingList({
                 )}
               </div>
             )}
+            <ThemeLanguageControls resolvedTheme={resolvedTheme} onSetTheme={onSetTheme} />
           </div>
         </div>
         {/* Filter input */}
@@ -625,7 +631,7 @@ export function ShoppingList({
                             : "dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                         )}
                       >
-                        {opt.label}
+                        {t(opt.label)}
                       </button>
                     ))}
                   </div>
@@ -676,7 +682,7 @@ export function ShoppingList({
                     : "border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-400 hover:border-violet-300 hover:text-violet-600"
                 )}
               >
-                <Sparkles className="w-3 h-3" /> {isClassifying ? "Classifying..." : isSmartLoading ? "Consolidating..." : "Organize"}
+                <Sparkles className="w-3 h-3" /> {t(isClassifying ? "Classifying..." : isSmartLoading ? "Consolidating..." : "Organize")}
               </button>
             )}
             {/* Spacer pushes search to far right */}
@@ -757,7 +763,7 @@ export function ShoppingList({
                   )}>
                     <span>
                       {listScanResult.count > 0
-                        ? `Added ${listScanResult.count} item${listScanResult.count !== 1 ? "s" : ""} to your list`
+                        ? t("Added {count} items to your list", { count: listScanResult.count })
                         : listScanResult.message}
                     </span>
                     <button
@@ -782,7 +788,7 @@ export function ShoppingList({
                     )}
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-medium text-stone-600 dark:text-stone-300">
-                        {scanPendingItems.filter((i) => i.selected).length} {t("of")}{scanPendingItems.length} {t("selected")}</span>
+                        {t("{selected} of {total} selected", { selected: scanPendingItems.filter((i) => i.selected).length, total: scanPendingItems.length })}</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setScanSortAZ((v) => !v)}
@@ -851,7 +857,7 @@ export function ShoppingList({
                         disabled={scanPendingItems.every((i) => !i.selected)}
                         className="flex-1 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-medium disabled:opacity-50"
                       >
-                        {t("Add")}{scanPendingItems.filter((i) => i.selected).length} {t("items")}</button>
+                        {t("Add {count} items", { count: scanPendingItems.filter((i) => i.selected).length })}</button>
                       <button
                         onClick={() => {
                           setScanPendingItems([]);
@@ -876,7 +882,7 @@ export function ShoppingList({
             <div className="mx-4 mt-2 flex items-center justify-between rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-3 py-2">
               <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
                 <ClipboardList className="w-3.5 h-3.5" />
-                <span>{plannedRecipeIds.length} {t("planned recipe")}{plannedRecipeIds.length !== 1 ? "s" : ""}</span>
+                <span>{t("{count} planned recipes", { count: plannedRecipeIds.length })}</span>
               </div>
               <div className="flex items-center gap-3">
                 {planAddStatus || syncStatus ? (
@@ -890,7 +896,7 @@ export function ShoppingList({
                         className="flex items-center gap-1 text-xs font-medium text-orange-600 dark:text-orange-400 active:opacity-70 disabled:opacity-50"
                       >
                         <RefreshCw className={classNames("w-3 h-3", isSyncing && "animate-spin")} />
-                        {isSyncing ? "Syncing..." : `Sync with Plan (${staleRecipeItemCount})`}
+                        {isSyncing ? t("Syncing...") : t("Sync with Plan ({count})", { count: staleRecipeItemCount })}
                       </button>
                     )}
                     {plannedRecipeIds.length > 0 && (
@@ -899,7 +905,7 @@ export function ShoppingList({
                         disabled={isPlanAdding}
                         className="text-xs font-medium text-orange-600 dark:text-orange-400 active:opacity-70 disabled:opacity-50"
                       >
-                        {isPlanAdding ? "Adding..." : "Add Essentials"}
+                        {t(isPlanAdding ? "Adding..." : "Add Essentials")}
                       </button>
                     )}
                   </>
@@ -914,7 +920,7 @@ export function ShoppingList({
               <EmptyState
                 icon={<ShoppingCart className="w-12 h-12" />}
                 title={t("List is empty")}
-                description="Add items below or from a recipe"
+                description={t("Add items below or from a recipe")}
                 action={plannedRecipeIds.length > 0 && onAddFromPlan ? (
                   <div className="flex flex-col items-center gap-6">
                     <button
@@ -923,7 +929,7 @@ export function ShoppingList({
                       className="flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium active:scale-95 transition-transform disabled:opacity-50"
                     >
                       <ClipboardList className="w-4 h-4" />
-                      {isPlanAdding ? "Adding..." : `Add Essentials from Plan`}
+                      {t(isPlanAdding ? "Adding..." : "Add Essentials from Plan")}
                     </button>
                     <button
                       onClick={() => handleAddFromPlan(true)}
@@ -951,7 +957,7 @@ export function ShoppingList({
                     {smartStats && smartStats.combinedCount > 0 && (
                       <div className="flex items-center justify-between rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 px-3 py-2">
                         <p className="text-xs text-violet-700 dark:text-violet-300">
-                          {smartStats.originalCount} {t("items →")}{smartStats.smartCount} ({smartStats.combinedCount} {t("combined)")}</p>
+                          {t("{original} items → {current} ({combined} combined)", { original: smartStats.originalCount, current: smartStats.smartCount, combined: smartStats.combinedCount })}</p>
                         <button
                           onClick={() => fetchSmartList()}
                           className="text-violet-500 hover:text-violet-700 dark:hover:text-violet-300"
@@ -985,7 +991,7 @@ export function ShoppingList({
                         <section key={cat}>
                           <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500 mb-1.5 flex items-center gap-1.5">
                             <span>{CATEGORY_EMOJI[cat as ShoppingCategory] ?? ""}</span>
-                            {CATEGORY_LABELS[cat as ShoppingCategory] ?? cat}
+                            {t(CATEGORY_LABELS[cat as ShoppingCategory] ?? cat)}
                             <span className="text-stone-300 dark:text-stone-600 font-normal">({items.length})</span>
                           </h3>
                           <ul className="space-y-1">
@@ -1043,7 +1049,7 @@ export function ShoppingList({
                     })()}
 
                     <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                      {smartItems.length} {t("consolidated item")}{smartItems.length !== 1 ? "s" : ""}
+                      {t("{count} consolidated items", { count: smartItems.length })}
                       {" · "}
                       <button
                         onClick={() => setShowSmartList(false)}
@@ -1067,7 +1073,7 @@ export function ShoppingList({
                     {sortedFlat.some((i) => i.checked) && (
                       <>
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500 mt-4 mb-1.5">
-                          {t("Checked (")}{checkedCount})
+                          {t("Checked ({count})", { count: checkedCount })}
                         </h3>
                         <ul className="space-y-1">
                           {sortedFlat.filter((i) => i.checked).map(renderItem)}
@@ -1081,8 +1087,8 @@ export function ShoppingList({
                   </ul>
                 )}
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 mt-4 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
-                  {checkedCount > 0 && ` · ${checkedCount} checked`}
+                  {t("{count} items", { count: totalCount })}
+                  {checkedCount > 0 && ` · ${t("{count} checked", { count: checkedCount })}`}
                 </div>
               </div>
             ) : groupMode === "by-recipe" && recipeGrouped ? (
@@ -1094,8 +1100,8 @@ export function ShoppingList({
                   });
                   const groupChecked = items.filter((i) => i.checked).length;
                   const groupLabel = recipeId === "__manual__"
-                    ? "Manual / Other"
-                    : recipeNames.get(recipeId) ?? "Unknown Recipe";
+                    ? t("Manual / Other")
+                    : recipeNames.get(recipeId) ?? t("Unknown Recipe");
                   return (
                     <section key={recipeId}>
                       <div className="flex items-center justify-between mb-1.5">
@@ -1118,8 +1124,8 @@ export function ShoppingList({
                   );
                 })}
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
-                  {checkedCount > 0 && ` · ${checkedCount} checked`}
+                  {t("{count} items", { count: totalCount })}
+                  {checkedCount > 0 && ` · ${t("{count} checked", { count: checkedCount })}`}
                 </div>
               </div>
             ) : (
@@ -1156,7 +1162,7 @@ export function ShoppingList({
                       <div className="flex items-center justify-between mb-1.5">
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-orange-300/50 flex items-center gap-1.5">
                           <span>{CATEGORY_EMOJI[cat]}</span>
-                          {CATEGORY_LABELS[cat]}
+                          {t(CATEGORY_LABELS[cat])}
                           <span className="font-normal text-stone-300 dark:text-stone-600">
                             ({items.length})
                           </span>
@@ -1170,7 +1176,7 @@ export function ShoppingList({
                           <button
                             onClick={() => onClearCategory(cat)}
                             className="text-[10px] font-medium text-stone-400 hover:text-red-500 dark:text-stone-500 dark:hover:text-red-400 px-1.5 py-0.5 rounded transition-colors"
-                            title={`Clear all ${CATEGORY_LABELS[cat]}`}
+                            title={t("Clear all {category}", { category: t(CATEGORY_LABELS[cat]) })}
                           >
                             {t("clear category")}</button>
                         </div>
@@ -1185,7 +1191,7 @@ export function ShoppingList({
                             return (
                               <div key={sub}>
                                 <p className="text-[10px] font-medium text-stone-400/70 dark:text-stone-500/70 uppercase tracking-wider ml-0.5 mb-0.5">
-                                  {sub}
+                                  {t(sub)}
                                 </p>
                                 <ul className="space-y-1">
                                   {sorted.map(renderItem)}
@@ -1207,8 +1213,8 @@ export function ShoppingList({
                 })}
 
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 text-sm text-stone-400 dark:text-stone-500 text-center">
-                  {totalCount} {t("item")}{totalCount !== 1 ? "s" : ""}
-                  {checkedCount > 0 && ` · ${checkedCount} checked`}
+                  {t("{count} items", { count: totalCount })}
+                  {checkedCount > 0 && ` · ${t("{count} checked", { count: checkedCount })}`}
                 </div>
               </div>
             )}

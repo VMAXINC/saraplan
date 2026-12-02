@@ -5,6 +5,7 @@ import { getWeekDates, toDateString, classNames } from "../../lib/utils";
 import { getSeasonalContext } from "../../lib/seasonal";
 import { ChevronLeft, ChevronRight, XMark, ShoppingCart, CalendarDays, CalendarPlus, ClipboardList, WhiskLogo, EllipsisVertical, Clock, Sparkles, Dice } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
+import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { isStapleIngredient } from "../../lib/grocery";
 import { useI18n } from "../../i18n";
 
@@ -113,6 +114,8 @@ function getEnabledSlots(): MealSlot[] {
 }
 
 interface MealPlanProps {
+  resolvedTheme: "light" | "dark";
+  onSetTheme: (theme: "light" | "dark") => void;
   currentDate: Date;
   getMealsForDate: (date: Date) => PlannedMeal[];
   onAddMeal: (date: Date, slot: MealSlot, title: string, recipeId?: string) => void;
@@ -134,6 +137,8 @@ interface MealPlanProps {
 }
 
 export function MealPlan({
+  resolvedTheme,
+  onSetTheme,
   currentDate,
   getMealsForDate,
   onAddMeal,
@@ -560,6 +565,7 @@ export function MealPlan({
                 </>
               )}
             </div>
+            <ThemeLanguageControls resolvedTheme={resolvedTheme} onSetTheme={onSetTheme} />
           </div>
         </div>
 

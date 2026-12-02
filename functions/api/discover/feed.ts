@@ -403,7 +403,7 @@ const DISCOVER_TAGS = [
   // Meal (maps to DiscoverCategory — but AI may be more accurate)
   "breakfast", "brunch", "dinner", "salad", "dessert", "appetizer", "snack", "side dish", "drinks",
   // Cuisine
-  "italian", "mexican", "chinese", "thai", "indian", "japanese", "korean", "mediterranean", "american", "french",
+  "italian", "mexican", "chinese", "thai", "indian", "japanese", "korean", "filipino", "mediterranean", "american", "french",
   // Diet
   "vegetarian", "vegan", "gluten-free", "keto", "healthy",
   // Method
@@ -587,6 +587,7 @@ function keywordTagItem(item: ArchiveItem): string[] {
     ["indian", ["indian", "tandoori", "tikka", "masala", "naan", "biryani", "samosa", "paneer", "dal", "vindaloo", "korma"]],
     ["japanese", ["japanese", "sushi", "ramen", "teriyaki", "tempura", "miso", "udon", "yakitori", "gyoza", "katsu"]],
     ["korean", ["korean", "bibimbap", "kimchi", "bulgogi", "gochujang", "japchae", "galbi"]],
+    ["filipino", ["filipino", "philippine", "pinoy", "adobo", "sinigang", "pancit", "kare-kare", "sisig", "lechon", "lumpia", "tinola", "menudo", "caldereta", "halo-halo"]],
     ["mediterranean", ["mediterranean", "falafel", "hummus", "tzatziki", "pita", "shawarma", "tabbouleh", "couscous"]],
     ["american", ["american", "burger", "bbq", "mac and cheese", "fried chicken", "buffalo", "hot dog", "cornbread"]],
     ["french", ["french", "soufflé", "crêpe", "croissant", "ratatouille", "coq au vin", "gratin", "quiche", "bouillabaisse"]],

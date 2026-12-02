@@ -2,6 +2,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Match native select menus to the app's dark theme. */
+html.dark select { color-scheme: dark; }
+
 /* Hide native search clear button (we render our own) */
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration {
@@ -31,6 +34,63 @@ input[type="search"]::-webkit-search-decoration {
   --color-orange-950: #012a14;
   /* White — overridable so holiday themes can tint bg-white surfaces */
   --color-white: #ffffff;
+}
+
+/* Classic palette: vivid pastels by day, neon violet and cyan on deep ink at night. */
+html:not(.dark):not([data-accent]) {
+  --color-white: #fff6ed;
+  --color-stone-50: #e1d2f9;
+  --color-stone-100: #d4bff3;
+  --color-stone-200: #c09fe8;
+  --color-stone-300: #a782cb;
+  --color-stone-400: #735d8b;
+  --color-stone-500: #604d75;
+  --color-stone-600: #4b3b61;
+  --color-stone-700: #382a4d;
+  --color-stone-800: #2b203c;
+  --color-stone-900: #1d162c;
+  --color-stone-950: #130f20;
+  --color-orange-50: #f6e9ff;
+  --color-orange-100: #e9d1ff;
+  --color-orange-200: #d5aff8;
+  --color-orange-300: #b889ea;
+  --color-orange-400: #9460d7;
+  --color-orange-500: #6936aa;
+  --color-orange-600: #572791;
+  --color-orange-700: #471c7d;
+  --color-orange-800: #351260;
+  --color-orange-900: #260b48;
+  --color-orange-950: #18062f;
+}
+
+html.dark:not([data-accent]) {
+  --color-stone-50: #f0faff;
+  --color-stone-100: #e1f5ff;
+  --color-stone-200: #d1eaff;
+  --color-stone-300: #c6effb;
+  --color-stone-400: #78daf2;
+  --color-stone-500: #729db7;
+  --color-stone-600: #597b98;
+  --color-stone-700: #365777;
+  --color-stone-800: #202e51;
+  --color-stone-900: #111b36;
+  --color-stone-950: #060d1e;
+  --color-orange-50: #2a0b38;
+  --color-orange-100: #421057;
+  --color-orange-200: #6a1d82;
+  --color-orange-300: #ff9cf4;
+  --color-orange-400: #f750e6;
+  --color-orange-500: #c010bc;
+  --color-orange-600: #8c188e;
+  --color-orange-700: #6e1372;
+  --color-orange-800: #4c0f52;
+  --color-orange-900: #320d3b;
+  --color-orange-950: #21092b;
+}
+
+/* Keep accent labels bright while filled buttons retain white-text contrast. */
+html.dark:not([data-accent]) :is(.text-orange-500, .hover\:text-orange-500:hover) {
+  color: var(--color-orange-400);
 }
 
 /* ── Seasonal Accent Palettes ─────────────────────────────

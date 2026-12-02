@@ -5,6 +5,7 @@ import { Card } from "../ui/Card";
 import { Plus, RefreshCw, Dice, WhiskLogo, Send, CalendarDays, BookOpen, Sparkles, MessageCircle, ChevronDown, Check, MagnifyingGlass, XMark } from "../ui/Icon";
 import type { IconProps } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
+import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { SeasonalProduceCard } from "../ui/SeasonalProduceCard";
 import { classNames, decodeEntities } from "../../lib/utils";
 import { useKeyboard } from "../../hooks/useKeyboard";
@@ -74,6 +75,8 @@ function filterByCategory(recipes: RecipeIndexEntry[], categoryValue: string, se
 }
 
 interface SuggestChatProps {
+  resolvedTheme: "light" | "dark";
+  onSetTheme: (theme: "light" | "dark") => void;
   chatEnabled?: boolean;
   recipes?: RecipeIndexEntry[];
   mealPlan?: PlannedMeal[];
@@ -194,7 +197,7 @@ function stripActionMarkers(text: string): string {
     .trim();
 }
 
-export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], shoppingList = [], preferences, onAddMeal, onAddToList, onAddRecipeIngredients }: SuggestChatProps) {
+export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, recipes = [], mealPlan = [], shoppingList = [], preferences, onAddMeal, onAddToList, onAddRecipeIngredients }: SuggestChatProps) {
   const { t } = useI18n();
   const recipeCount = recipes.length;
   const navigate = useNavigate();
@@ -730,6 +733,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
             >
               <Sparkles className="w-5 h-5" />
             </button>
+            <ThemeLanguageControls resolvedTheme={resolvedTheme} onSetTheme={onSetTheme} />
           </div>
         </div>
         {/* Search input bar */}
@@ -807,7 +811,7 @@ export function SuggestChat({ chatEnabled = false, recipes = [], mealPlan = [], 
                         <div className="py-1.5 pr-3 min-w-0 flex flex-col justify-center">
                           <p className="text-sm font-medium text-stone-900 dark:text-stone-100 line-clamp-1">{d.title}</p>
                           {d.source && (
-                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{d.source === "nyt" ? "NYT Cooking" : d.source === "allrecipes" ? "AllRecipes" : "Serious Eats"}</p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{d.url.match(/^https?:\/\/(?:www\.)?([^/]+)/)?.[1] ?? d.source}</p>
                           )}
                         </div>
                       </button>
