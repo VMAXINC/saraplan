@@ -36,56 +36,61 @@ input[type="search"]::-webkit-search-decoration {
   --color-white: #ffffff;
 }
 
-/* Classic palette: pastel lavender by day, neon plum on deep ink at night. */
+/* Classic palette: vivid pastels by day, neon violet and cyan on deep ink at night. */
 html:not(.dark):not([data-accent]) {
-  --color-white: #fffdfd;
-  --color-stone-50: #faf7ff;
-  --color-stone-100: #f4eeff;
-  --color-stone-200: #e7ddf4;
-  --color-stone-300: #d2c3e4;
-  --color-stone-400: #8c7ea0;
-  --color-stone-500: #6d617c;
-  --color-stone-600: #554b63;
-  --color-stone-700: #41384e;
-  --color-stone-800: #30283d;
-  --color-stone-900: #221d2f;
-  --color-stone-950: #151221;
-  --color-orange-50: #f5f0ff;
-  --color-orange-100: #e9dffd;
-  --color-orange-200: #d5c4f9;
-  --color-orange-300: #b8a2ef;
-  --color-orange-400: #8b76cc;
-  --color-orange-500: #6752a8;
-  --color-orange-600: #554291;
-  --color-orange-700: #443479;
-  --color-orange-800: #33285f;
-  --color-orange-900: #261c49;
-  --color-orange-950: #1a1538;
+  --color-white: #fff6ed;
+  --color-stone-50: #e1d2f9;
+  --color-stone-100: #d4bff3;
+  --color-stone-200: #c09fe8;
+  --color-stone-300: #a782cb;
+  --color-stone-400: #735d8b;
+  --color-stone-500: #604d75;
+  --color-stone-600: #4b3b61;
+  --color-stone-700: #382a4d;
+  --color-stone-800: #2b203c;
+  --color-stone-900: #1d162c;
+  --color-stone-950: #130f20;
+  --color-orange-50: #f6e9ff;
+  --color-orange-100: #e9d1ff;
+  --color-orange-200: #d5aff8;
+  --color-orange-300: #b889ea;
+  --color-orange-400: #9460d7;
+  --color-orange-500: #6936aa;
+  --color-orange-600: #572791;
+  --color-orange-700: #471c7d;
+  --color-orange-800: #351260;
+  --color-orange-900: #260b48;
+  --color-orange-950: #18062f;
 }
 
 html.dark:not([data-accent]) {
-  --color-stone-50: #eff1fb;
-  --color-stone-100: #e3e7f3;
-  --color-stone-200: #d8ddeb;
-  --color-stone-300: #c5cbe0;
-  --color-stone-400: #a7b0c9;
-  --color-stone-500: #8793b0;
-  --color-stone-600: #4c5675;
-  --color-stone-700: #303957;
-  --color-stone-800: #1c2340;
-  --color-stone-900: #11162b;
-  --color-stone-950: #090b19;
-  --color-orange-50: #2b102e;
-  --color-orange-100: #3f1544;
-  --color-orange-200: #5d1d62;
-  --color-orange-300: #f4a8ed;
-  --color-orange-400: #ea6bda;
-  --color-orange-500: #9e278d;
-  --color-orange-600: #8a227d;
-  --color-orange-700: #741b68;
-  --color-orange-800: #521449;
-  --color-orange-900: #381036;
-  --color-orange-950: #250b29;
+  --color-stone-50: #f0faff;
+  --color-stone-100: #e1f5ff;
+  --color-stone-200: #d1eaff;
+  --color-stone-300: #c6effb;
+  --color-stone-400: #78daf2;
+  --color-stone-500: #729db7;
+  --color-stone-600: #597b98;
+  --color-stone-700: #365777;
+  --color-stone-800: #202e51;
+  --color-stone-900: #111b36;
+  --color-stone-950: #060d1e;
+  --color-orange-50: #2a0b38;
+  --color-orange-100: #421057;
+  --color-orange-200: #6a1d82;
+  --color-orange-300: #ff9cf4;
+  --color-orange-400: #f750e6;
+  --color-orange-500: #c010bc;
+  --color-orange-600: #8c188e;
+  --color-orange-700: #6e1372;
+  --color-orange-800: #4c0f52;
+  --color-orange-900: #320d3b;
+  --color-orange-950: #21092b;
+}
+
+/* Keep accent labels bright while filled buttons retain white-text contrast. */
+html.dark:not([data-accent]) :is(.text-orange-500, .hover\:text-orange-500:hover) {
+  color: var(--color-orange-400);
 }
 
 /* ── Seasonal Accent Palettes ─────────────────────────────
