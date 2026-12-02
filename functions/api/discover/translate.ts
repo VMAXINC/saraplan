@@ -100,11 +100,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const input = JSON.stringify(body);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  const cacheKey = `discover_translation:v2:${hash}`;
+  const cacheKey = `discover_translation:${body.recipe ? "v3" : "v2"}:${hash}`;
   const cached = await env.WHISK_KV.get(cacheKey);
   if (cached) return new Response(cached, { headers: { "Content-Type": "application/json" } });
 
   if (!env.GOOGLE_TRANSLATE_API_KEY) return json({ error: "Translation model unavailable" }, 503);
+  const language = body.language;
   const output = structuredClone(body.cards ? { cards: body.cards } : { recipe: body.recipe });
   const fields: { source: string; set: (value: string) => void }[] = [];
   function collect(node: unknown): void {
@@ -125,24 +126,43 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   await env.WHISK_KV.put(budgetKey, String(used + characters), { expirationTtl: 35 * 24 * 60 * 60 });
 
   try {
-    for (let start = 0; start < fields.length; start += 100) {
-      const batch = fields.slice(start, start + 100);
-      const provider = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(env.GOOGLE_TRANSLATE_API_KEY)}`, {
+    async function translate(q: string[], format: "text" | "html" = "text"): Promise<string[]> {
+      const provider = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(env.GOOGLE_TRANSLATE_API_KEY!)}`, {
         method: "POST", signal: AbortSignal.timeout(30000),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q: batch.map((field) => field.source), target: body.language, format: "text" }),
+        body: JSON.stringify({ q, target: language, format }),
       });
       if (!provider.ok) throw new Error(`Google Translation API error ${provider.status}: ${await provider.text()}`);
       const result = await provider.json() as { data?: { translations?: { translatedText?: unknown }[] } };
       const translations = result.data?.translations;
-      if (!Array.isArray(translations) || translations.length !== batch.length ||
-        translations.some((item) => !validText(item.translatedText, 2400))) {
-        return json({ error: "Invalid translation result" }, 502);
+      if (!Array.isArray(translations) || translations.length !== q.length ||
+        translations.some((item) => !validText(item.translatedText, 2400))) throw new Error("Invalid translation result");
+      return translations.map((item) => item.translatedText as string);
+    }
+    for (let start = 0; start < fields.length; start += 100) {
+      const batch = fields.slice(start, start + 100);
+      const translations = await translate(batch.map((field) => field.source));
+      for (const [index, field] of batch.entries()) {
+        field.set(translations[index]!);
+        if (validTranslationResult(output, body)) continue;
+        field.set(field.source);
+        if (!body.recipe || !/\d/.test(field.source)) continue;
+        const numbers = field.source.match(/\d+(?:[.,]\d+)*/g) ?? [];
+        const protectedText = field.source.replace(/\d+(?:[.,]\d+)*/g, (_, offset: number) => {
+          const position = (field.source.slice(0, offset).match(/\d+(?:[.,]\d+)*/g) ?? []).length;
+          return `<span class="notranslate">${numbers[position]}</span>`;
+        });
+        const retryCost = protectedText.length;
+        const current = Number(await env.WHISK_KV.get(budgetKey)) || 0;
+        if (current + retryCost > 250000) continue;
+        await env.WHISK_KV.put(budgetKey, String(current + retryCost), { expirationTtl: 35 * 24 * 60 * 60 });
+        const [retried] = await translate([protectedText], "html");
+        const clean = retried?.replace(/<span\b[^>]*>([^<]*)<\/span>/gi, "$1").replace(/<[^>]*>/g, "");
+        if (clean && validText(clean, 2400)) {
+          field.set(clean);
+          if (!validTranslationResult(output, body)) field.set(field.source);
+        }
       }
-      batch.forEach((field, index) => {
-        field.set(translations[index]!.translatedText as string);
-        if (!validTranslationResult(output, body)) field.set(field.source);
-      });
     }
     if (!validTranslationResult(output, body)) return json({ error: "Invalid translation result" }, 502);
     const response = JSON.stringify(output);
