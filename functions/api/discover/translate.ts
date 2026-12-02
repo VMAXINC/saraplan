@@ -109,9 +109,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     for (let start = 0; start < fields.length; start += 100) {
       const batch = fields.slice(start, start + 100);
-      const provider = await fetch("https://translation.googleapis.com/language/translate/v2", {
+      const provider = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
         method: "POST", signal: AbortSignal.timeout(30000),
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ q: batch.map((field) => field.source), target: body.language, format: "text" }),
       });
       if (!provider.ok) throw new Error(`Google Translation API error ${provider.status}: ${await provider.text()}`);
