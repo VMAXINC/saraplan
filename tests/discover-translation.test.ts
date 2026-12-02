@@ -27,6 +27,14 @@ describe("discover translation", () => {
     expect(validTranslationResult({ recipe: { title: "수프", ingredients: [{ name: "소금" }], steps: [{ text: "15분 동안 100도에서 끓이세요." }] } }, source)).toBe(true);
   });
 
+  test("accepts spelled-out quantities rendered as digits while protecting original digits", () => {
+    const source = { cards: [{ title: "These 3-Ingredient Croissants Take Under an Hour", description: "Ready in six minutes" }, { title: "Tiramisù Seven-Layer Cookies" }] };
+    const translated = { cards: [{ title: "1시간 안에 만드는 3가지 재료 크루아상", description: "6분 만에 완성" }, { title: "티라미수 7겹 쿠키" }] };
+    expect(validTranslationResult(translated, source)).toBe(true);
+    translated.cards[0]!.title = "1시간 안에 만드는 4가지 재료 크루아상";
+    expect(validTranslationResult(translated, source)).toBe(false);
+  });
+
   test("stops before a model call when the monthly reservation limit is reached", async () => {
     const kv = { get: async (key: string) => key.startsWith("discover_translation_characters:") ? "250000" : null };
     const request = new Request("https://example.test/api/discover/translate", {
