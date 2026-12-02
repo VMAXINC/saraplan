@@ -107,7 +107,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const response = JSON.stringify(result);
     await env.WHISK_KV.put(cacheKey, response, { expirationTtl: 90 * 24 * 60 * 60 });
     return new Response(response, { headers: { "Content-Type": "application/json" } });
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const providerStatus = /^Gemini API error (\d{3}):/.exec(message)?.[1];
+    // Expose only the status, never the provider response (which may include request data).
+    if (providerStatus) return json({ error: "Translation provider failed", providerStatus: Number(providerStatus) }, 502);
     return json({ error: "Translation failed" }, 502);
   }
 };
