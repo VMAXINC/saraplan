@@ -12,6 +12,8 @@
 | 도메인 | 운영 `saraplan.pages.dev`는 HTTPS 200 응답을 확인했습니다. Pages 프로젝트 도메인 목록에는 이 호스트만 있습니다. [운영 앱](https://saraplan.pages.dev/) |
 | 데모 | `whisk-demo`는 별도 프로젝트입니다. 데모 배포·데이터 갱신 워크플로 및 전용 PR 프리뷰 워크플로는 비활성입니다. 데모 운영 호스트와 접근 상태는 확인 필요. [데모 Wrangler 구성](../../wrangler-demo.toml) |
 
+[`AGENTS.md`](../../AGENTS.md)의 이전 지침과 [`README.md`](../../README.md)의 릴리스·포크·이슈 링크에는 상위 원본 `rsmedstad/whisk`가 남아 있습니다. 팀의 현재 저장소와 배포 대상은 이 표의 GitHub·Cloudflare Pages 항목을 기준으로 확인합니다.
+
 ## 로그인
 
 - 운영 앱의 로그인 화면에서 운영용 공유 암호를 사용합니다. `POST /api/auth`가 암호를 검사하고 발급한 Bearer 세션을 운영 KV에 저장합니다. Preview는 별도의 KV와 별도의 공유 암호를 사용합니다. 봇용 테스트 로그인 경로의 준비 여부는 확인 필요. [인증 구현](../../functions/api/auth.ts)
@@ -27,6 +29,8 @@
 | Workers AI | `AI` | Workers AI | Workers AI |
 
 같은 환경의 KV·R2·Vectorize 별칭 쌍은 각각 같은 자원을 가리킵니다. Pages 런타임이 `ASSETS`를 제공합니다. 데모 구성의 `WHISK_KV`와 `WHISK_R2`는 데모 전용입니다.
+
+위 Production 대상은 Wrangler 및 프로젝트 설정과 함께 현재 운영 배포 `510d6b73-82cc-439e-92f5-5450a7a72957`(커밋 `1244866a`)의 배포별 바인딩에서도 확인했습니다. [전환 사전 검증 보고서](../handoffs/saraplan-physical-storage-preflight/REPORT.md)는 이전 운영 배포 `7f454cd2`(커밋 `5f6a18b2`)와 당시 보존 배포의 `whisk-photos`·`whisk-recipes` 사용을 기록합니다. 복구 후보는 커밋별 바인딩을 직접 대조합니다.
 
 | 설정 위치 | 이름과 확인 상태 |
 | --- | --- |
@@ -45,5 +49,5 @@
 ## 되돌리기
 
 1. Cloudflare Workers & Pages → `saraplan` → Deployments에서 보존된 직전 정상 Production 배포의 커밋과 바인딩을 확인합니다. 승인 후 해당 배포의 메뉴에서 **Rollback to this deployment**를 선택합니다. 이후 `main`의 다음 배포에도 복구 내용을 유지하려면 원인 커밋을 되돌리는 PR을 준비합니다. [Cloudflare Pages 롤백](https://developers.cloudflare.com/pages/configuration/rollbacks/)
-2. Pages 배포 롤백과 KV·R2·Vectorize 데이터 복구는 별도 작업입니다. 정상 배포가 현행 운영 자원과 호환되는지 확인합니다. 저장소 전환 이후 새 대상에 쓰기가 있었다면 새 운영 자원을 유지하면서 앱 버전을 복구하고, 데이터 복구는 전환 당시의 차이와 쓰기 경로를 대조한 뒤 진행합니다. [저장소 전환 사전 검증](../handoffs/saraplan-physical-storage-preflight/REPORT.md)
+2. Pages 배포 롤백과 KV·R2·Vectorize 데이터 복구는 별도 작업입니다. 현재 운영은 `saraplan-photos`·`saraplan-recipes`에 연결됩니다. 원래 `whisk-photos`·`whisk-recipes`에 연결된 버전으로 복구해야 할 경우, 전환 이후 쓰기 범위를 확인하고 현행 운영 대상에 연결하는 코드 복구 버전을 준비합니다. 배포와 함께 데이터를 이전 대상으로 되돌려야 할 경우에는 전환 당시의 차이와 쓰기 경로를 대조합니다. [저장소 전환 사전 검증](../handoffs/saraplan-physical-storage-preflight/REPORT.md)
 3. 복구 후 운영 홈과 기존 세션의 레시피 조회, 사진 로딩, 검색을 확인합니다. 관리 대상인 경우 AI와 Discover 번역도 확인합니다.
