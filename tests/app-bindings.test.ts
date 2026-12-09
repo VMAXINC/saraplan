@@ -4,21 +4,6 @@ import { onRequestDelete as deleteRecipe } from "../functions/api/recipes/[id]";
 import { onRequestPut as saveTags } from "../functions/api/tags";
 import { onRequest as servePhoto } from "../functions/photos/[[path]]";
 import { onRequest as mcp } from "../functions/mcp";
-import { withAppBindings } from "../functions/lib/app-bindings";
-
-test("blank string aliases fall back and configured secret text stays verbatim", async () => {
-  const handle = withAppBindings<{ APP_SECRET: string }>(({ env }) => new Response(JSON.stringify(env.APP_SECRET)));
-  for (const [alias, expected] of [
-    ["", "legacy fixture"],
-    [" \t\n", "legacy fixture"],
-    ["  alias fixture  ", "  alias fixture  "],
-  ]) {
-    const response = await handle({
-      env: { APP_SECRET: "legacy fixture", SARAPLAN_APP_SECRET: alias },
-    } as Parameters<typeof handle>[0]);
-    expect(await response.json()).toBe(expected);
-  }
-});
 
 test("API auth and writes select the same KV binding during the transition", async () => {
   for (const useAlias of [false, true]) {
@@ -94,7 +79,7 @@ test("recipe deletion uses the selected KV and Vectorize bindings", async () => 
   expect(deleted).toEqual(["recipe:synthetic-recipe", "synthetic-recipe"]);
 });
 
-test("MCP authorizes with the alias and continues to fail closed without a dedicated token", async () => {
+test("MCP uses its existing token and accepts either KV binding", async () => {
   const request = () => new Request("https://example.test/mcp", {
     method: "POST",
     headers: { Authorization: "Bearer synthetic-mcp-secret" },
@@ -103,7 +88,7 @@ test("MCP authorizes with the alias and continues to fail closed without a dedic
   const kv = { get: async () => null };
   for (const env of [
     { WHISK_MCP_TOKEN: "synthetic-mcp-secret", WHISK_KV: kv },
-    { SARAPLAN_MCP_TOKEN: "synthetic-mcp-secret", WHISK_MCP_TOKEN: "outdated", SARAPLAN_KV: kv },
+    { WHISK_MCP_TOKEN: "synthetic-mcp-secret", SARAPLAN_KV: kv },
   ]) {
     const response = await mcp({ request: request(), env } as unknown as Parameters<typeof mcp>[0]);
     expect(response.status).toBe(200);
@@ -111,7 +96,7 @@ test("MCP authorizes with the alias and continues to fail closed without a dedic
   }
   const response = await mcp({
     request: request(),
-    env: { SARAPLAN_APP_SECRET: "synthetic-mcp-secret" },
+    env: { APP_SECRET: "synthetic-mcp-secret", SARAPLAN_KV: kv },
   } as unknown as Parameters<typeof mcp>[0]);
   expect(response.status).toBe(401);
 });

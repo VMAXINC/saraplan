@@ -2,7 +2,7 @@
 
 ## Compatibility release
 
-The active `saraplan.pages.dev` production deployment and `VMAXINC/saraplan` `origin/main` both reported `f335e88ea30738710e2a2f4dd0ac363b61afa1c2` (PR #24). The separate organizational `whisk-9dl.pages.dev` project reported `5b698607b07235533e4ce180cf863894c98bd699` in Production and has automatic production deployment disabled. Saraplan's Cloudflare account and Git source matched the organization and fork. Saraplan's native Git integration permits Production and Preview builds. The GitHub Actions workflow also uploads to `saraplan` and uses a Preview isolation script for PR deploys. Production was deployed using the Wrangler file. These observations came from read-only Pages API requests. [Pages Wrangler configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/)
+The read-only Pages API check reported `8694c60f6a4b80d9abb38a03a95879bc9799223f` (PR #26) as the active `saraplan.pages.dev` Production deployment. PR #25 includes that `main` commit. Saraplan is the GitHub Actions upload target and its PR workflow validates Preview isolation. [Pages Wrangler configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/)
 
 The Pages handler wrapper selects the Saraplan binding where supplied. It passes existing handlers their usual environment names and covers auth middleware, authenticated and public API routes, photo serving and MCP. The PR's Production alias pairs use the same existing shared targets, so app writes, deletes, and code rollback keep using the same storage. Preview KV and R2 use their existing Preview targets, which differ from Production. Current Preview points at the Production Vectorize index. The proposed Preview configuration gives both names the new Preview-only index. That way its new deployments cannot query or mutate Production vectors. Previously deployed preview URLs can retain deployment-time bindings and must be accounted for during cutover. The direct deploy command targets Saraplan, and the PR runner checks the checked-in Preview configuration against the expected isolated destinations.
 
@@ -17,17 +17,14 @@ Pages supports one Workers AI binding per project. Runtime accepts either name f
 
 ## Secret names
 
-Pages exposes secret names and types through the API. This task had no approved private source for their original values. Enter each available value for its own environment in the Saraplan Pages console. Previous handoff evidence identified Production provider placeholders at the time. Recheck the approved source values before registering any aliases.
+The runtime uses the established Cloudflare variable and secret names in both environments. The values stay scoped to their respective environments. The MCP route uses its separate `WHISK_MCP_TOKEN` contract and stays locked if the token is absent.
 
-| Environment | Existing name | New name |
-| --- | --- | --- |
-| Production and Preview, with their respective values | `APP_SECRET` | `SARAPLAN_APP_SECRET` |
-| Production | `GEMINI_API_KEY` | `SARAPLAN_GEMINI_API_KEY` |
-| Production | `GOOGLE_TRANSLATE_API_KEY` | `SARAPLAN_GOOGLE_TRANSLATE_API_KEY` |
-| Production | `GROQ_API_KEY` | `SARAPLAN_GROQ_API_KEY` |
-| Production | `OPENAI_API_KEY` | `SARAPLAN_OPENAI_API_KEY` |
+| Environment | Existing names with type `secret_text` | `SARAPLAN_*` environment variables or secrets | Configured `SARAPLAN_*` service bindings |
+| --- | --- | --- | --- |
+| Production | `APP_SECRET`, `GEMINI_API_KEY`, `GOOGLE_TRANSLATE_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` | None | None |
+| Preview | `APP_SECRET` | None | `SARAPLAN_KV` (KV namespace), `SARAPLAN_R2` (R2 bucket) |
 
-The four Production provider keys in the table are absent from Preview. Both environments lack `WHISK_MCP_TOKEN`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`, `CEREBRAS_API_KEY`, `CF_ACCOUNT_ID`, `CF_BR_TOKEN`, `APIFY_API_TOKEN`, `UNSPLASH_ACCESS_KEY`, `DEMO_MODE` and `OWNER_PASSWORD`. The runtime supports `SARAPLAN_MCP_TOKEN` and a `SARAPLAN_` prefix for the other listed app settings only if those settings are configured in the future. MCP remains locked without its dedicated token. [Cloudflare Pages secrets](https://developers.cloudflare.com/pages/functions/bindings/#secrets)
+This inventory comes from a read-only Pages project GET. Neither environment lists `WHISK_MCP_TOKEN`. The aliased Production bindings staged earlier are absent from current project settings after the PR #26 deployment. [Cloudflare Pages secrets](https://developers.cloudflare.com/pages/functions/bindings/#secrets)
 
 ## Staged resources and verification
 
@@ -43,11 +40,11 @@ The ordinary PR workflow passes `https://saraplan.pages.dev` as `PROD_URL` and p
 
 Before upload, the Saraplan runner checks both names in Production project settings and the canonical deployment. It validates the checked-in isolation for KV, R2, and Vectorize and checks the existing Preview KV/R2 pairs. The upload establishes the isolated Preview index. Post-deploy checks both bindings for each store in the exact successful Preview deployment and project settings, and compares both copies of the Production snapshot. The existing canonical Production deployment still has legacy names only, so ordinary Preview validation requires the approved compatibility deployment first. The checks-only PR does not publish an app deployment.
 
-The Preview setup sends only `ENVIRONMENT=preview` and the two Preview auth secret names with the same Preview-only value. It copies zero Production variables and uses the same Preview value for the post-deploy auth check. The runtime skips empty or whitespace-only string aliases and passes nonblank strings through verbatim. The Production secret aliases in the table above still need approved inputs.
+The Preview setup sends only `ENVIRONMENT=preview` and the existing `APP_SECRET` name with a Preview-only value. It copies zero Production variables and uses the same Preview value for the post-deploy auth check. The runtime alias map applies only to KV, R2, Vectorize and Workers AI.
 
 ## Integration with PR #26
 
-Saraplan is the default project and Production URL for direct deployment and the Preview scripts. The manual maintenance workflow still takes a successful Preview deployment ID. In its `all` phase the script verifies that existing deployment's isolated bindings and checks login with the existing `PREVIEW_APP_SECRET`. This avoids rotating project secrets after the deployment that the workflow is about to test. The ordinary PR's pre-deploy phase provisions the two Preview secret names before upload. The Kitchn helper still rejects Saraplan's Production KV or R2 in either demo environment, and Git enforces LF for shell scripts.
+Saraplan is the default project and Production URL for direct deployment and the Preview scripts. The manual maintenance workflow still takes a successful Preview deployment ID. In its `all` phase the script verifies that existing deployment's isolated bindings and checks login with the existing `PREVIEW_APP_SECRET`. This avoids rotating project secrets after the deployment that the workflow is about to test. The ordinary PR's pre-deploy phase sets the Preview-only `APP_SECRET` before upload. The Kitchn helper still rejects Saraplan's Production KV or R2 in either demo environment, and Git enforces LF for shell scripts.
 
 ## Cutover and rollback gates
 
@@ -60,10 +57,10 @@ Saraplan is the default project and Production URL for direct deployment and the
 ## Local checks
 
 - `bun install --frozen-lockfile`
-- `bun test` — 298 passed, 0 failed, 783 assertions after review
+- `bun test` — 297 passed, 0 failed, 780 assertions
 - `bun run build` and `bun x tsc --noEmit` — passed
 - `bash -n scripts/isolate-preview-storage.sh`, TOML alias parity and cross-environment isolation checks, and `git diff --check` — passed
 - `wrangler@4.151.0 pages functions build` — compiled the Pages Worker successfully.
 - Isolated `wrangler@4.151.0 pages dev` with fresh local persistence — legacy-only and alias-only bindings both passed login, bearer-session validation, a protected KV write and read, and the public R2 missing-object route. No live credentials or bindings were used.
-- Mocked `pre-deploy` and `post-deploy` shell phases verified the exact auth URLs, the Preview-only two-secret PATCH, snapshot fields, and rejection of shared Vectorize before any auth request.
+- Mocked `pre-deploy` and `post-deploy` shell phases verified the exact auth URLs, the Preview-only `APP_SECRET` PATCH, snapshot fields, and rejection of shared Vectorize before any auth request.
 - The repository has no lint script.

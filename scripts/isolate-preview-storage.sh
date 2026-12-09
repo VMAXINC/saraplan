@@ -531,15 +531,14 @@ set_preview_env() {
   local password="$1"
   local env_body
   # Only send explicitly Preview-scoped entries. Production settings are never read here.
-  env_body="$(jq -nc --arg secret "$password" --arg project "$PROJECT" '
-    def app_secret: {type: "secret_text", value: $secret};
+  env_body="$(jq -nc --arg secret "$password" '
     {
       deployment_configs: {
         preview: {
-          env_vars: (
-            {ENVIRONMENT: {type: "plain_text", value: "preview"}, APP_SECRET: app_secret}
-            + if $project == "saraplan" then {SARAPLAN_APP_SECRET: app_secret} else {} end
-          )
+          env_vars: {
+            ENVIRONMENT: {type: "plain_text", value: "preview"},
+            APP_SECRET: {type: "secret_text", value: $secret}
+          }
         }
       }
     }
@@ -591,11 +590,9 @@ verify_saraplan_preview() {
   fi
   deployment="$(get_deployment "${BASH_REMATCH[1]}" preview)"
   if ! jq -e --arg url "$PREVIEW_URL" '
-    .url == $url
-    and .env_vars.APP_SECRET.type == "secret_text"
-    and .env_vars.SARAPLAN_APP_SECRET.type == "secret_text"
+    .url == $url and .env_vars.APP_SECRET.type == "secret_text"
   ' <<< "$deployment" >/dev/null; then
-    echo "::error::Preview deployment URL or app secret aliases do not match." >&2
+    echo "::error::Unexpected Preview deployment URL or missing Preview APP_SECRET." >&2
     exit 1
   fi
   settings="$(echo "$raw" | jq -ce '.result.deployment_configs.preview')"
