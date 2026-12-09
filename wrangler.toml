@@ -45,11 +45,11 @@ id = "d92074c963d74daba7d6ae56a21f1fe9"
 
 [[env.preview.r2_buckets]]
 binding = "WHISK_R2"
-bucket_name = "whisk-photos-preview"
+bucket_name = "saraplan-photos-preview"
 
 [[env.preview.r2_buckets]]
 binding = "SARAPLAN_R2"
-bucket_name = "whisk-photos-preview"
+bucket_name = "saraplan-photos-preview"
 
 [env.preview.ai]
 binding = "AI"
