@@ -251,6 +251,32 @@ ensure_preview_r2() {
 
 inject_wrangler_preview() {
   local kv_id="$1"
+  if [[ "$PROJECT" == "saraplan" ]]; then
+    # Both deployment paths use the checked-in Preview configuration for Saraplan.
+    # Fail closed if the dashboard targets and the deploy config disagree.
+    python3 - "$WRANGLER_TOML" "$kv_id" "$2" <<'PY'
+import sys
+import tomllib
+
+path, kv_id, bucket = sys.argv[1:]
+with open(path, "rb") as file:
+    config = tomllib.load(file)
+
+preview = config["env"]["preview"]
+resources = (
+    ("kv_namespaces", "id", "WHISK_KV", "SARAPLAN_KV", kv_id),
+    ("r2_buckets", "bucket_name", "WHISK_R2", "SARAPLAN_R2", bucket),
+    ("vectorize", "index_name", "VECTORIZE", "SARAPLAN_VECTORIZE", "saraplan-recipes-preview"),
+)
+for kind, field, legacy, alias, expected in resources:
+    targets = {binding["binding"]: binding[field] for binding in preview[kind]}
+    production = {binding[field] for binding in config[kind]}
+    if targets != {legacy: expected, alias: expected} or expected in production:
+        sys.exit(f"Invalid or shared Saraplan Preview {kind} configuration")
+PY
+    return
+  fi
+
   local kv_id_line=""
   if [[ -n "$kv_id" ]]; then
     kv_id_line="id = \"${kv_id}\""
@@ -443,7 +469,7 @@ phase_pre_deploy() {
     echo "preview_r2_name=${preview_r2}" >> "$GITHUB_OUTPUT"
   fi
 
-  inject_wrangler_preview "$preview_kv"
+  inject_wrangler_preview "$preview_kv" "$preview_r2"
   ensure_password
   set_preview_env "$(read_password)"
 }
@@ -482,11 +508,17 @@ bind_preview_storage() {
   fi
   echo "PATCH preview bindings only (production omitted)"
   local body
-  body="$(jq -nc --arg kv "$kv_id" --arg r2 "$r2_name" '{
+  body="$(jq -nc --arg kv "$kv_id" --arg r2 "$r2_name" --arg project "$PROJECT" '{
     deployment_configs: {
       preview: {
-        kv_namespaces: { WHISK_KV: { namespace_id: $kv } },
-        r2_buckets: { WHISK_R2: { name: $r2 } }
+        kv_namespaces: (
+          { WHISK_KV: { namespace_id: $kv } }
+          + if $project == "saraplan" then { SARAPLAN_KV: { namespace_id: $kv } } else {} end
+        ),
+        r2_buckets: (
+          { WHISK_R2: { name: $r2 } }
+          + if $project == "saraplan" then { SARAPLAN_R2: { name: $r2 } } else {} end
+        )
       }
     }
   }')"

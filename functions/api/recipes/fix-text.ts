@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { patchRecipeIndex } from "../../lib/recipe-index";
 
 interface Env {
@@ -36,7 +37,7 @@ function fixText(str: string): string {
 }
 
 // POST /api/recipes/fix-text - Fix HTML stripping artifacts in stored recipes
-export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ env }) => {
   const index =
     ((await env.WHISK_KV.get("recipes:index", "json")) as RecipeIndexEntry[] | null) ?? [];
 
@@ -88,4 +89,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
     JSON.stringify({ updated, total: index.length }),
     { headers: { "Content-Type": "application/json" } }
   );
-};
+});

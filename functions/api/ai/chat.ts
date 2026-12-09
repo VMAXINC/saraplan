@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -154,7 +155,7 @@ function formatAIError(errMsg: string, provider: string, model: string): string 
   return `${displayName} (${model}) error: ${errMsg.slice(0, 300)}. Check Settings > AI or try again.`;
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   const startTime = Date.now();
   const body = (await request.json()) as ChatBody;
   const { messages: rawMessages } = body;
@@ -674,7 +675,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       { headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});
 
 // ── External recipe search (NYT Cooking REST API) ───────────
 

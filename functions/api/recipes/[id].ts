@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { upsertRecipeEmbedding, recipeToEmbeddingInput } from "../../lib/embeddings";
 import { mutateRecipeIndex, updateIndexEntry, type IndexEntryBase } from "../../lib/recipe-index";
 import { readJsonBody } from "../../lib/recipe-input";
@@ -51,7 +52,7 @@ function computeAvgRating(ratings: Record<string, number> | undefined): number |
 }
 
 // GET /api/recipes/:id
-export const onRequestGet: PagesFunction<Env> = async ({ params, env, data }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ params, env, data }) => {
   const id = params.id as string;
   const recipe = (await env.WHISK_KV.get(`recipe:${id}`, "json")) as Record<string, unknown> | null;
 
@@ -76,10 +77,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, data }) =>
   return new Response(JSON.stringify(updated), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // PUT /api/recipes/:id
-export const onRequestPut: PagesFunction<Env> = async ({
+export const onRequestPut = withAppBindings<Env>(async ({
   params,
   request,
   env,
@@ -193,10 +194,10 @@ export const onRequestPut: PagesFunction<Env> = async ({
   return new Response(JSON.stringify(updated), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // DELETE /api/recipes/:id
-export const onRequestDelete: PagesFunction<Env> = async ({ params, env, waitUntil }) => {
+export const onRequestDelete = withAppBindings<Env>(async ({ params, env, waitUntil }) => {
   const id = params.id as string;
   await env.WHISK_KV.delete(`recipe:${id}`);
 
@@ -213,4 +214,4 @@ export const onRequestDelete: PagesFunction<Env> = async ({ params, env, waitUnt
   }
 
   return new Response(null, { status: 204 });
-};
+});

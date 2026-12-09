@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 import { MAX_PHOTO_BYTES, normalizePhotoType, storePhoto } from "../lib/photo-store";
 
 interface Env {
@@ -12,7 +13,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 // POST /api/upload
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -44,4 +45,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } catch {
     return json({ error: "Upload failed" }, 500);
   }
-};
+});

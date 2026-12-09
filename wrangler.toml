@@ -1,29 +1,66 @@
-name = "whisk"
+name = "saraplan"
 compatibility_date = "2024-12-01"
 pages_build_output_dir = "dist"
 
-# Production bindings. Do not add [env.production] — dashboard secrets stay in the Pages config.
-# Preview isolation: scripts/isolate-preview-storage.sh adds [env.preview] with its own
-# KV/R2 ids once CLOUDFLARE_API_TOKEN can create Workers KV + R2. Until then, preview
-# deploys keep using these top-level production ids.
-# KV Namespaces - create with: npx wrangler kv namespace create WHISK_KV
+# Both names use the existing production resources during the compatibility release.
 [[kv_namespaces]]
 binding = "WHISK_KV"
-id = "7bccbc655fac44cb8e9ae0bd08892b5b" # Fill in after running: npx wrangler kv namespace create WHISK_KV
+id = "7bccbc655fac44cb8e9ae0bd08892b5b"
 
-# R2 Bucket - create with: npx wrangler r2 bucket create whisk-photos
+[[kv_namespaces]]
+binding = "SARAPLAN_KV"
+id = "7bccbc655fac44cb8e9ae0bd08892b5b"
+
 [[r2_buckets]]
 binding = "WHISK_R2"
 bucket_name = "whisk-photos"
 
-# Workers AI binding (for generating embeddings)
+[[r2_buckets]]
+binding = "SARAPLAN_R2"
+bucket_name = "whisk-photos"
+
+# Pages supports one Workers AI binding per project.
 [ai]
 binding = "AI"
 
-# Vectorize index - create with: npx wrangler vectorize create whisk-recipes --dimensions=768 --metric=cosine
 [[vectorize]]
 binding = "VECTORIZE"
 index_name = "whisk-recipes"
 
+[[vectorize]]
+binding = "SARAPLAN_VECTORIZE"
+index_name = "whisk-recipes"
+
 [vars]
 ENVIRONMENT = "production"
+
+# Explicit Preview targets apply to both native Git builds and Direct Upload.
+[[env.preview.kv_namespaces]]
+binding = "WHISK_KV"
+id = "d92074c963d74daba7d6ae56a21f1fe9"
+
+[[env.preview.kv_namespaces]]
+binding = "SARAPLAN_KV"
+id = "d92074c963d74daba7d6ae56a21f1fe9"
+
+[[env.preview.r2_buckets]]
+binding = "WHISK_R2"
+bucket_name = "whisk-photos-preview"
+
+[[env.preview.r2_buckets]]
+binding = "SARAPLAN_R2"
+bucket_name = "whisk-photos-preview"
+
+[env.preview.ai]
+binding = "AI"
+
+[[env.preview.vectorize]]
+binding = "VECTORIZE"
+index_name = "saraplan-recipes-preview"
+
+[[env.preview.vectorize]]
+binding = "SARAPLAN_VECTORIZE"
+index_name = "saraplan-recipes-preview"
+
+[env.preview.vars]
+ENVIRONMENT = "preview"

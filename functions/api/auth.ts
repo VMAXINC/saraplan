@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 interface Env {
   APP_SECRET: string;
   OWNER_PASSWORD?: string;
@@ -76,7 +77,7 @@ async function timingSafeEqualStr(a: string, b: string): Promise<boolean> {
 }
 
 // Check if a book (household) already exists — unauthenticated
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env }) => {
   try {
     const household = await env.WHISK_KV.get<Household>("household", "json");
     const bookExists = !!household && household.members.length > 0;
@@ -88,9 +89,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   try {
     const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown";
     const rate = await checkAndIncrementRate(env.WHISK_KV, clientIp);
@@ -244,4 +245,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -24,7 +25,7 @@ const VALID_CATEGORIES = [
   "frozen", "bakery", "beverages", "other",
 ];
 
-export const onRequestPost: PagesFunction<Env> = async (context) => {
+export const onRequestPost = withAppBindings<Env>(async (context) => {
   const body = (await context.request.json()) as ClassifyRequest;
   const { items } = body;
 
@@ -103,4 +104,4 @@ Respond with ONLY a JSON array. No explanation, no markdown. Example:
   return new Response(JSON.stringify({ items: allResults }), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});

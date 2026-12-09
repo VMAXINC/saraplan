@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -16,7 +17,7 @@ interface GroupStepsBody {
 }
 
 // POST /api/ai/group-steps - AI-powered step section grouping
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as GroupStepsBody;
 
   // Input sanitization: truncate and strip control characters
@@ -88,4 +89,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

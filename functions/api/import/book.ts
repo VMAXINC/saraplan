@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { mutateRecipeIndex, type IndexEntryBase } from "../../lib/recipe-index";
 import { readJsonBody, normalizeRecipeInput } from "../../lib/recipe-input";
 import { isSafeFetchUrl } from "../../lib/ssrf";
@@ -78,7 +79,7 @@ async function downloadPhoto(
 
 // POST /api/import/book — Import a single recipe from a book export
 // Query params: mode=add|skip|overwrite (default: add)
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   try {
     const url = new URL(request.url);
     const mode = (url.searchParams.get("mode") ?? "add") as "add" | "skip" | "overwrite";
@@ -216,4 +217,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

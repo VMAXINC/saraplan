@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import type { Env, DiscoverCategory, DiscoverSource, DiscoverConfig, DiscoverSourceConfig } from "../../../src/types";
 import {
   loadAIConfig,
@@ -637,7 +638,7 @@ function sanitizeDietTags(tags: string[], text: string): string[] {
 
 // ── GET: return category-grouped feed from archive ──────
 
-export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   const [archive, config] = await Promise.all([
     env.WHISK_KV.get<Archive>(ARCHIVE_KEY, "json"),
     loadConfig(env),
@@ -784,12 +785,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
 
   const filtered: Archive = { lastRefreshed: archive.lastRefreshed, items: visibleItems };
   return Response.json(archiveToCategoryFeed(filtered));
-};
+});
 
 // ── POST: refresh feed by scraping, merge into archive ──
 // Pass ?force=true to bypass 2-day rate limit (still respects 1-hour minimum)
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   brWarnings = []; // Reset warnings for this refresh cycle
   nonRecipeRejects = []; // Reset non-recipe reject tally for this refresh cycle
   const [archive, config] = await Promise.all([
@@ -1151,7 +1152,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     newCount: newItems.length + resurrectedCount,
     ...(warnings.length > 0 ? { warnings } : {}),
   });
-};
+});
 
 // ── Pre-cache recipe details for fast viewing ──
 // Fetches individual recipe pages via direct HTTP (no browser rendering),
@@ -1398,7 +1399,7 @@ async function drainPendingRecipeCache(
 
 // ── PATCH: update a feed item (e.g. fix image after import) ──
 
-export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPatch = withAppBindings<Env>(async ({ request, env }) => {
   const { url, imageUrl, totalTime, tags, category } = (await request.json()) as {
     url: string;
     imageUrl?: string;
@@ -1434,10 +1435,10 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
     await env.WHISK_KV.put(ARCHIVE_KEY, JSON.stringify(archive));
   }
   return Response.json({ ok: true, updated });
-};
+});
 
 /** DELETE /api/discover/feed?url=... — remove a single item from the feed */
-export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestDelete = withAppBindings<Env>(async ({ request, env }) => {
   const reqUrl = new URL(request.url);
   const itemUrl = reqUrl.searchParams.get("url");
   if (!itemUrl) {
@@ -1458,7 +1459,7 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
     await env.WHISK_KV.put(ARCHIVE_KEY, JSON.stringify(archive));
   }
   return Response.json({ ok: true, removed: archive.items.length < before });
-};
+});
 
 /** Convert archive to category-grouped feed for the UI, sanitizing images.
  *  Re-classifies items on every serve so improvements to the regex

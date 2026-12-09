@@ -1,9 +1,10 @@
+import { withAppBindings } from "../../lib/app-bindings";
 interface Env {
   WHISK_KV: KVNamespace;
 }
 
 // POST /api/share/create - Generate share token for a recipe
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   try {
     const { recipeId } = (await request.json()) as { recipeId: string };
     const recipe = (await env.WHISK_KV.get(`recipe:${recipeId}`, "json")) as Record<string, unknown> | null;
@@ -50,4 +51,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

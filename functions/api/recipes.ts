@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 import { upsertRecipeEmbedding, recipeToEmbeddingInput } from "../lib/embeddings";
 import { readJsonBody, normalizeRecipeInput } from "../lib/recipe-input";
 import { findRecipeIdBySourceUrl } from "../lib/source-url";
@@ -41,7 +42,7 @@ function computeDifficulty(totalMinutes: number, ingredientCount: number, stepCo
 }
 
 // GET /api/recipes - List all recipes (returns index with per-user favorites)
-export const onRequestGet: PagesFunction<Env> = async ({ env, data, waitUntil }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env, data, waitUntil }) => {
   // Self-heal ghost/orphan index entries in the background (throttled).
   waitUntil(maybeReconcileRecipeIndex(env.WHISK_KV));
   const index =
@@ -60,10 +61,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, data, waitUntil })
   return new Response(JSON.stringify(resolved), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // POST /api/recipes - Create a new recipe
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, data, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, data, waitUntil }) => {
   try {
     const body = await readJsonBody(request);
     if (!body.ok) {
@@ -162,4 +163,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data, wa
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});
