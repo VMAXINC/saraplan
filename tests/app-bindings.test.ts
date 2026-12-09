@@ -4,6 +4,21 @@ import { onRequestDelete as deleteRecipe } from "../functions/api/recipes/[id]";
 import { onRequestPut as saveTags } from "../functions/api/tags";
 import { onRequest as servePhoto } from "../functions/photos/[[path]]";
 import { onRequest as mcp } from "../functions/mcp";
+import { withAppBindings } from "../functions/lib/app-bindings";
+
+test("blank string aliases fall back and configured secret text stays verbatim", async () => {
+  const handle = withAppBindings<{ APP_SECRET: string }>(({ env }) => new Response(JSON.stringify(env.APP_SECRET)));
+  for (const [alias, expected] of [
+    ["", "legacy fixture"],
+    [" \t\n", "legacy fixture"],
+    ["  alias fixture  ", "  alias fixture  "],
+  ]) {
+    const response = await handle({
+      env: { APP_SECRET: "legacy fixture", SARAPLAN_APP_SECRET: alias },
+    } as Parameters<typeof handle>[0]);
+    expect(await response.json()).toBe(expected);
+  }
+});
 
 test("API auth and writes select the same KV binding during the transition", async () => {
   for (const useAlias of [false, true]) {

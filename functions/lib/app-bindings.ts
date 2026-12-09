@@ -35,7 +35,8 @@ export function withAppBindings<Env>(
     const env: Record<string, unknown> = { ...context.env };
     for (const [legacy, alias] of Object.entries(aliases)) {
       const value = env[alias];
-      if (value !== null && value !== undefined) env[legacy] = value;
+      if (value == null || (typeof value === "string" && value.trim().length === 0)) continue;
+      env[legacy] = value;
     }
     // As before, a deployment must supply each required binding under a supported name.
     return handler({ ...context, env: env as EventContext<Env, string, Record<string, unknown>>["env"] });
