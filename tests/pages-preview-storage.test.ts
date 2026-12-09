@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,3 +91,24 @@ for (const resource of resources) {
     expect(verify("production", fixture("production"), path).exitCode).toBe(1);
   });
 }
+
+test("repo wrangler.toml binds Preview to the Saraplan-named isolated stores", () => {
+  const repoConfig = readFileSync(fileURLToPath(new URL("../wrangler.toml", import.meta.url)), "utf8");
+  const preview = repoConfig.slice(repoConfig.indexOf("[[env.preview."));
+  const production = repoConfig.slice(0, repoConfig.indexOf("[[env.preview."));
+  expect(preview.match(/bucket_name = "([^"]+)"/g)).toEqual([
+    'bucket_name = "saraplan-photos-preview"',
+    'bucket_name = "saraplan-photos-preview"',
+  ]);
+  expect(preview).toContain('id = "d92074c963d74daba7d6ae56a21f1fe9"');
+  expect(repoConfig).not.toContain("whisk-photos-preview");
+  expect(production).toContain('bucket_name = "saraplan-photos"');
+  expect(production).toContain('id = "7bccbc655fac44cb8e9ae0bd08892b5b"');
+});
+
+test("isolation script defaults to the Saraplan-named Preview stores", () => {
+  const script = readFileSync(fileURLToPath(new URL("../scripts/isolate-preview-storage.sh", import.meta.url)), "utf8");
+  expect(script).toContain('PREVIEW_KV_TITLE="${PREVIEW_KV_TITLE:-saraplan-preview-kv}"');
+  expect(script).toContain('PREVIEW_R2_NAME="${PREVIEW_R2_NAME:-saraplan-photos-preview}"');
+  expect(script).toContain('PROD_R2_NAME="${PROD_R2_NAME:-saraplan-photos}"');
+});
