@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { loadAIConfig, resolveConfig, callTextAI, type ProviderEnv } from "../../lib/ai-providers";
 import { wrapUntrusted } from "../../lib/untrusted";
 import {
@@ -17,7 +18,7 @@ const TAGS = ["PAGE_TEXT"];
 
 // POST /api/import/text — turn pasted recipe page text into a recipe (behind the
 // standard auth middleware). No page fetch: the user copied the text themselves.
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   let body: { text?: unknown };
   try {
     body = (await request.json()) as { text?: unknown };
@@ -61,4 +62,4 @@ Rules: only use what is in the text, never invent ingredients or steps. Skip com
   } catch (err) {
     return json({ error: err instanceof Error ? err.message : "AI parsing failed" }, 500);
   }
-};
+});

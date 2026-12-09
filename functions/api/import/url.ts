@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -141,7 +142,7 @@ async function hashUrl(url: string): Promise<string> {
 }
 
 // POST /api/import/url - Scrape recipe from URL
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   try {
     const startedAt = Date.now();
     const budgetLeft = () => IMPORT_BUDGET_MS - (Date.now() - startedAt);
@@ -556,7 +557,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});
 
 // ── Backfill helper ─────────────────────────────────────────
 

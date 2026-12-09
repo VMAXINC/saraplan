@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { patchRecipeIndex } from "../../lib/recipe-index";
 
 interface Env {
@@ -90,7 +91,7 @@ function extractImageFromHtml(html: string): string | null {
 }
 
 // POST /api/recipes/recrawl — Re-fetch images for recipes that have sourceUrl but missing/broken thumbnails
-export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ env }) => {
   try {
     const index =
       ((await env.WHISK_KV.get("recipes:index", "json")) as RecipeIndexEntry[]) ?? [];
@@ -189,4 +190,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});

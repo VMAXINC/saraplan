@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -21,7 +22,7 @@ interface ParsedEntry {
 }
 
 // POST /api/import/parse — AI-powered recipe list parsing
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as ParseBody;
   const { text } = body;
 
@@ -131,4 +132,4 @@ Example output:
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});

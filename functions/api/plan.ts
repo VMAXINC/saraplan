@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 interface Env {
   WHISK_KV: KVNamespace;
 }
@@ -7,7 +8,7 @@ interface Env {
 const VALID_PLAN_ID = /^(current|\d{4}-W\d{2})$/;
 
 // GET /api/plan?week=YYYY-WXX
-export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ request, env }) => {
   const url = new URL(request.url);
   const week = url.searchParams.get("week") ?? "current";
 
@@ -22,10 +23,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return new Response(JSON.stringify(plan), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // PUT /api/plan
-export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPut = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as { id: string };
 
   if (typeof body.id !== "string" || !VALID_PLAN_ID.test(body.id)) {
@@ -39,4 +40,4 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
   return new Response(JSON.stringify(body), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});

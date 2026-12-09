@@ -3,9 +3,8 @@
 # Never writes production bindings, secrets, or data.
 #
 # PHASE=pre-deploy   snapshot + create KV/R2 + inject wrangler.toml [env.preview]
-# PHASE=post-deploy  bind preview KV/R2, set preview APP_SECRET, copy plaintext vars,
-#                    assert production unchanged, verify /api/auth
-# PHASE=all          pre + post (no pages deploy)
+# PHASE=post-deploy  verify deployed Preview storage and auth, assert production unchanged
+# PHASE=all          verify an existing Saraplan Preview (pre + post for legacy projects)
 set -euo pipefail
 
 PHASE="${PHASE:-all}"
@@ -18,6 +17,7 @@ PREVIEW_URL="${PREVIEW_URL:-}"
 PROD_URL="${PROD_URL:-https://saraplan.pages.dev}"
 STATE_DIR="${STATE_DIR:-${GITHUB_WORKSPACE:-.}/.isolate-preview}"
 WRANGLER_TOML="${WRANGLER_TOML:-wrangler.toml}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
   echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required"
@@ -47,11 +47,6 @@ cf_request() {
     code="$(curl -sS -o "$tmp" -w '%{http_code}' -X "$method" "${AUTH[@]}" "${API}${path}")" || true
   fi
   echo "CF ${method} ${path} -> HTTP ${code} ($(wc -c < "$tmp") bytes)" >&2
-  if [[ ! "$code" =~ ^2 ]]; then
-    echo "CF error body:" >&2
-    head -c 2000 "$tmp" >&2
-    echo >&2
-  fi
   cat "$tmp"
   rm -f "$tmp"
 }
@@ -65,7 +60,7 @@ require_success() {
   local ctx="$2"
   if ! echo "$raw" | jq -e '.success == true' >/dev/null 2>&1; then
     echo "::error::Cloudflare API failed: ${ctx}" >&2
-    echo "$raw" | jq '{success, errors, messages}' 2>/dev/null >&2 || echo "$raw" >&2
+    echo "$raw" | jq '{success, error_codes: [.errors[]?.code]}' 2>/dev/null >&2 || true
     exit 1
   fi
 }
@@ -74,20 +69,50 @@ get_project() {
   cf_get "/pages/projects/${PROJECT}"
 }
 
+check_saraplan_storage() {
+  python3 "${SCRIPT_DIR}/check-pages-storage.py" "$WRANGLER_TOML" "$1"
+}
+
+get_deployment() {
+  local id="$1" scope="$2" raw
+  raw="$(cf_get "/pages/projects/${PROJECT}/deployments/${id}")"
+  require_success "$raw" "GET ${scope} deployment"
+  if ! echo "$raw" | jq -ce --arg project "$PROJECT" --arg scope "$scope" '
+    .result | select(.project_name == $project and .environment == $scope
+      and .latest_stage.status == "success" and .is_skipped == false)
+  '; then
+    echo "::error::Expected a successful ${scope} deployment for ${PROJECT}." >&2
+    return 1
+  fi
+}
+
+storage_snapshot() {
+  jq -cS '{
+    kv: .kv_namespaces, r2: .r2_buckets, d1: .d1_databases,
+    vectorize: .vectorize_bindings,
+    env_names: (.env_vars // {} | with_entries(.value |= .type))
+  }'
+}
+
 snapshot_production() {
   local raw="$1"
-  echo "$raw" | jq -c '{
-    kv: .result.deployment_configs.production.kv_namespaces,
-    r2: .result.deployment_configs.production.r2_buckets,
-    d1: .result.deployment_configs.production.d1_databases,
-    vectorize: .result.deployment_configs.production.vectorize_bindings,
-    env_names: (
-      .result.deployment_configs.production.env_vars // {}
-      | to_entries
-      | map({name: .key, type: .value.type})
-      | sort_by(.name)
-    )
-  }'
+  local settings snapshot id deployment
+  settings="$(echo "$raw" | jq -ce '.result.deployment_configs.production')" || return 1
+  snapshot="$(storage_snapshot <<< "$settings")" || return 1
+  if [[ "$PROJECT" != "saraplan" ]]; then
+    printf '%s\n' "$snapshot"
+    return
+  fi
+  check_saraplan_storage production <<< "$settings" || return 1
+  id="$(echo "$raw" | jq -er '.result.canonical_deployment.id | select(type == "string" and length > 0)')" || return 1
+  deployment="$(get_deployment "$id" production)" || return 1
+  if ! jq -e --arg id "$id" '.id == $id' <<< "$deployment" >/dev/null; then
+    echo "::error::Production deployment ID does not match the canonical snapshot." >&2
+    return 1
+  fi
+  check_saraplan_storage production <<< "$deployment" || return 1
+  storage_snapshot <<< "$deployment" |
+    jq -c --arg id "$id" --argjson settings "$snapshot" '{id: $id, settings: $settings, deployment: .}'
 }
 
 print_binding_table() {
@@ -316,7 +341,7 @@ write_preview_secret_file() {
   {
     printf '%s\n' "$password"
     printf '%s\n' "$PREVIEW_URL"
-    printf '%s\n' "preview-only, isolated KV/R2"
+    printf '%s\n' "preview-only test credential"
   } > "${STATE_DIR}/preview-secret.txt"
   chmod 600 "${STATE_DIR}/preview-secret.txt"
 }
@@ -399,6 +424,11 @@ phase_pre_deploy() {
     exit 1
   fi
 
+  if [[ "$PROJECT" == "saraplan" ]]; then
+    # This upload establishes the isolated Vectorize binding declared in Wrangler.
+    echo "$raw" | jq -ce '.result.deployment_configs.preview' | check_saraplan_storage preview-base
+  fi
+
   echo "Ensuring preview KV namespace ${PREVIEW_KV_TITLE}" >&2
   local preview_kv
   preview_kv="$(echo "$raw" | jq -r '.result.deployment_configs.preview.kv_namespaces.WHISK_KV.namespace_id // empty')"
@@ -443,7 +473,9 @@ phase_pre_deploy() {
     echo "preview_r2_name=${preview_r2}" >> "$GITHUB_OUTPUT"
   fi
 
-  inject_wrangler_preview "$preview_kv"
+  if [[ "$PROJECT" != "saraplan" ]]; then
+    inject_wrangler_preview "$preview_kv"
+  fi
   ensure_password
   set_preview_env "$(read_password)"
 }
@@ -497,28 +529,16 @@ bind_preview_storage() {
 
 set_preview_env() {
   local password="$1"
-  local raw
-  raw="$(get_project)"
-  require_success "$raw" "GET project before env PATCH"
-
-  # Copy plaintext production config only. Never copy secret_text values.
   local env_body
-  env_body="$(echo "$raw" | jq --arg secret "$password" '
-    def plaintext:
-      (.result.deployment_configs.production.env_vars // {})
-      | to_entries
-      | map(select(.value.type == "plain_text" and .key != "APP_SECRET"))
-      | map({key, value: {type: "plain_text", value: (.value.value // "")}});
+  # Only send explicitly Preview-scoped entries. Production settings are never read here.
+  env_body="$(jq -nc --arg secret "$password" '
     {
       deployment_configs: {
         preview: {
-          env_vars: (
-            (plaintext | from_entries)
-            + {
-                ENVIRONMENT: {type: "plain_text", value: "preview"},
-                APP_SECRET: {type: "secret_text", value: $secret}
-              }
-          )
+          env_vars: {
+            ENVIRONMENT: {type: "plain_text", value: "preview"},
+            APP_SECRET: {type: "secret_text", value: $secret}
+          }
         }
       }
     }
@@ -550,7 +570,7 @@ assert_production_unchanged() {
   fi
   echo "Production snapshot matches pre-change record."
 
-  if [[ "${REQUIRE_PREVIEW_ISOLATED:-1}" == "1" ]]; then
+  if [[ "$PROJECT" != "saraplan" && "${REQUIRE_PREVIEW_ISOLATED:-1}" == "1" ]]; then
     local preview_kv preview_r2
     preview_kv="$(echo "$raw" | jq -r '.result.deployment_configs.preview.kv_namespaces.WHISK_KV.namespace_id // empty')"
     preview_r2="$(echo "$raw" | jq -r '.result.deployment_configs.preview.r2_buckets.WHISK_R2.name // empty')"
@@ -560,6 +580,33 @@ assert_production_unchanged() {
     fi
     echo "Preview KV=${preview_kv} R2=${preview_r2}"
   fi
+}
+
+verify_saraplan_preview() {
+  local raw="$1" deployment settings snapshot
+  if [[ ! "$PREVIEW_URL" =~ ^https://([a-f0-9]{8})\.saraplan\.pages\.dev$ ]]; then
+    echo "::error::Expected the unique Saraplan Preview deployment URL." >&2
+    exit 1
+  fi
+  deployment="$(get_deployment "${BASH_REMATCH[1]}" preview)"
+  if ! jq -e --arg url "$PREVIEW_URL" '
+    .url == $url and .env_vars.APP_SECRET.type == "secret_text"
+  ' <<< "$deployment" >/dev/null; then
+    echo "::error::Unexpected Preview deployment URL or missing Preview APP_SECRET." >&2
+    exit 1
+  fi
+  settings="$(echo "$raw" | jq -ce '.result.deployment_configs.preview')"
+  check_saraplan_storage preview <<< "$settings"
+  check_saraplan_storage preview <<< "$deployment"
+  snapshot="$(storage_snapshot <<< "$settings")"
+  storage_snapshot <<< "$deployment" | jq -c --arg url "$PREVIEW_URL" --argjson settings "$snapshot" '{
+    preview_url: $url,
+    preview_kv_id: .kv.WHISK_KV.namespace_id,
+    preview_r2_name: .r2.WHISK_R2.name,
+    settings: $settings,
+    deployment: .
+  }' > "${STATE_DIR}/preview-bindings.json"
+  echo "Preview KV, R2 and Vectorize aliases verified for the project and the deployment."
 }
 
 verify_auth() {
@@ -619,8 +666,12 @@ verify_auth() {
 }
 
 phase_post_deploy() {
-  echo "=== PHASE post-deploy: bind preview, set APP_SECRET, verify ==="
+  echo "=== PHASE post-deploy: verify preview storage and auth ==="
   if [[ ! -f "${STATE_DIR}/production-snapshot.json" || ! -f "${STATE_DIR}/preview-bindings.json" ]]; then
+    if [[ "$PROJECT" == "saraplan" ]]; then
+      echo "::error::Pre-deploy state is required for Saraplan Preview verification." >&2
+      exit 1
+    fi
     echo "State from pre-deploy missing; taking a fresh snapshot and ensuring resources exist."
     PHASE=pre-deploy phase_pre_deploy
   fi
@@ -628,6 +679,15 @@ phase_post_deploy() {
   raw="$(get_project)"
   require_success "$raw" "GET project after deploy"
   print_binding_table "AFTER-DEPLOY" "$raw"
+  local password
+  if [[ "$PROJECT" == "saraplan" ]]; then
+    verify_saraplan_preview "$raw"
+    assert_production_unchanged
+    password="$(read_password)"
+    write_preview_secret_file "$password"
+    verify_auth "$password"
+    return
+  fi
   local preview_kv
   preview_kv="$(echo "$raw" | jq -r '.result.deployment_configs.preview.kv_namespaces.WHISK_KV.namespace_id // empty')"
   if [[ -z "$preview_kv" || "$preview_kv" == "$PROD_KV_ID" ]]; then
@@ -636,7 +696,6 @@ phase_post_deploy() {
   fi
   capture_preview_bindings "$raw"
   ensure_password
-  local password
   password="$(read_password)"
   write_preview_secret_file "$password"
   bind_preview_storage
@@ -645,12 +704,29 @@ phase_post_deploy() {
   verify_auth "$password"
 }
 
+verify_existing_saraplan_preview() {
+  local raw password="${PREVIEW_APP_SECRET:-}"
+  if [[ -z "${password//[[:space:]]/}" ]]; then
+    echo "::error::Set PREVIEW_APP_SECRET to the existing Preview credential before verification." >&2
+    exit 1
+  fi
+  raw="$(get_project)"
+  require_success "$raw" "GET project for existing Preview verification"
+  snapshot_production "$raw" > "${STATE_DIR}/production-snapshot.json"
+  verify_saraplan_preview "$raw"
+  verify_auth "$password"
+}
+
 case "$PHASE" in
   pre-deploy) phase_pre_deploy ;;
   post-deploy) phase_post_deploy ;;
   all)
-    phase_pre_deploy
-    phase_post_deploy
+    if [[ "$PROJECT" == "saraplan" ]]; then
+      verify_existing_saraplan_preview
+    else
+      phase_pre_deploy
+      phase_post_deploy
+    fi
     ;;
   *)
     echo "::error::Unknown PHASE=${PHASE}"

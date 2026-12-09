@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -30,7 +31,7 @@ const PRESET_TAGS = [
 ];
 
 // POST /api/ai/auto-tag - AI-powered recipe tag suggestions
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as AutoTagBody;
 
   // Input sanitization: truncate and strip control characters
@@ -120,4 +121,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

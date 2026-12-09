@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../../lib/app-bindings";
 import type { Env } from "../../../../src/types";
 
 const ARCHIVE_KEY = "discover_archive";
@@ -23,7 +24,7 @@ interface Archive {
 /** POST /api/discover/feed/restore?range=30|90|365|all
  *  Restores expired archive items by resetting their expiresAt to 7 days from now.
  *  Only restores items added within the specified range (days). */
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const { searchParams } = new URL(request.url);
   const range = searchParams.get("range") ?? "all";
 
@@ -55,4 +56,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }));
 
   return Response.json({ restored });
-};
+});

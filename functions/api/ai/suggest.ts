@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -15,7 +16,7 @@ interface SuggestBody {
 }
 
 // POST /api/ai/suggest - Seasonal recipe suggestions
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as SuggestBody;
   // Sanitize seasonalContext — it's generated client-side from date logic,
   // but the API accepts it as POST param so we limit length and strip control chars
@@ -112,7 +113,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       { headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});
 
 // ── External trending recipes (NYT Cooking REST API) ────────
 

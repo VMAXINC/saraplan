@@ -1,10 +1,11 @@
+import { withAppBindings } from "../lib/app-bindings";
 interface Env {
   WHISK_R2: R2Bucket;
 }
 
 // Serve photos from R2 at /photos/*
 // Outside /api/ so auth middleware is bypassed — photos are public assets
-export const onRequest: PagesFunction<Env> = async ({ params, env }) => {
+export const onRequest = withAppBindings<Env>(async ({ params, env }) => {
   const path = (params.path as string[]).join("/");
   const key = `photos/${path}`;
 
@@ -22,4 +23,4 @@ export const onRequest: PagesFunction<Env> = async ({ params, env }) => {
   headers.set("ETag", object.etag);
 
   return new Response(object.body, { headers });
-};
+});

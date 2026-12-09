@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -143,7 +144,7 @@ function preProcess(items: InputItem[]): { merged: SmartItem[]; remaining: Input
 }
 
 // POST /api/shopping/smart-list - Deduplicate and combine shopping items
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   const startTime = Date.now();
 
   const body = (await request.json()) as { items?: InputItem[] };
@@ -285,4 +286,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     };
     return new Response(JSON.stringify(result), { headers: { "Content-Type": "application/json" } });
   }
-};
+});

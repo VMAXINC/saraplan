@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -39,7 +40,7 @@ async function logScanInteraction(kv: KVNamespace, entry: ScanLogEntry): Promise
 }
 
 // POST /api/shopping/scan - OCR handwritten shopping list from photo
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   const startTime = Date.now();
 
   const configStart = Date.now();
@@ -179,4 +180,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       { headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});

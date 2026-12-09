@@ -1,9 +1,10 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import type { Env, DiscoverConfig, DiscoverRefreshStats } from "../../../src/types";
 import { DEFAULT_DISCOVER_CONFIG as DEFAULT_CONFIG, migrateDiscoverConfig } from "../../lib/discover-config";
 
 const KV_KEY = "discover_config";
 
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env }) => {
   const [config, archive, refreshLog] = await Promise.all([
     env.WHISK_KV.get<DiscoverConfig>(KV_KEY, "json"),
     env.WHISK_KV.get<{ sourceHealth?: DiscoverConfig["sourceHealth"] }>("discover_archive", "json"),
@@ -20,9 +21,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     ...(archive?.sourceHealth ? { sourceHealth: archive.sourceHealth } : {}),
     ...(refreshLog && refreshLog.length > 0 ? { refreshLog } : {}),
   });
-};
+});
 
-export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPut = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as Partial<DiscoverConfig>;
 
   // Merge with existing config (or defaults)
@@ -63,4 +64,4 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
 
   await env.WHISK_KV.put(KV_KEY, JSON.stringify(updated));
   return Response.json(updated);
-};
+});

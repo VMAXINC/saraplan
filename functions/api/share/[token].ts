@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import type { Recipe } from "../../../src/types";
 
 interface Env {
@@ -53,7 +54,7 @@ function sanitizeRecipe(recipe: Recipe): PublicRecipe {
 }
 
 // GET /api/share/:token - Public recipe view (no auth required)
-export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ params, env }) => {
   const token = params.token as string;
 
   const share = (await env.WHISK_KV.get(`share:${token}`, "json")) as { recipeId: string } | null;
@@ -77,10 +78,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
   return new Response(JSON.stringify(sanitizeRecipe(recipe)), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // DELETE /api/share/:token - Revoke a share link (auth required by middleware)
-export const onRequestDelete: PagesFunction<Env> = async ({ params, env }) => {
+export const onRequestDelete = withAppBindings<Env>(async ({ params, env }) => {
   const token = params.token as string;
   const share = (await env.WHISK_KV.get(`share:${token}`, "json")) as { recipeId: string } | null;
   if (!share) {
@@ -101,4 +102,4 @@ export const onRequestDelete: PagesFunction<Env> = async ({ params, env }) => {
   return new Response(JSON.stringify({ ok: true }), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});

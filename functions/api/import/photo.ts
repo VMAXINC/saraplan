@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -51,7 +52,7 @@ async function logScanInteraction(kv: KVNamespace, entry: ScanLogEntry): Promise
 }
 
 // POST /api/import/photo - Extract recipe from photo of handwritten/printed recipe
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   const startTime = Date.now();
 
   const configStart = Date.now();
@@ -191,4 +192,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});

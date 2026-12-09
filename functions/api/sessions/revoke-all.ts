@@ -1,10 +1,11 @@
+import { withAppBindings } from "../../lib/app-bindings";
 interface Env {
   WHISK_KV: KVNamespace;
 }
 
 // POST /api/sessions/revoke-all — Sign out the caller from every device.
 // Middleware has already validated the bearer token and injected userId.
-export const onRequestPost: PagesFunction<Env> = async ({ env, data, request }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ env, data, request }) => {
   const userId = (data as Record<string, string>).userId;
   const authHeader = request.headers.get("Authorization") ?? "";
   const currentToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -29,4 +30,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, data, request }) 
   return new Response(JSON.stringify({ revoked: all.size }), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});

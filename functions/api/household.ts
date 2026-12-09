@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 interface Env {
   WHISK_KV: KVNamespace;
 }
@@ -15,7 +16,7 @@ interface Household {
 }
 
 // GET /api/household — list members (non-owners only see themselves + owner)
-export const onRequestGet: PagesFunction<Env> = async ({ env, data }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env, data }) => {
   const household = await env.WHISK_KV.get<Household>("household", "json");
   if (!household) {
     return new Response(
@@ -41,10 +42,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, data }) => {
   return new Response(JSON.stringify(household), {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 // PUT /api/household — update household (rename/remove members, transfer ownership)
-export const onRequestPut: PagesFunction<Env> = async ({ request, env, data }) => {
+export const onRequestPut = withAppBindings<Env>(async ({ request, env, data }) => {
   try {
     const requestingUserId = (data as Record<string, string>).userId;
     const current = await env.WHISK_KV.get<Household>("household", "json");
@@ -95,4 +96,4 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env, data }) =
       headers: { "Content-Type": "application/json" },
     });
   }
-};
+});

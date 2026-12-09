@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -32,7 +33,7 @@ const ALLOWED_MEAL_TYPES = new Set(["all", "dinner", "drinks", "desserts"]);
 const ALLOWED_VIBES = new Set(["seasonal", "quick", "trending", "comfort", "healthy"]);
 const ALLOWED_SEASONS = new Set(["spring", "summer", "fall", "winter"]);
 
-export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ request, env }) => {
   const url = new URL(request.url);
   const rawMealType = url.searchParams.get("mealType") ?? "all";
   const rawVibe = url.searchParams.get("vibe") ?? "seasonal";
@@ -81,7 +82,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return new Response(result, {
     headers: { "Content-Type": "application/json" },
   });
-};
+});
 
 function buildPrompt(mealType: string, vibe: string, season: string): string {
   // Meal type qualifiers

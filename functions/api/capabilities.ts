@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -14,7 +15,7 @@ interface Env extends ProviderEnv {
 }
 
 // GET /api/capabilities — returns which AI features are available
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env }) => {
   const config = await loadAIConfig(env.WHISK_KV);
 
   // Each capability is available if a provider+model can be resolved for it
@@ -31,4 +32,4 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     JSON.stringify({ chat, vision, suggestions, nutritionEstimate, instagramImport, unsplash, browserRendering, demoMode }),
     { headers: { "Content-Type": "application/json" } }
   );
-};
+});

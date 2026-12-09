@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import { patchRecipeIndex } from "../../lib/recipe-index";
 
 interface Env {
@@ -40,7 +41,7 @@ function tagsEqual(a: string[], b: string[]): boolean {
 }
 
 // POST /api/recipes/retag - Bulk recompute speed tags for all recipes
-export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ env }) => {
   const index =
     ((await env.WHISK_KV.get("recipes:index", "json")) as RecipeIndexEntry[] | null) ?? [];
 
@@ -68,4 +69,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ env }) => {
     JSON.stringify({ updated, total: index.length }),
     { headers: { "Content-Type": "application/json" } }
   );
-};
+});

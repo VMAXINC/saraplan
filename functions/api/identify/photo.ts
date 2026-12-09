@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   loadAIConfig,
   resolveConfig,
@@ -38,7 +39,7 @@ async function logIdentifyInteraction(kv: KVNamespace, entry: ScanLogEntry): Pro
 }
 
 // POST /api/identify/photo - AI food identification from photo
-export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env, waitUntil }) => {
   const startTime = Date.now();
 
   const configStart = Date.now();
@@ -181,4 +182,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       { headers: { "Content-Type": "application/json" } }
     );
   }
-};
+});

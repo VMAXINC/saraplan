@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import {
   getAvailableProviders,
   loadAIConfig,
@@ -11,7 +12,7 @@ interface Env extends ProviderEnv {
 }
 
 // GET /api/ai/config — returns current config + available providers
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet = withAppBindings<Env>(async ({ env }) => {
   const config = await loadAIConfig(env.WHISK_KV);
   const providers = getAvailableProviders(env);
 
@@ -19,10 +20,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     JSON.stringify({ config, providers }),
     { headers: { "Content-Type": "application/json" } }
   );
-};
+});
 
 // PUT /api/ai/config — save AI configuration
-export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPut = withAppBindings<Env>(async ({ request, env }) => {
   const body = (await request.json()) as AIConfig;
 
   // Validate mode
@@ -57,4 +58,4 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
     JSON.stringify({ ok: true }),
     { headers: { "Content-Type": "application/json" } }
   );
-};
+});

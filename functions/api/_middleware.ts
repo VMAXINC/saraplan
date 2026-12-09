@@ -1,3 +1,4 @@
+import { withAppBindings } from "../lib/app-bindings";
 interface Env {
   WHISK_KV: KVNamespace;
   DEMO_MODE?: string;
@@ -64,7 +65,7 @@ function addSecurityHeaders(response: Response): Response {
   return response;
 }
 
-export const onRequest: PagesFunction<Env> = async (context) => {
+export const onRequest = withAppBindings<Env>(async (context) => {
   const url = new URL(context.request.url);
   const pathname = url.pathname;
   const method = context.request.method;
@@ -161,4 +162,4 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       headers: { "Content-Type": "application/json" },
     }
   );
-};
+});

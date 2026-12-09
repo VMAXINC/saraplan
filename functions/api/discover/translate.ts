@@ -1,3 +1,4 @@
+import { withAppBindings } from "../../lib/app-bindings";
 import type { ProviderEnv } from "../../lib/ai-providers";
 
 interface Env extends ProviderEnv { WHISK_KV: KVNamespace; GOOGLE_TRANSLATE_API_KEY?: string }
@@ -87,7 +88,7 @@ export function validTranslationResult(result: unknown, body: { cards?: CardText
     (!body.recipe.tags || Array.isArray(translated.recipe.tags) && translated.recipe.tags.length === body.recipe.tags.length && translated.recipe.tags.every((tag) => validText(tag, 200)));
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = withAppBindings<Env>(async ({ request, env }) => {
   if (Number(request.headers.get("Content-Length")) > 26000) return json({ error: "Translation request too large" }, 413);
   let body: unknown;
   try {
@@ -193,4 +194,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     return json({ error: "Translation failed" }, 502);
   }
-};
+});
