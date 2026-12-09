@@ -16,3 +16,4 @@
 - 배포 전 단계(`preview-base`)는 Pages 프로젝트의 현재 Preview R2 설정이 `wrangler.toml`과 같은지 확인한다. Pages Preview R2 바인딩이 아직 `whisk-photos-preview`이면 이 단계가 실패하므로, Pages 설정을 `saraplan-photos-preview`로 바꾼 뒤 워크플로를 다시 돌려야 한다.
 - 폴백 경로에서만 쓰는 임시 Worker 이름 `whisk-preview-provisioner`는 새 Cloudflare 리소스를 만들지 않도록 그대로 두었다.
 - 지난 보고서(`docs/handoffs/preview-kv-ci`, `docs/handoffs/saraplan-storage-migration`)의 옛 이름은 기록이라 고치지 않았다.
+- Git 연동 자동 배포 비활성화 확인
