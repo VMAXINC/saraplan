@@ -11,7 +11,7 @@ set -euo pipefail
 PHASE="${PHASE:-check}"
 WHISK_PROJECT="${WHISK_PROJECT:-saraplan}"
 DEMO_PROJECT="${DEMO_PROJECT:-whisk-demo}"
-WHISK_PROD_KV="${WHISK_PROD_KV:-9961b213d1114876af09f83f3884aeb9}"
+WHISK_PROD_KV="${WHISK_PROD_KV:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 WHISK_PROD_R2="${WHISK_PROD_R2:-whisk-photos}"
 DEMO_KV="${DEMO_KV:-212ca20cb74b475da57767af91a23564}"
 DEMO_R2="${DEMO_R2:-whisk-demo-photos-2}"
