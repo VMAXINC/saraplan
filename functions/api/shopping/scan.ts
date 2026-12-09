@@ -141,7 +141,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     }
     const itemCount = result.items?.length ?? 0;
 
-    console.log(`[Whisk] Scan config=${configMs}ms upload=${uploadProcessMs}ms vision=${visionMs}ms total=${totalMs}ms photo=${photoSizeKB}KB items=${itemCount}`);
+    console.log(`[Saraplan] Scan config=${configMs}ms upload=${uploadProcessMs}ms vision=${visionMs}ms total=${totalMs}ms photo=${photoSizeKB}KB items=${itemCount}`);
     waitUntil(logScanInteraction(env.WHISK_KV, {
       ...baseLog,
       success: true,
@@ -161,7 +161,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     const publicMessage = isParseError
       ? "The AI response couldn't be parsed. Try a different photo or provider."
       : errMsg;
-    console.error(`[Whisk] Scan error (${fnConfig.provider}/${fnConfig.model}):`, errMsg);
+    console.error(`[Saraplan] Scan error (${fnConfig.provider}/${fnConfig.model}):`, errMsg);
     waitUntil(logScanInteraction(env.WHISK_KV, {
       ...baseLog,
       success: false,

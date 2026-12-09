@@ -135,7 +135,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     if (rate.blocked) {
       return new Response(
         JSON.stringify({
-          error: "Demo usage limit reached. Try again later, or set up your own Whisk to remove limits.",
+          error: "Demo usage limit reached. Try again later, or set up your own Saraplan to remove limits.",
           demoRateLimited: true,
         }),
         {
@@ -153,7 +153,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // All other writes blocked for demo guests (frontend fakes them locally).
   return new Response(
     JSON.stringify({
-      error: "This feature isn't available in the demo. Set up your own Whisk to unlock all features!",
+      error: "This feature isn't available in the demo. Set up your own Saraplan to unlock all features!",
       demoRestricted: true,
     }),
     {

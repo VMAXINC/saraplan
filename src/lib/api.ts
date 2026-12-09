@@ -194,7 +194,7 @@ async function request<T>(
       // Soft logout: a hard reload here loops forever if the 401 is sticky
       // (e.g. KV propagation lag right after login, or a revoked session).
       // Let useAuth react and render the Login screen instead.
-      window.dispatchEvent(new Event("whisk:auth-invalid"));
+      window.dispatchEvent(new Event("saraplan:auth-invalid"));
     }
     throw new Error(translateCurrent("Unauthorized"));
   }

@@ -77,7 +77,7 @@ function RouteSkeleton() {
 function BootLoader() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-50 dark:bg-stone-950">
-      <div className="text-4xl font-bold text-orange-500 animate-pulse">Whisk</div>
+      <div className="text-4xl font-bold text-orange-500 animate-pulse">Saraplan</div>
     </main>
   );
 }

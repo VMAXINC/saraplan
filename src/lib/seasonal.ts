@@ -320,7 +320,7 @@ export function getSeasonalAccent(date: Date = new Date()): SeasonalAccent {
 
 /** Maps an accent to a brand icon name for the header. */
 export type HolidayBrandIcon =
-  | "whisk"
+  | "saraplan"
   | "pumpkin"
   | "christmas-tree"
   | "snowflake"
@@ -339,9 +339,9 @@ const BRAND_ICON_MAP: Record<SeasonalAccent, HolidayBrandIcon> = {
   easter: "easter-egg",
   july4th: "firework",
   thanksgiving: "turkey-leg",
-  spring: "whisk",
-  summer: "whisk",
-  fall: "whisk",
+  spring: "saraplan",
+  summer: "saraplan",
+  fall: "saraplan",
 };
 
 /** Returns which icon to show as the app brand for the current accent */

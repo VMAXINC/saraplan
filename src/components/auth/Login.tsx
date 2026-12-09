@@ -99,7 +99,7 @@ export function Login({
         <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 dark:bg-stone-950">
           <div className="w-full max-w-sm">
             <div className="text-center mb-10">
-              <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Whisk")}</h1>
+              <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Saraplan")}</h1>
               <p className="text-stone-600 dark:text-stone-400">
                 {tr("Your personal recipe book")}
               </p>
@@ -119,7 +119,7 @@ export function Login({
                   rel="noopener noreferrer"
                   className="text-orange-500 underline"
                 >
-                  {tr("Fork & deploy your own Whisk")}
+                  {tr("Fork & deploy your own Saraplan")}
                 </a>
               </p>
             </div>
@@ -133,7 +133,7 @@ export function Login({
       <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 dark:bg-stone-950">
         <div className="w-full max-w-sm">
           <div className="text-center mb-10">
-            <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Whisk")}</h1>
+            <h1 className="text-4xl font-bold text-orange-500 mb-2">{tr("Saraplan")}</h1>
             <p className="text-stone-600 dark:text-stone-400">
               {tr("Your personal recipe book")}
             </p>
@@ -169,7 +169,7 @@ export function Login({
             {tr("Set Up Your Book")}
           </h1>
           <p className="text-sm text-stone-600 dark:text-stone-400 mb-6">
-            {tr("Deploy your own Whisk instance to get started.")}
+            {tr("Deploy your own Saraplan instance to get started.")}
           </p>
 
           <Card>
@@ -179,7 +179,7 @@ export function Login({
                   <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">1</span>
                   <div>
                     <p className="text-sm font-medium dark:text-stone-200">{tr("Fork & deploy")}</p>
-                    <p className="text-xs text-stone-600 dark:text-stone-400">{tr("Fork the Whisk repo and deploy to Cloudflare Pages")}</p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400">{tr("Fork the Saraplan repo and deploy to Cloudflare Pages")}</p>
                   </div>
                 </div>
                 <div className="flex gap-3 items-start">

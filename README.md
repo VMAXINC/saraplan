@@ -1,4 +1,4 @@
-# Whisk
+# Saraplan
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/rsmedstad/whisk?cache_seconds=3600)](https://github.com/rsmedstad/whisk/releases)
@@ -71,7 +71,7 @@ Free to host on Cloudflare's free tier. No coding required.
 
 ## Self-Hosting Guide
 
-Whisk is fully self-hostable — no code changes needed. Fork the repository, follow the setup guide below, and deploy to your own Cloudflare Pages project.
+Saraplan is fully self-hostable — no code changes needed. Fork the repository, follow the setup guide below, and deploy to your own Cloudflare Pages project.
 
 ### What You'll Need
 
@@ -100,8 +100,8 @@ Pick a password for your recipe app (not your GitHub or Cloudflare password). Th
 
 ### Step 4: Create Cloudflare Storage
 
-1. In the Cloudflare dashboard, go to **Storage & Databases** > **KV** > create a namespace called `whisk-data`
-2. Go to **R2 Object Storage** > create a bucket called `whisk-photos`
+1. In the Cloudflare dashboard, go to **Storage & Databases** > **KV** > create a namespace called `saraplan-data`
+2. Go to **R2 Object Storage** > create a bucket called `saraplan-photos`
 
 ### Step 5: Deploy to Cloudflare Pages
 
@@ -123,8 +123,8 @@ Pick a password for your recipe app (not your GitHub or Cloudflare password). Th
 ### Step 6: Connect Storage
 
 1. Go to your Pages project > **Settings** > **Bindings**
-2. Add **KV namespace**: variable `WHISK_KV` → select `whisk-data`
-3. Add **R2 bucket**: variable `WHISK_R2` → select `whisk-photos`
+2. Add **KV namespace**: variable `WHISK_KV` → select `saraplan-data`
+3. Add **R2 bucket**: variable `WHISK_R2` → select `saraplan-photos`
 4. Go to **Deployments** > retry the latest deployment
 
 ### Step 7: Log In
@@ -187,7 +187,7 @@ Share your app URL and password with family members. Each person picks their own
 
 ## Optional: MCP Server
 
-Whisk exposes a Model Context Protocol endpoint at `/mcp` (JSON-RPC over Streamable HTTP) so an AI assistant can read and edit your recipe book. Set a `WHISK_MCP_TOKEN` secret in Cloudflare and send it as `Authorization: Bearer <token>`. The endpoint stays closed when the token is unset.
+Saraplan exposes a Model Context Protocol endpoint at `/mcp` (JSON-RPC over Streamable HTTP) so an AI assistant can read and edit your recipe book. Set a `WHISK_MCP_TOKEN` secret in Cloudflare and send it as `Authorization: Bearer <token>`. The endpoint stays closed when the token is unset.
 
 | Group | Tools |
 |---|---|
@@ -232,7 +232,7 @@ GROQ_API_KEY=your-key-here
 
 ## Support
 
-If you find Whisk useful, consider making a donation to the [American Diabetes Association](https://diabetes.org/ways-to-contribute). This project is dedicated to the memory of a loved one.
+If you find Saraplan useful, consider making a donation to the [American Diabetes Association](https://diabetes.org/ways-to-contribute). This project is dedicated to the memory of a loved one.
 
 ## Issues & Feedback
 

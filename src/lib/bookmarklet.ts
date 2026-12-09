@@ -1,8 +1,8 @@
 export const IMPORT_LD_PATH = "/import/ld";
 export const IMPORT_LD_TYPE = "whisk-import-ld";
 export const IMPORT_LD_ACK = "whisk-import-ld-ack";
-/** Cap for `#ld=` / `#ldz=` so mobile browsers can open the Whisk tab.
- *  Whisk sends Cross-Origin-Opener-Policy: same-origin, which severs
+/** Cap for `#ld=` / `#ldz=` so mobile browsers can open the Saraplan tab.
+ *  Saraplan sends Cross-Origin-Opener-Policy: same-origin, which severs
  *  window.open from a Kitchn tab — the hash is the reliable path. */
 export const BOOKMARKLET_HASH_MAX = 16_000;
 
@@ -199,10 +199,10 @@ function base64ToUtf8(value: string): string {
 }
 
 /**
- * Bookmarklet that reads Recipe JSON-LD on the open page and opens Whisk
+ * Bookmarklet that reads Recipe JSON-LD on the open page and opens Saraplan
  * `/import/ld` so the existing localStorage session can save it.
  *
- * A gzip `#ldz=` (or uncompressed `#ld=`) hash is the reliable path: Whisk
+ * A gzip `#ldz=` (or uncompressed `#ld=`) hash is the reliable path: Saraplan
  * sends COOP: same-origin, which severs window.open from a Kitchn tab so
  * postMessage to that handle often fails. postMessage is still attempted
  * when the opener relationship survives (no COOP, same-origin tests).
@@ -215,7 +215,7 @@ export function buildImportLdHref(origin: string, payload: { url: string; jsonLd
 
 /**
  * JavaScript for Shortcuts → Run JavaScript on Web Page.
- * Calls `completion(url)` with an uncompressed `#ld=` Whisk import link.
+ * Calls `completion(url)` with an uncompressed `#ld=` Saraplan import link.
  */
 export function buildShortcutJavaScript(origin: string): string {
   const o = origin.replace(/\/$/, "");
@@ -224,6 +224,6 @@ export function buildShortcutJavaScript(origin: string): string {
 
 export function buildBookmarkletHref(origin: string): string {
   const o = origin.replace(/\/$/, "");
-  const code = `void((async function(){var O=${JSON.stringify(o)};function find(d){if(!d||typeof d!="object")return null;if(Array.isArray(d)){for(var i=0;i<d.length;i++){var f=find(d[i]);if(f)return f}return null}var t=d["@type"];if(t==="Recipe"||(typeof t==="string"&&/Recipe$/.test(t))||(Array.isArray(t)&&t.some(function(x){return x==="Recipe"||(typeof x==="string"&&/Recipe$/.test(x))})))return d;if(d["@graph"]){var g=find(d["@graph"]);if(g)return g}if(d.mainEntity){var m=find(d.mainEntity);if(m)return m}return null}var K={name:1,description:1,image:1,recipeIngredient:1,recipeInstructions:1,prepTime:1,cookTime:1,totalTime:1,recipeYield:1,recipeCategory:1,recipeCuisine:1,keywords:1,aggregateRating:1,url:1,mainEntityOfPage:1,author:1,nutrition:1,video:1,"@type":1,"@context":1,"@id":1};function slim(r){var o={"@type":"Recipe"};for(var k in r){if(K[k])o[k]=r[k]}return o}var nodes=[],ss=document.querySelectorAll('script[type="application/ld+json"]');for(var i=0;i<ss.length;i++){try{var p=JSON.parse(ss[i].textContent||"");var r=find(p);if(r)nodes.push(slim(r))}catch(e){}}if(!nodes[0]){alert("No Recipe JSON-LD on this page. Save to Whisk reads structured recipe data from the page.");return}var payload={v:1,type:"whisk-import-ld",url:location.href,jsonLd:nodes[0]};var target=O+"/import/ld";var json=JSON.stringify(payload);try{if(typeof CompressionStream==="function"){var cs=new CompressionStream("gzip");var wr=cs.writable.getWriter();wr.write(new TextEncoder().encode(json));wr.close();var buf=await new Response(cs.readable).arrayBuffer();var u=new Uint8Array(buf),bin="";for(var i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);var gz=btoa(bin).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");if(gz.length<16000)target+="#ldz="+gz}}catch(e){}if(target.indexOf("#")<0){try{var raw=btoa(unescape(encodeURIComponent(json))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");if(raw.length<16000)target+="#ld="+raw}catch(e){}}var w=window.open(target,"_blank");if(!w){if(target.indexOf("#")>0){location.href=target;return}alert("Allow pop-ups for this site, then tap Save to Whisk again.");return}var n=0,t=setInterval(function(){n++;try{w.postMessage(payload,O)}catch(e){}if(n>50)clearInterval(t)},120);window.addEventListener("message",function onAck(e){if(e.origin!==O)return;if(e.data&&e.data.type==="whisk-import-ld-ack"){clearInterval(t);window.removeEventListener("message",onAck)}})})())`;
+  const code = `void((async function(){var O=${JSON.stringify(o)};function find(d){if(!d||typeof d!="object")return null;if(Array.isArray(d)){for(var i=0;i<d.length;i++){var f=find(d[i]);if(f)return f}return null}var t=d["@type"];if(t==="Recipe"||(typeof t==="string"&&/Recipe$/.test(t))||(Array.isArray(t)&&t.some(function(x){return x==="Recipe"||(typeof x==="string"&&/Recipe$/.test(x))})))return d;if(d["@graph"]){var g=find(d["@graph"]);if(g)return g}if(d.mainEntity){var m=find(d.mainEntity);if(m)return m}return null}var K={name:1,description:1,image:1,recipeIngredient:1,recipeInstructions:1,prepTime:1,cookTime:1,totalTime:1,recipeYield:1,recipeCategory:1,recipeCuisine:1,keywords:1,aggregateRating:1,url:1,mainEntityOfPage:1,author:1,nutrition:1,video:1,"@type":1,"@context":1,"@id":1};function slim(r){var o={"@type":"Recipe"};for(var k in r){if(K[k])o[k]=r[k]}return o}var nodes=[],ss=document.querySelectorAll('script[type="application/ld+json"]');for(var i=0;i<ss.length;i++){try{var p=JSON.parse(ss[i].textContent||"");var r=find(p);if(r)nodes.push(slim(r))}catch(e){}}if(!nodes[0]){alert("No Recipe JSON-LD on this page. Save to Saraplan reads structured recipe data from the page.");return}var payload={v:1,type:"whisk-import-ld",url:location.href,jsonLd:nodes[0]};var target=O+"/import/ld";var json=JSON.stringify(payload);try{if(typeof CompressionStream==="function"){var cs=new CompressionStream("gzip");var wr=cs.writable.getWriter();wr.write(new TextEncoder().encode(json));wr.close();var buf=await new Response(cs.readable).arrayBuffer();var u=new Uint8Array(buf),bin="";for(var i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);var gz=btoa(bin).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");if(gz.length<16000)target+="#ldz="+gz}}catch(e){}if(target.indexOf("#")<0){try{var raw=btoa(unescape(encodeURIComponent(json))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");if(raw.length<16000)target+="#ld="+raw}catch(e){}}var w=window.open(target,"_blank");if(!w){if(target.indexOf("#")>0){location.href=target;return}alert("Allow pop-ups for this site, then tap Save to Saraplan again.");return}var n=0,t=setInterval(function(){n++;try{w.postMessage(payload,O)}catch(e){}if(n>50)clearInterval(t)},120);window.addEventListener("message",function onAck(e){if(e.origin!==O)return;if(e.data&&e.data.type==="whisk-import-ld-ack"){clearInterval(t);window.removeEventListener("message",onAck)}})})())`;
   return `javascript:${code}`;
 }

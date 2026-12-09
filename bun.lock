@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "whisk",
+      "name": "saraplan",
       "dependencies": {
         "nanoid": "^5.1.7",
         "react": "^19.3.1",

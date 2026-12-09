@@ -1,4 +1,4 @@
-// Test suite for the Whisk AI chat endpoint
+// Test suite for the Saraplan AI chat endpoint
 // Usage:
 //   bun run scripts/test-ai.ts                              # uses deployed endpoint, reads token from env
 //   bun run scripts/test-ai.ts --token YOUR_TOKEN           # explicit auth token
@@ -19,12 +19,12 @@ const hasFlag = (name: string): boolean => args.includes(`--${name}`);
 
 const BASE_URL = getArg("url") ?? "http://localhost:5173";
 const VERBOSE = hasFlag("verbose");
-let AUTH_TOKEN = getArg("token") ?? process.env.WHISK_TOKEN;
+let AUTH_TOKEN = getArg("token") ?? process.env.SARAPLAN_TOKEN ?? process.env.WHISK_TOKEN;
 
 if (!AUTH_TOKEN) {
   // Try reading from localStorage-style file or prompt
   console.error(
-    "\x1b[33mNo auth token provided. Use --token <TOKEN> or set WHISK_TOKEN env var.\x1b[0m"
+    "\x1b[33mNo auth token provided. Use --token <TOKEN> or set the SARAPLAN_TOKEN environment variable.\x1b[0m"
   );
   console.error(
     `You can find your token in the app's localStorage under 'whisk_token', or by logging in at ${BASE_URL}`
@@ -376,7 +376,7 @@ interface TestOutcome {
 }
 
 async function runTests(): Promise<void> {
-  console.log(`\n${BOLD}Whisk AI Chat Test Suite${RESET}`);
+  console.log(`\n${BOLD}Saraplan AI Chat Test Suite${RESET}`);
   console.log(`${DIM}Endpoint: ${BASE_URL}/api/ai/chat${RESET}`);
   console.log(`${DIM}Tests: ${tests.length}${RESET}\n`);
 

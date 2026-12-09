@@ -12,7 +12,7 @@
  * Usage:
  *   bun scripts/import-csv.ts <path-to-csv> [--dry-run]
  *
- * This script outputs a JSON file that can be uploaded to Whisk KV,
+ * This script outputs a JSON file that can be uploaded to Saraplan KV,
  * or directly pushed via the API if the app is running.
  */
 

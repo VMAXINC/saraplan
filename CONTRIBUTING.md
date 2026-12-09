@@ -1,6 +1,6 @@
-# Contributing to Whisk
+# Contributing to Saraplan
 
-Thanks for your interest! Whisk is a personal project that I've open-sourced for others to self-host and learn from. While I'm not actively seeking feature contributions, bug reports and issues are always welcome.
+Thanks for your interest! Saraplan is a personal project that I've open-sourced for others to self-host and learn from. While I'm not actively seeking feature contributions, bug reports and issues are always welcome.
 
 ## Reporting Issues
 
@@ -29,7 +29,7 @@ If you'd like to submit a code change:
 
 - Adding CSS frameworks alongside Tailwind (Bootstrap, Material UI, etc.)
 - State management libraries (Redux, Zustand, etc.) — hooks + localStorage is the pattern
-- Server-side rendering — Whisk is a client-side SPA
+- Server-side rendering — Saraplan is a client-side SPA
 - Database clients — all data goes through Cloudflare KV/R2 bindings
 
 ## License

@@ -12,7 +12,7 @@ import { Button } from "../ui/Button";
 
 import { FirstRunGuide } from "./FirstRunGuide";
 import { CarouselRow } from "../ui/CarouselRow";
-import { WhiskLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays } from "../ui/Icon";
+import { SaraplanLogo, Cog, ArrowUpDown, Plus, Heart, HeartFilled, Clock, Check, XMark, ChevronDown, MagnifyingGlass, CalendarDays } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { useI18n } from "../../i18n";
@@ -241,7 +241,7 @@ export function RecipeList({
         <div className="flex items-center justify-between py-3">
           <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
-            <span className="text-lg font-bold text-orange-500">W</span>
+            <span className="text-lg font-bold text-orange-500">S</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
             <h1 className="text-lg font-bold dark:text-stone-100">{t("Recipes")}</h1>
           </button>
@@ -567,7 +567,7 @@ export function RecipeList({
                   {t("Live Demo")}
                 </span>
                 <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 leading-tight">
-                  {t("Welcome to Whisk")}
+                  {t("Welcome to Saraplan")}
                 </h2>
               </div>
               <button
@@ -598,7 +598,7 @@ export function RecipeList({
         {showWelcome && !isDemoRestricted && (
           <div className="mx-4 mb-4 rounded-xl border border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/40 p-4">
             <div className="flex items-start justify-between gap-2 mb-3">
-              <h2 className="font-semibold text-stone-800 dark:text-stone-100">{t("Welcome to Whisk")}</h2>
+              <h2 className="font-semibold text-stone-800 dark:text-stone-100">{t("Welcome to Saraplan")}</h2>
               <button onClick={dismissWelcome} className="text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 shrink-0 -mt-0.5">
                 <XMark className="w-4 h-4" />
               </button>
@@ -611,7 +611,7 @@ export function RecipeList({
               <li><span className="font-medium text-stone-700 dark:text-stone-300">{t("List")}</span> {t("— smart shopping list, auto-organized by category.")}</li>
             </ul>
             <p className="text-xs text-stone-500 dark:text-stone-500">
-              {t("Tap the Whisk logo (top left) to access Settings — theme, units, AI, and more.")}
+              {t("Tap the Saraplan logo (top left) to access Settings — theme, units, AI, and more.")}
             </p>
           </div>
         )}
@@ -620,7 +620,7 @@ export function RecipeList({
         ) : filtered.length === 0 ? (
           <div className="px-4">
             <EmptyState
-              icon={<WhiskLogo className="w-12 h-12" />}
+              icon={<SaraplanLogo className="w-12 h-12" />}
               title={t("No results")}
               description={t("Try a different search or filter")}
             />
@@ -753,7 +753,7 @@ function RecipeCard({
           <RecipeImage src={recipe.thumbnailUrl} alt={recipe.title} />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-stone-300 dark:text-stone-600">
-            <WhiskLogo className="w-10 h-10" />
+            <SaraplanLogo className="w-10 h-10" />
           </div>
         )}
         <button

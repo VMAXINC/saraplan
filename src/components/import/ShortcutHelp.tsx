@@ -39,21 +39,21 @@ export function ShortcutHelp() {
         </div>
 
         <p className="text-sm text-stone-600 dark:text-stone-400">
-          {t("Shortcuts cannot be signed or built on Linux. Build this one on your iPhone so Safari's share sheet can send a Kitchn (or any) recipe page to Whisk.")}
+          {t("Shortcuts cannot be signed or built on Linux. Build this one on your iPhone so Safari's share sheet can send a Kitchn (or any) recipe page to Saraplan.")}
         </p>
 
         <Card>
           <ol className="text-sm text-stone-600 dark:text-stone-300 space-y-3 list-decimal pl-5">
-            <li>{t("Open the Shortcuts app and tap +. Name it Save to Whisk.")}</li>
+            <li>{t("Open the Shortcuts app and tap +. Name it Save to Saraplan.")}</li>
             <li>{t("Tap the shortcut info button. Turn on Show in Share Sheet.")}</li>
             <li>{t("Under Receive, choose Safari web pages (URLs optional).")}</li>
             <li>
               {t("Add Run JavaScript on Web Page. Paste the script below. It finds Recipe JSON-LD, encodes it, and builds")}
-              {" "}<code className="text-xs break-all">{origin || "https://your-whisk"}/import/ld#ld=…</code>
+              {" "}<code className="text-xs break-all">{origin || "https://your-saraplan"}/import/ld#ld=…</code>
               {" "}{t("Shortcuts cannot gzip, so it uses the uncompressed #ld= hash.")}
             </li>
             <li>{t("Add Open URLs and pass the JavaScript result.")}</li>
-            <li>{t("In Safari, open the recipe so the page loads, then Share → Save to Whisk.")}</li>
+            <li>{t("In Safari, open the recipe so the page loads, then Share → Save to Saraplan.")}</li>
           </ol>
         </Card>
 
@@ -72,13 +72,13 @@ export function ShortcutHelp() {
               {copied ? t("Copied") : t("Copy JavaScript")}
             </Button>
             <p className="text-xs text-stone-500 dark:text-stone-400">
-              {t("The origin is baked in ({origin}). Rebuild the shortcut if you switch instances. Desktop and iOS can also use the", { origin: origin || t("this Whisk") })}{" "}
+              {t("The origin is baked in ({origin}). Rebuild the shortcut if you switch instances. Desktop and iOS can also use the", { origin: origin || t("this Saraplan") })}{" "}
               <button
                 type="button"
                 onClick={() => navigate("/settings?tab=data")}
                 className="text-orange-600 dark:text-orange-400 underline"
               >
-                {t("Save to Whisk bookmarklet")}
+                {t("Save to Saraplan bookmarklet")}
               </button>
               .
             </p>

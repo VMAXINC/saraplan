@@ -1,4 +1,4 @@
-﻿// Minimal Streamable HTTP / JSON-RPC MCP endpoint for Whisk.
+﻿// Minimal Streamable HTTP / JSON-RPC MCP endpoint for Saraplan.
 // POST /mcp — initialize, tools/list, tools/call, ping; notifications are no-ops.
 // Auth: Authorization Bearer WHISK_MCP_TOKEN only (never APP_SECRET / session).
 // No Access-Control-Allow-Origin: * on MCP responses.

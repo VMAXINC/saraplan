@@ -96,7 +96,7 @@ export function InstallPrompt() {
         <div className="space-y-2">
           <div>
             <p className="text-sm font-semibold dark:text-stone-100">
-              {tr("Install Whisk")}
+              {tr("Install Saraplan")}
             </p>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
               {tr("Works offline, launches full-screen, and feels like a native app")}

@@ -149,7 +149,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     const jsonStr = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
     const result = JSON.parse(jsonStr) as PhotoRecipeResult;
 
-    console.log(`[Whisk] RecipePhoto config=${configMs}ms upload=${uploadProcessMs}ms vision=${visionMs}ms total=${totalMs}ms photo=${photoSizeKB}KB ingredients=${result.ingredients?.length ?? 0} steps=${result.steps?.length ?? 0}`);
+    console.log(`[Saraplan] RecipePhoto config=${configMs}ms upload=${uploadProcessMs}ms vision=${visionMs}ms total=${totalMs}ms photo=${photoSizeKB}KB ingredients=${result.ingredients?.length ?? 0} steps=${result.steps?.length ?? 0}`);
     waitUntil(logScanInteraction(env.WHISK_KV, {
       ...baseLog,
       success: true,
@@ -175,7 +175,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   } catch (err) {
     const totalMs = Date.now() - startTime;
     const errMsg = err instanceof Error ? err.message : "Failed to extract recipe from photo";
-    console.error(`[Whisk] RecipePhoto error (${fnConfig.provider}/${fnConfig.model}):`, errMsg);
+    console.error(`[Saraplan] RecipePhoto error (${fnConfig.provider}/${fnConfig.model}):`, errMsg);
     waitUntil(logScanInteraction(env.WHISK_KV, {
       ...baseLog,
       success: false,

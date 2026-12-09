@@ -1,6 +1,6 @@
 {
-  "name": "Whisk",
-  "short_name": "Whisk",
+  "name": "Saraplan",
+  "short_name": "Saraplan",
   "description": "Your personal recipe manager",
   "start_url": "/",
   "display": "standalone",

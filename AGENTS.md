@@ -17,7 +17,7 @@ Plan on heavy, build on standard when a job needs both: write the plan as a hand
 - Run to the end. Do not stop early to ask; note blockers in the report and continue with the rest.
 
 ## Hard rules
-- Agents (Claude, Grok Bot or any other) may merge and deploy without asking for minor or low-risk changes: copy, docs, small fixes, styling, dependency patches. Cue, Whisk and Health are used only by Ryan and his wife, so deploy freely. On ryansmedstad.com and REM, verify the preview or local build first. Stop and ask before anything major or risky: schema or data migrations, auth, security, payments, large behavior changes, anything irreversible on real data, or a big visible change to the site.
+- Agents (Claude, Grok Bot or any other) may merge and deploy without asking for minor or low-risk changes: copy, docs, small fixes, styling, dependency patches. Cue, Saraplan and Health are used only by Ryan and his wife, so deploy freely. On ryansmedstad.com and REM, verify the preview or local build first. Stop and ask before anything major or risky: schema or data migrations, auth, security, payments, large behavior changes, anything irreversible on real data, or a big visible change to the site.
 - Before merging, run the repo's tests, lint and typecheck locally (and CI where it exists); GitHub Actions minutes often run out.
 - No destructive git (force-push, rebasing pushed commits, reset --hard on shared branches) without Ryan's confirmation.
 - Never print, log, commit or echo secrets, tokens, PINs, cookies or credential files. Use env vars.
@@ -52,17 +52,17 @@ Plan on heavy, build on standard when a job needs both: write the plan as a hand
 **Skills** (in `.claude/skills/`, currently untracked locally):
 - `/verify`: build, launch, and drive the app end-to-end (bearer-token auth, recipes, Discover feed).
 - `/reindex-vectorize`: rebuild or backfill the Vectorize semantic index and check per-source Discover feed health.
-- No `/add-migration` here: Whisk uses KV/R2/Vectorize, not D1.
+- No `/add-migration` here: Saraplan uses KV/R2/Vectorize, not D1.
 
 The section below was carried over unchanged (headings demoted) from the repo's previous `CLAUDE.md`.
 
 ### Previous CLAUDE.md (carried over)
 
-#### Whisk — Project Rules for Claude Code
+#### Saraplan — Project Rules for Claude Code
 
 ##### Project Overview
 
-Whisk is a personal recipe manager PWA deployed on Cloudflare Pages + Workers.
+Saraplan is a personal recipe manager PWA deployed on Cloudflare Pages + Workers.
 Repo: `rsmedstad/whisk` | Open-source (self-hostable)
 
 ##### Tech Stack
@@ -244,7 +244,7 @@ One-off Bun scripts for bulk recipe data operations. They use the Cloudflare RES
 ###### Recipe scraping strategy (in order of preference)
 1. **Direct fetch** with browser-like headers — works for most recipe sites with JSON-LD
 2. **Cloudflare Browser Rendering** REST API — for JS-heavy sites (uses `CF_BR_TOKEN`). Call `POST /accounts/{id}/browser-rendering/content` with the URL, then extract JSON-LD from the rendered HTML
-3. **Deployed Whisk import API** (`/api/import/url`) — runs Browser Rendering on CF edge, may have different IP/access than direct API calls
+3. **Deployed Saraplan import API** (`/api/import/url`) — runs Browser Rendering on CF edge, may have different IP/access than direct API calls
 4. **Manual data entry** — last resort for sites that block all automated access (e.g. simplyrecipes.com)
 
 ###### Common pitfalls

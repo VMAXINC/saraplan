@@ -70,7 +70,7 @@ export function ImportJsonLd({
       window.clearInterval(poll);
       if (!take()) {
         setStatus("error");
-        setError("No recipe data arrived. Go back to the recipe page and tap Save to Whisk again.");
+        setError("No recipe data arrived. Go back to the recipe page and tap Save to Saraplan again.");
       }
     }, 8000);
     return () => {
@@ -102,7 +102,7 @@ export function ImportJsonLd({
         },
         { timeoutMs: 45_000 },
       );
-      if (!scraped?.title) throw new Error("Whisk could not turn that page into a recipe.");
+      if (!scraped?.title) throw new Error("Saraplan could not turn that page into a recipe.");
       const created = await onCreateRecipe({
         title: scraped.title,
         description: scraped.description,
@@ -158,7 +158,7 @@ export function ImportJsonLd({
         {status === "saving" && (
           <div className="py-8 text-center space-y-3">
             <LoadingSpinner size="lg" />
-            <p className="text-sm text-stone-600 dark:text-stone-300">{t("Saving to Whisk…")}</p>
+            <p className="text-sm text-stone-600 dark:text-stone-300">{t("Saving to Saraplan…")}</p>
           </div>
         )}
         {status === "error" && (

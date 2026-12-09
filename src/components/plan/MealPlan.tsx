@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { PlannedMeal, MealSlot, RecipeIndexEntry, Ingredient } from "../../types";
 import { getWeekDates, toDateString, classNames } from "../../lib/utils";
 import { getSeasonalContext } from "../../lib/seasonal";
-import { ChevronLeft, ChevronRight, XMark, ShoppingCart, CalendarDays, CalendarPlus, ClipboardList, WhiskLogo, EllipsisVertical, Clock, Sparkles, Dice } from "../ui/Icon";
+import { ChevronLeft, ChevronRight, XMark, ShoppingCart, CalendarDays, CalendarPlus, ClipboardList, SaraplanLogo, EllipsisVertical, Clock, Sparkles, Dice } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { isStapleIngredient } from "../../lib/grocery";
@@ -479,7 +479,7 @@ export function MealPlan({
         <div className="flex items-center justify-between py-3">
           <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
-            <span className="text-lg font-bold text-orange-500">W</span>
+            <span className="text-lg font-bold text-orange-500">S</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
             <h1 className="text-lg font-bold dark:text-stone-100">{t("Plan")}</h1>
           </button>

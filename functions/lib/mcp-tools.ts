@@ -1,4 +1,4 @@
-﻿// MCP tool implementations for Whisk (phase 1–2 reads + v2 write/destructive).
+﻿// MCP tool implementations for Saraplan (phase 1–2 reads + v2 write/destructive).
 // Destructive tools require confirm===true AND matching confirmName or no-op 400.
 // Attribution: household owner via resolveMcpActor (see mcp-actor.ts).
 
@@ -800,7 +800,7 @@ async function toolImportRecipeUrl(
   const save = args.save === true;
   const downloadImage = args.downloadImage === true;
 
-  const fakeReq = new Request("https://whisk.local/api/import/url", {
+  const fakeReq = new Request("https://saraplan.local/api/import/url", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ url, downloadImage }),

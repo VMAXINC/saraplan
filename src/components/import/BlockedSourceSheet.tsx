@@ -14,7 +14,7 @@ import {
 } from "../../lib/pending-import";
 import { detectSavePlatform, isBookmarkletInstalled } from "../../lib/platform";
 import { Button } from "../ui/Button";
-import { WhiskLogo, XMark } from "../ui/Icon";
+import { SaraplanLogo, XMark } from "../ui/Icon";
 
 interface BlockedSourceSheetProps {
   item: PendingImport;
@@ -126,7 +126,7 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
         <div className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <WhiskLogo className="w-6 h-6 text-orange-500 shrink-0" />
+              <SaraplanLogo className="w-6 h-6 text-orange-500 shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs font-medium uppercase tracking-wide text-orange-600 dark:text-orange-400">
                   {sourceLabel}
@@ -164,7 +164,7 @@ export function BlockedSourceSheet({ item, onClose, onCreateRecipe }: BlockedSou
             }}
             className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
           >
-            {t("Set up one-tap Save to Whisk")}
+            {t("Set up one-tap Save to Saraplan")}
           </button>
 
           {onCreateRecipe && (

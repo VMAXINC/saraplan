@@ -244,7 +244,7 @@ export function ExternalLink(props: IconProps) {
   );
 }
 
-export function WhiskLogo(props: IconProps) {
+export function SaraplanLogo(props: IconProps) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className={props.className ?? "w-5 h-5"} {...props}>
       {/* Handle */}

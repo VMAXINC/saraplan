@@ -40,7 +40,7 @@ export function FirstRunGuide() {
       }
       setImportDone(true);
     } catch {
-      alert(t("Could not read this file. Make sure it's a valid Whisk export (.json)."));
+      alert(t("Could not read this file. Make sure it's a valid Saraplan export (.json)."));
       setImportProgress(null);
     }
   };
@@ -87,7 +87,7 @@ export function FirstRunGuide() {
   return (
     <div className="flex flex-col items-center py-8 px-4">
       <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">
-        {t("Welcome to Whisk")}</h2>
+        {t("Welcome to Saraplan")}</h2>
       <p className="text-stone-500 dark:text-stone-400 text-center mb-8 max-w-sm">
         {t("Your personal recipe book is empty. Let's fill it up!")}</p>
 
@@ -147,7 +147,7 @@ export function FirstRunGuide() {
           <div className="flex-1 border-t border-stone-200 dark:border-stone-700" />
         </div>
 
-        {/* Import Whisk Book — opens file picker directly */}
+        {/* Import Saraplan Book — opens file picker directly */}
         <input
           ref={fileRef}
           type="file"
@@ -167,9 +167,9 @@ export function FirstRunGuide() {
             <BookOpen className="w-6 h-6 text-stone-500 dark:text-stone-400 shrink-0" />
             <div>
               <p className="font-semibold text-stone-800 dark:text-stone-100">
-                {t("Import Whisk Book")}</p>
+                {t("Import Saraplan Book")}</p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                {t("Restore from a Whisk export (.json) file")}</p>
+                {t("Restore from a Saraplan export (.json) file")}</p>
             </div>
           </div>
         </button>
