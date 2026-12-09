@@ -81,7 +81,7 @@ const translations: Record<string, readonly [string, string]> = {
   "Live Demo": ["デモ体験", "데모 체험"],
   "Dismiss": ["閉じる", "닫기"],
   "A personal recipe manager PWA — browse recipes, chat with AI, plan meals, and more. Feel free to click around: any changes you make live only in your browser and reset on refresh.": ["レシピの閲覧、AIとの相談、献立作成などを試せるアプリです。変更内容はこのブラウザ内だけに保存され、更新すると元に戻ります。", "레시피 탐색, AI 대화, 식단 계획 등을 체험할 수 있는 앱입니다. 변경 내용은 이 브라우저에만 남고 새로고침하면 초기화됩니다."],
-  "Some admin-only features are locked (look for the lock icon). For the full experience, set up your own instance.": ["鍵のアイコンが付いた管理者機能は使えません。すべての機能を使うには自分のSaraplanを設定してください。", "자물쇠 아이콘이 있는 관리자 기능은 사용할 수 없습니다. 모든 기능을 쓰려면 나만의 Saraplan를 설정하세요."],
+  "Some admin-only features are locked (look for the lock icon). For the full experience, set up your own instance.": ["鍵のアイコンが付いた管理者機能は使えません。すべての機能を使うには自分のSaraplanを設定してください。", "자물쇠 아이콘이 있는 관리자 기능은 사용할 수 없습니다. 모든 기능을 쓰려면 나만의 Saraplan을 설정하세요."],
   "Fork & deploy your own": ["自分のSaraplanを作る", "내 Saraplan 만들기"],
   "— your saved collection; search, filter, and cook.": ["— 保存したレシピを検索・絞り込み、調理できます。", "— 저장한 레시피를 검색하고 골라 요리하세요."],
   "— browse trending recipes from top food sites.": ["— 人気サイトのレシピを探せます。", "— 인기 요리 사이트의 레시피를 찾아보세요."],
