@@ -3,7 +3,7 @@
 
 import { getKVClient } from "./lib/cloudflare";
 
-const VECTORIZE_INDEX = "whisk-recipes";
+const VECTORIZE_INDEX = "saraplan-recipes";
 const EMBEDDING_MODEL = "@cf/baai/bge-base-en-v1.5";
 
 const { baseUrl: kvBase, headers, accountId: CF_ACCOUNT_ID } = await getKVClient();
@@ -27,7 +27,7 @@ interface EmbeddingInput {
 // Fetch all recipes and build embedding texts
 const recipes: EmbeddingInput[] = [];
 for (const key of recipeKeys) {
-  const res = await fetch(`${kvBase}/values/${encodeURIComponent(key)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(`${kvBase}/values/${encodeURIComponent(key)}`, { headers });
   const raw = await res.text();
   try {
     const d = JSON.parse(raw);
@@ -95,7 +95,7 @@ for (let i = 0; i < recipes.length; i += BATCH_SIZE) {
     `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/vectorize/v2/indexes/${VECTORIZE_INDEX}/upsert`,
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/x-ndjson" },
+      headers: { ...headers, "Content-Type": "application/x-ndjson" },
       body: ndjson,
     }
   );
