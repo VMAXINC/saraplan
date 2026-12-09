@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Deploy this PR to whisk-demo PREVIEW only (branch kitchn-test).
-# Never writes whisk production bindings/secrets, and never deploys whisk-demo main.
+# Never writes Saraplan production bindings or secrets. Deploys only to whisk-demo Preview.
 #
-# PHASE=check      snapshot whisk + whisk-demo; STOP if any whisk-prod storage is bound
+# PHASE=check      snapshot Saraplan and whisk-demo, then check the protected storage IDs
 # PHASE=prepare    copy wrangler-demo.toml onto runner wrangler.toml + [env.preview]
 # PHASE=put-secret set preview-only APP_SECRET + OWNER_PASSWORD (+ DEMO_MODE)
 # PHASE=verify     assert production untouched; token + recipe save with throwaway
 set -euo pipefail
 
 PHASE="${PHASE:-check}"
-WHISK_PROJECT="${WHISK_PROJECT:-whisk}"
+WHISK_PROJECT="${WHISK_PROJECT:-saraplan}"
 DEMO_PROJECT="${DEMO_PROJECT:-whisk-demo}"
 WHISK_PROD_KV="${WHISK_PROD_KV:-9961b213d1114876af09f83f3884aeb9}"
 WHISK_PROD_R2="${WHISK_PROD_R2:-whisk-photos}"
@@ -19,7 +19,7 @@ DEMO_BRANCH="${DEMO_BRANCH:-kitchn-one-tap}"
 STATE_DIR="${STATE_DIR:-${GITHUB_WORKSPACE:-.}/.demo-preview}"
 WRANGLER_TOML="${WRANGLER_TOML:-wrangler.toml}"
 DEMO_PROD_URL="${DEMO_PROD_URL:-https://whisk-demo.pages.dev}"
-WHISK_PROD_URL="${WHISK_PROD_URL:-https://whisk-15t.pages.dev}"
+WHISK_PROD_URL="${WHISK_PROD_URL:-https://saraplan.pages.dev}"
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
   echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required"
@@ -159,7 +159,7 @@ phase_check() {
 
   whisk="$(cf_get "/pages/projects/${WHISK_PROJECT}")"
   require_success "$whisk" "GET ${WHISK_PROJECT}"
-  echo "===== whisk production BEFORE ====="
+  echo "===== ${WHISK_PROJECT} production BEFORE ====="
   dump_project "$whisk"
 
   echo "$demo" > "${STATE_DIR}/demo-before.json"
@@ -294,18 +294,18 @@ phase_verify() {
 
   whisk="$(cf_get "/pages/projects/${WHISK_PROJECT}")"
   require_success "$whisk" "GET ${WHISK_PROJECT} after deploy"
-  echo "===== whisk production AFTER ====="
+  echo "===== ${WHISK_PROJECT} production AFTER ====="
   dump_project "$whisk"
   local before_whisk after_whisk
   before_whisk="$(cat "${STATE_DIR}/whisk-prod-snapshot.json")"
   after_whisk="$(bindings_json "$whisk")"
   if [[ "$before_whisk" != "$after_whisk" ]]; then
-    echo "::error::whisk production bindings or env-var names changed."
+    echo "::error::${WHISK_PROJECT} production bindings or env-var names changed."
     echo "BEFORE: $before_whisk"
     echo "AFTER:  $after_whisk"
     exit 1
   fi
-  echo "whisk production snapshot unchanged."
+  echo "${WHISK_PROJECT} production snapshot unchanged."
 
   local caps auth payload attempt
   caps=""
@@ -377,7 +377,7 @@ phase_verify() {
   fi
 
   echo "GET ${WHISK_PROD_URL}/api/auth"
-  echo "whisk prod: $(curl -sS "${WHISK_PROD_URL}/api/auth")"
+  echo "${WHISK_PROJECT} prod: $(curl -sS "${WHISK_PROD_URL}/api/auth")"
   echo "GET ${DEMO_PROD_URL}/api/auth"
   echo "demo prod: $(curl -sS "${DEMO_PROD_URL}/api/auth")"
 }

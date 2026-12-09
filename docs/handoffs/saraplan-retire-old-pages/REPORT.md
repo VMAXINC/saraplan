@@ -1,6 +1,6 @@
 # Saraplan Pages deployment handoff
 
-The production Pages project is `saraplan` at `https://saraplan.pages.dev`. PR #24 already routes uploads from GitHub Actions to this project. This change aligns `bun run deploy`, the Wrangler project name, and the Preview storage script and maintenance workflow with that target. Existing storage binding names, IDs, and Preview targets remain in place. [PR #24](https://github.com/VMAXINC/saraplan/pull/24)
+The production Pages project is `saraplan` at `https://saraplan.pages.dev`. PR #24 already routes uploads from GitHub Actions to this project. This change aligns `bun run deploy`, the Wrangler project name, and the Preview storage script and maintenance workflow with that target. The demo helper reads Saraplan for its production comparison and still deploys only to `whisk-demo` Preview. Existing storage binding names, IDs, and Preview targets remain in place. [PR #24](https://github.com/VMAXINC/saraplan/pull/24)
 
 ## Live verification
 
@@ -11,7 +11,7 @@ Cloudflare accepted the approved deletion of the old `whisk` Pages project. Its 
 - `bun install --frozen-lockfile`
 - `bun test` passed 278 tests across 24 files.
 - `bun run build` and `bun x tsc --noEmit` passed.
-- `bash -n scripts/isolate-preview-storage.sh` and `git diff --check` passed. The repository has no separate lint script.
+- `bash -n` on both changed deployment scripts and `git diff --check` passed. The repository has no separate lint script. The demo helper was checked statically.
 - Ran the workflow Bash blocks locally with mocked HTTP responses. All 22 cases passed, including rejection of the old Discover origin and invalid, production, and non-isolated Preview deployments before invoking maintenance.
 - The PR uses the checks-only GitHub Actions path.
 
@@ -23,4 +23,4 @@ Cloudflare accepted the approved deletion of the old `whisk` Pages project. Its 
 
 ## Review and merge
 
-Merge awaits separate approval. PR #25 also touches `package.json`, `wrangler.toml`, and `scripts/isolate-preview-storage.sh`. If these PRs are combined or merged in sequence, review those files together to retain the `saraplan` deploy target and the intended storage binding values from PR #25. [PR #25](https://github.com/VMAXINC/saraplan/pull/25)
+Merge awaits separate approval. The planned order is PR #26 followed by aligning PR #25 with the resulting base. An isolated three-way combination checks that `package.json`, `wrangler.toml`, and `scripts/isolate-preview-storage.sh` retain the `saraplan` deploy defaults and the production and Preview storage changes from PR #25. [PR #25](https://github.com/VMAXINC/saraplan/pull/25)
