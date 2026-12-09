@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Isolate Cloudflare Pages PREVIEW storage for project `whisk`.
+# Isolate Cloudflare Pages PREVIEW storage for project `saraplan`.
 # Never writes production bindings, secrets, or data.
 #
 # PHASE=pre-deploy   snapshot + create KV/R2 + inject wrangler.toml [env.preview]
 # PHASE=post-deploy  verify deployed Preview storage and auth, assert production unchanged
-# PHASE=all          pre + post (no pages deploy)
+# PHASE=all          verify an existing Saraplan Preview (pre + post for legacy projects)
 set -euo pipefail
 
 PHASE="${PHASE:-all}"
-PROJECT="${PROJECT:-whisk}"
+PROJECT="${PROJECT:-saraplan}"
 PROD_KV_ID="${PROD_KV_ID:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 PROD_R2_NAME="${PROD_R2_NAME:-whisk-photos}"
 PREVIEW_KV_TITLE="${PREVIEW_KV_TITLE:-whisk-preview-kv}"
 PREVIEW_R2_NAME="${PREVIEW_R2_NAME:-whisk-photos-preview}"
 PREVIEW_URL="${PREVIEW_URL:-}"
-PROD_URL="${PROD_URL:-https://whisk-9dl.pages.dev}"
+PROD_URL="${PROD_URL:-https://saraplan.pages.dev}"
 STATE_DIR="${STATE_DIR:-${GITHUB_WORKSPACE:-.}/.isolate-preview}"
 WRANGLER_TOML="${WRANGLER_TOML:-wrangler.toml}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -707,12 +707,29 @@ phase_post_deploy() {
   verify_auth "$password"
 }
 
+verify_existing_saraplan_preview() {
+  local raw password="${PREVIEW_APP_SECRET:-}"
+  if [[ -z "${password//[[:space:]]/}" ]]; then
+    echo "::error::Set PREVIEW_APP_SECRET to the existing Preview credential before verification." >&2
+    exit 1
+  fi
+  raw="$(get_project)"
+  require_success "$raw" "GET project for existing Preview verification"
+  snapshot_production "$raw" > "${STATE_DIR}/production-snapshot.json"
+  verify_saraplan_preview "$raw"
+  verify_auth "$password"
+}
+
 case "$PHASE" in
   pre-deploy) phase_pre_deploy ;;
   post-deploy) phase_post_deploy ;;
   all)
-    phase_pre_deploy
-    phase_post_deploy
+    if [[ "$PROJECT" == "saraplan" ]]; then
+      verify_existing_saraplan_preview
+    else
+      phase_pre_deploy
+      phase_post_deploy
+    fi
     ;;
   *)
     echo "::error::Unknown PHASE=${PHASE}"

@@ -1,11 +1,16 @@
-# Maintenance: isolate Pages PREVIEW storage for project `whisk`.
+# Maintenance: isolate Pages PREVIEW storage for project `saraplan`.
 # Never writes production bindings, secrets, or data.
 # Prefer the pull_request path in deploy.yml (provision → deploy → bind/verify).
-# This workflow is dispatch-only so it cannot race a preview deploy.
+# Run this dispatch-only maintenance after the Preview deployment completes.
 name: Isolate preview storage
 
 on:
   workflow_dispatch:
+    inputs:
+      preview_deployment_id:
+        description: Full ID of an existing Saraplan Preview deployment
+        required: true
+        type: string
 
 jobs:
   isolate:
@@ -13,11 +18,49 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Record production, create preview KV/R2, bind preview only
+      - name: Validate deployment and apply Preview maintenance
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'whisk' }}
+          PROJECT: saraplan
+          PREVIEW_DEPLOYMENT_ID: ${{ inputs.preview_deployment_id }}
           PREVIEW_APP_SECRET: ${{ secrets.PREVIEW_APP_SECRET }}
           PHASE: all
-        run: bash scripts/isolate-preview-storage.sh
+        run: |
+          set -euo pipefail
+          if [[ ! "$PREVIEW_DEPLOYMENT_ID" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]; then
+            echo "::error::Enter the full UUID of a Saraplan Preview deployment."
+            exit 1
+          fi
+
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/saraplan"
+          auth="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+          project="$(curl --fail --silent --show-error -H "$auth" "$api")"
+          deployment="$(curl --fail --silent --show-error -H "$auth" "$api/deployments/$PREVIEW_DEPLOYMENT_ID")"
+          if ! PREVIEW_URL="$(printf '%s\n%s\n' "$project" "$deployment" | jq -ers --arg id "$PREVIEW_DEPLOYMENT_ID" '
+            .[0] as $project | .[1] as $deployment |
+            $project.result as $settings | $deployment.result as $preview |
+            $settings.deployment_configs.production as $prod |
+            $settings.deployment_configs.preview as $configured |
+            $preview.kv_namespaces.WHISK_KV.namespace_id as $kv |
+            $preview.r2_buckets.WHISK_R2.name as $r2 |
+            select(
+              $project.success and $deployment.success and
+              $settings.name == "saraplan" and $settings.subdomain == "saraplan.pages.dev" and
+              $preview.id == $id and $preview.project_id == $settings.id and
+              $preview.environment == "preview" and $preview.latest_stage.status == "success" and
+              $preview.is_skipped == false and
+              ($preview.url | test("^https://[a-f0-9]{8}[.]saraplan[.]pages[.]dev$")) and
+              ($kv | type == "string" and length > 0) and
+              ($r2 | type == "string" and length > 0) and
+              $kv == $configured.kv_namespaces.WHISK_KV.namespace_id and
+              $r2 == $configured.r2_buckets.WHISK_R2.name and
+              $kv != $prod.kv_namespaces.WHISK_KV.namespace_id and
+              $r2 != $prod.r2_buckets.WHISK_R2.name
+            ) | $preview.url
+          ')"; then
+            echo "::error::Choose a successful Saraplan Preview deployment that uses the configured isolated KV and R2."
+            exit 1
+          fi
+          export PREVIEW_URL
+          bash scripts/isolate-preview-storage.sh

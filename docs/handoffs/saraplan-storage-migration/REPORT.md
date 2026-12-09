@@ -45,6 +45,10 @@ Before upload, the Saraplan runner checks both names in Production project setti
 
 The Preview setup sends only `ENVIRONMENT=preview` and the two Preview auth secret names with the same Preview-only value. It copies zero Production variables and uses the same Preview value for the post-deploy auth check. The runtime skips empty or whitespace-only string aliases and passes nonblank strings through verbatim. The Production secret aliases in the table above still need approved inputs.
 
+## Integration with PR #26
+
+Saraplan is the default project and Production URL for direct deployment and the Preview scripts. The manual maintenance workflow still takes a successful Preview deployment ID. In its `all` phase the script verifies that existing deployment's isolated bindings and checks login with the existing `PREVIEW_APP_SECRET`. This avoids rotating project secrets after the deployment that the workflow is about to test. The ordinary PR's pre-deploy phase provisions the two Preview secret names before upload. The Kitchn helper still rejects Saraplan's Production KV or R2 in either demo environment, and Git enforces LF for shell scripts.
+
 ## Cutover and rollback gates
 
 1. Obtain independent review and explicit approval of the compatibility PR. Use a `[CF-Pages-Skip]` merge message if selecting GitHub Actions for the approved deployment. PR review uses a `[CF-Pages-Skip]` commit and the `checks-only` PR marker. Verify the Production Wrangler hash and aliases after the approved deployment. Deploy the aliases against the existing shared Production resources exactly as configured in this PR.
