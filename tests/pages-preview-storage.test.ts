@@ -51,6 +51,17 @@ test("the pre-deploy check allows installing the isolated index but requires exi
   expect(verify("preview-base", preview).exitCode).toBe(1);
 });
 
+test.each([
+  ["preview-r2_buckets", "whisk-photos"],
+  ["preview-vectorize", "whisk-recipes"],
+])("rejects assigning Preview to the former Production store %s", (previewTarget, formerProduction) => {
+  const path = join(folder, `${previewTarget}-former-production.toml`);
+  writeFileSync(path, validConfig.replaceAll(`"${previewTarget}"`, `"${formerProduction}"`));
+  const result = verify("production", fixture("production"), path);
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr.toString()).toContain("Preview uses former Production");
+});
+
 for (const resource of resources) {
   const { api, apiField, names } = resource;
   const [legacy, alias] = names;

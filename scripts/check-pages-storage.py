@@ -10,6 +10,10 @@ RESOURCES = (
     ("r2_buckets", "r2_buckets", "bucket_name", "name", "WHISK_R2", "SARAPLAN_R2"),
     ("vectorize", "vectorize_bindings", "index_name", "index_name", "VECTORIZE", "SARAPLAN_VECTORIZE"),
 )
+FORMER_PRODUCTION = {
+    "r2_buckets": "whisk-photos",
+    "vectorize_bindings": "whisk-recipes",
+}
 
 
 def check(config, scope, live):
@@ -27,6 +31,8 @@ def check(config, scope, live):
             targets.append(old)
         if targets[0] == targets[1]:
             raise ValueError(f"Preview and Production share Wrangler {api_key}")
+        if targets[1] == FORMER_PRODUCTION.get(api_key):
+            raise ValueError(f"Preview uses former Production {api_key}")
 
         if scope == "preview-base" and api_key == "vectorize_bindings":
             # The upload installs the isolated index. Post-deploy checks both live copies.

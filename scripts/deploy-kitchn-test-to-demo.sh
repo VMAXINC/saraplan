@@ -13,6 +13,7 @@ WHISK_PROJECT="${WHISK_PROJECT:-saraplan}"
 DEMO_PROJECT="${DEMO_PROJECT:-whisk-demo}"
 WHISK_PROD_KV="${WHISK_PROD_KV:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 WHISK_PROD_R2="${WHISK_PROD_R2:-whisk-photos}"
+SARAPLAN_PROD_R2="${SARAPLAN_PROD_R2:-saraplan-photos}"
 DEMO_KV="${DEMO_KV:-212ca20cb74b475da57767af91a23564}"
 DEMO_R2="${DEMO_R2:-whisk-demo-photos-2}"
 DEMO_BRANCH="${DEMO_BRANCH:-kitchn-one-tap}"
@@ -115,14 +116,14 @@ bindings_json() {
 }
 
 contains_whisk_prod() {
-  echo "$1" | jq -e --arg kv "$WHISK_PROD_KV" --arg r2 "$WHISK_PROD_R2" '
+  echo "$1" | jq -e --arg kv "$WHISK_PROD_KV" --arg legacy_r2 "$WHISK_PROD_R2" --arg r2 "$SARAPLAN_PROD_R2" '
     [
       .result.deployment_configs.production.kv_namespaces,
       .result.deployment_configs.preview.kv_namespaces,
       .result.deployment_configs.production.r2_buckets,
       .result.deployment_configs.preview.r2_buckets
     ]
-    | .. | strings | select(. == $kv or . == $r2)
+    | .. | strings | select(. == $kv or . == $legacy_r2 or . == $r2)
   ' >/dev/null 2>&1
 }
 
@@ -146,7 +147,7 @@ phase_check() {
   dump_project "$demo"
 
   if contains_whisk_prod "$demo"; then
-    echo "::error::STOP: whisk-demo is bound to whisk production KV ${WHISK_PROD_KV} or R2 ${WHISK_PROD_R2}."
+    echo "::error::STOP: whisk-demo is bound to Saraplan production KV or an original or current production R2 bucket."
     exit 1
   fi
 
