@@ -1,4 +1,4 @@
-# Maintenance: isolate Pages PREVIEW storage for project `whisk`.
+# Maintenance: isolate Pages PREVIEW storage for project `saraplan`.
 # Never writes production bindings, secrets, or data.
 # Prefer the pull_request path in deploy.yml (provision → deploy → bind/verify).
 # This workflow is dispatch-only so it cannot race a preview deploy.
@@ -17,7 +17,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'whisk' }}
+          PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'saraplan' }}
           PREVIEW_APP_SECRET: ${{ secrets.PREVIEW_APP_SECRET }}
           PHASE: all
         run: bash scripts/isolate-preview-storage.sh

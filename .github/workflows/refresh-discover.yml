@@ -6,7 +6,7 @@ name: Refresh Discover feed
 #
 # Setup (one-time):
 #   - Repo secret  APP_SECRET  = the app password (same value as the Cloudflare APP_SECRET env var)
-#   - Repo variable APP_URL    = the deployed origin, e.g. https://whisk.pages.dev (no trailing slash)
+#   - Repo variable APP_URL    = the deployed origin, e.g. https://saraplan.pages.dev (no trailing slash)
 
 on:
   schedule:

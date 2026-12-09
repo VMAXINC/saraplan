@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Isolate Cloudflare Pages PREVIEW storage for project `whisk`.
+# Isolate Cloudflare Pages PREVIEW storage for project `saraplan`.
 # Never writes production bindings, secrets, or data.
 #
 # PHASE=pre-deploy   snapshot + create KV/R2 + inject wrangler.toml [env.preview]
@@ -9,13 +9,13 @@
 set -euo pipefail
 
 PHASE="${PHASE:-all}"
-PROJECT="${PROJECT:-whisk}"
+PROJECT="${PROJECT:-saraplan}"
 PROD_KV_ID="${PROD_KV_ID:-7bccbc655fac44cb8e9ae0bd08892b5b}"
 PROD_R2_NAME="${PROD_R2_NAME:-whisk-photos}"
 PREVIEW_KV_TITLE="${PREVIEW_KV_TITLE:-whisk-preview-kv}"
 PREVIEW_R2_NAME="${PREVIEW_R2_NAME:-whisk-photos-preview}"
 PREVIEW_URL="${PREVIEW_URL:-}"
-PROD_URL="${PROD_URL:-https://whisk-9dl.pages.dev}"
+PROD_URL="${PROD_URL:-https://saraplan.pages.dev}"
 STATE_DIR="${STATE_DIR:-${GITHUB_WORKSPACE:-.}/.isolate-preview}"
 WRANGLER_TOML="${WRANGLER_TOML:-wrangler.toml}"
 

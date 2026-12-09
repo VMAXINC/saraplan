@@ -42,7 +42,7 @@ Plan on heavy, build on standard when a job needs both: write the plan as a hand
 
 **Tests and checks**: `bun test` (tests in `tests/`), `bun run build` (`tsc && vite build`), `npx tsc --noEmit`.
 
-**Deploy**: `bun run deploy` (build + `wrangler pages deploy`, Pages project `whisk`); GitHub Actions in `.github/workflows/` (deploy, demo, discover refresh). Production URL is whisk-15t.pages.dev. Deploys follow the deploy rule in Hard rules.
+**Deploy**: `bun run deploy` builds and deploys to the `saraplan` Cloudflare Pages project. Production is https://saraplan.pages.dev. Deploys follow the deploy rule in Hard rules. See the [deployment handoff](docs/handoffs/saraplan-retire-old-pages/REPORT.md) for GitHub Actions variables and disabled workflows.
 
 **Gotchas**:
 - The carried-over "What NOT to Do" says not to add test files, but `tests/` and `bun test` now exist. Adding tests there is fine; the rest of that list still holds.
