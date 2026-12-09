@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify-saraplan-rename:
-    if: github.event_name == 'pull_request' && github.head_ref == 'saraplan-rename'
+  verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,9 +21,11 @@ jobs:
       - run: bun run build
 
   deploy:
-    # The rename PR runs verification without provisioning or deploying a preview.
-    # The Kitchn PR deploys only to whisk-demo preview.
-    if: github.event_name != 'pull_request' || (github.head_ref != 'saraplan-rename' && github.head_ref != 'cursor/kitchn-one-tap-92c0')
+    # A PR body containing <!-- checks-only --> skips preview provisioning and deploy.
+    # The Kitchn PR uses the separate whisk-demo preview workflow.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.head_ref != 'cursor/kitchn-one-tap-92c0' && !contains(github.event.pull_request.body, '<!-- checks-only -->'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
