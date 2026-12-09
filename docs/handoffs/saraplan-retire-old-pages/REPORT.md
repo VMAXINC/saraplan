@@ -1,6 +1,6 @@
 # Saraplan Pages deployment handoff
 
-The production Pages project is `saraplan` at `https://saraplan.pages.dev`. PR #24 already routes uploads from GitHub Actions to this project. This change aligns `bun run deploy`, the Wrangler project name, and the Preview storage script and maintenance workflow defaults with that target. Existing storage binding names, IDs, and Preview targets remain in place. [PR #24](https://github.com/VMAXINC/saraplan/pull/24)
+The production Pages project is `saraplan` at `https://saraplan.pages.dev`. PR #24 already routes uploads from GitHub Actions to this project. This change aligns `bun run deploy`, the Wrangler project name, and the Preview storage script and maintenance workflow with that target. Existing storage binding names, IDs, and Preview targets remain in place. [PR #24](https://github.com/VMAXINC/saraplan/pull/24)
 
 ## Live verification
 
@@ -12,18 +12,14 @@ Cloudflare accepted the approved deletion of the old `whisk` Pages project. Its 
 - `bun test` passed 278 tests across 24 files.
 - `bun run build` and `bun x tsc --noEmit` passed.
 - `bash -n scripts/isolate-preview-storage.sh` and `git diff --check` passed. The repository has no separate lint script.
+- Ran the workflow Bash blocks locally with mocked HTTP responses. All 22 cases passed, including rejection of the old Discover origin and invalid, production, and non-isolated Preview deployments before invoking maintenance.
 - The PR uses the checks-only GitHub Actions path.
 
-## Repository settings
+## Disabled workflows
 
-The repository owner can update these values under **Settings → Secrets and variables → Actions → Variables**. Existing values override the repository fallback when a workflow uses them. [Actions variables](https://github.com/VMAXINC/saraplan/settings/variables/actions)
+**Isolate preview storage** always targets `saraplan`. It no longer reads `CLOUDFLARE_PROJECT_NAME`, whose stored value is still `whisk`. An authorized manual dispatch requires the full ID of a successful Saraplan Preview deployment. The workflow reads the URL and binding metadata from Cloudflare before running `PHASE=all`. The deployment must use the project's configured Preview KV and R2, distinct from the production KV and R2. This maintenance workflow does not deploy a Preview build. The existing PR workflow still provisions, deploys, and verifies previews through its separate phases.
 
-| Variable | Set to | Consumer |
-|---|---|---|
-| `CLOUDFLARE_PROJECT_NAME` | `saraplan` | Dispatch-only Isolate preview storage workflow. Update before any authorized dispatch because the current value is `whisk`. |
-| `APP_URL` | `https://saraplan.pages.dev` | Discover refresh workflow. Update the stale origin and leave the workflow disabled. |
-
-The production deploy workflow gets its target directly from `.github/workflows/deploy.yml`. Both settings changes are pending owner action. Preview maintenance remains disabled, and Discover refresh remains disabled.
+**Refresh Discover feed** remains disabled. If the owner approves enabling it later, set `APP_URL` to `https://saraplan.pages.dev` under **Settings → Secrets and variables → Actions → Variables** and confirm the `APP_SECRET` secret is configured. The workflow checks both conditions before making an authentication request. [Actions variables](https://github.com/VMAXINC/saraplan/settings/variables/actions)
 
 ## Review and merge
 
