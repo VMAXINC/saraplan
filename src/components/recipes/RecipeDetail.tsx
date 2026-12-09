@@ -95,7 +95,7 @@ export function RecipeDetail({ onStartTimer, onAddToShoppingList, onUndoShopping
         if (err instanceof ApiRequestError && err.status === 404) {
           deleteRecipe(id)
             .catch(() => {})
-            .finally(() => window.dispatchEvent(new Event("whisk:recipes-changed")));
+            .finally(() => window.dispatchEvent(new Event("saraplan:recipes-changed")));
         }
         if (!cachedRecipe) navigate("/");
       })

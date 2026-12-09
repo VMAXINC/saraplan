@@ -332,7 +332,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `whisk-book-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `saraplan-book-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -372,7 +372,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
         setImportFile({ recipes, name: file.name });
         setImportProgress(null);
       } catch {
-        alert(tr("Could not read this file. Make sure it's a valid Whisk export."));
+        alert(tr("Could not read this file. Make sure it's a valid Saraplan export."));
       }
     };
     reader.readAsText(file);
@@ -746,7 +746,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           {tr("Discover badge")}
                         </label>
                         <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                          {tr("Show a count on the app icon for new items in your Discover feed. Requires Whisk to be installed to your home screen; iOS also requires notification permission.")}
+                          {tr("Show a count on the app icon for new items in your Discover feed. Requires Saraplan to be installed to your home screen; iOS also requires notification permission.")}
                         </p>
                       </div>
                       <button
@@ -783,7 +783,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       {tr("Sources")}
                     </label>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">
-                      {tr("Recipe sites to browse in your Discover feed. Add any recipe site homepage URL. Sites that block Whisk (The Kitchn) need the Save to Whisk bookmarklet on the Data tab — Open original, then tap Save to Whisk.")}
+                      {tr("Recipe sites to browse in your Discover feed. Add any recipe site homepage URL. Sites that block Saraplan (The Kitchn) need the Save to Saraplan bookmarklet on the Data tab — Open original, then tap Save to Saraplan.")}
                     </p>
                     <div className="space-y-3">
                       {discoverConfig.sources.map((src, idx) => (
@@ -1503,7 +1503,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   </div>
                   <p className="text-xs text-stone-400 dark:text-stone-500">
                     {capabilities.browserRendering
-                      ? tr("Whisk can use a headless browser to load recipe pages from sites that block automated access.")
+                      ? tr("Saraplan can use a headless browser to load recipe pages from sites that block automated access.")
                       : tr("Some recipe sites block direct access. Add CF_ACCOUNT_ID and CF_BR_TOKEN to your environment variables to enable headless browser fallback. See the self-hosting guide for setup instructions.")}
                   </p>
                 </div>
@@ -1628,7 +1628,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                           {tr("Import Book")}
                         </Button>
                         <p className="text-xs text-stone-400 dark:text-stone-500 text-center">
-                          {tr(".json file from a Whisk export. You may need to set the file picker to \"All Files\" to see it.")}
+                          {tr(".json file from a Saraplan export. You may need to set the file picker to \"All Files\" to see it.")}
                         </p>
                       </div>
                     ) : (
@@ -1842,7 +1842,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                       {tr(isRecrawling ? "Recrawling..." : "Re-fetch Recipe Images")}
                     </Button>
                     <p className="text-xs text-stone-400 dark:text-stone-500 mt-1.5 text-center">
-                      {tr("Downloads missing recipe images from their original source URLs. Useful after importing a recipe book from another Whisk instance.")}
+                      {tr("Downloads missing recipe images from their original source URLs. Useful after importing a recipe book from another Saraplan instance.")}
                     </p>
                     {recrawlResult && (
                       <p className="text-xs text-orange-600 dark:text-orange-400 mt-1 text-center font-medium">
@@ -1916,7 +1916,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
               </h2>
               <Card>
                 <div className="space-y-2">
-                  <p className="text-sm font-medium dark:text-stone-300">{tr("Whisk v1.0.0")}</p>
+                  <p className="text-sm font-medium dark:text-stone-300">{tr("Saraplan v1.0.0")}</p>
                   <div className="flex items-center gap-2">
                     <a
                       href="https://github.com/rsmedstad/whisk"
@@ -1997,8 +1997,8 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                   variant="primary"
                   onClick={() => {
                     navigator.share({
-                      title: tr("Join my Whisk recipe book"),
-                      text: tr("Join my recipe book on Whisk!"),
+                      title: tr("Join my Saraplan recipe book"),
+                      text: tr("Join my recipe book on Saraplan!"),
                       url: window.location.origin,
                     }).catch(() => {});
                   }}

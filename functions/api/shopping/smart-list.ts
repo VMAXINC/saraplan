@@ -267,7 +267,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } catch (err) {
     // LLM failed — return pre-processed results as fallback
     const errMsg = err instanceof Error ? err.message : "Smart list failed";
-    console.error(`[Whisk] SmartList error:`, errMsg);
+    console.error(`[Saraplan] SmartList error:`, errMsg);
 
     const allSmart = [
       ...merged,

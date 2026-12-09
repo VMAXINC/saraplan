@@ -148,7 +148,7 @@ function evictOldest(): void {
   }
 }
 
-/** Clear all Whisk cache entries. */
+/** Clear all Saraplan cache entries. */
 export function clearCache(): void {
   const toRemove: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {

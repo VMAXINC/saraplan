@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, useCallback, type FormEvent, type
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card } from "../ui/Card";
-import { Plus, RefreshCw, Dice, WhiskLogo, Send, CalendarDays, BookOpen, Sparkles, MessageCircle, ChevronDown, Check, MagnifyingGlass, XMark } from "../ui/Icon";
+import { Plus, RefreshCw, Dice, SaraplanLogo, Send, CalendarDays, BookOpen, Sparkles, MessageCircle, ChevronDown, Check, MagnifyingGlass, XMark } from "../ui/Icon";
 import type { IconProps } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
@@ -414,11 +414,11 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
       });
       const ttfbMs = Math.round(performance.now() - fetchStart);
       const serverTiming = res.headers.get("X-Whisk-Timing") ?? "";
-      console.log(`[Whisk] TTFB=${ttfbMs}ms | server: ${serverTiming}`);
+      console.log(`[Saraplan] TTFB=${ttfbMs}ms | server: ${serverTiming}`);
 
       if (!res.ok) {
         const errorText = await res.text().catch(() => "");
-        console.error(`[Whisk] Chat API error ${res.status}:`, errorText);
+        console.error(`[Saraplan] Chat API error ${res.status}:`, errorText);
         throw new Error(`API error ${res.status}`);
       }
 
@@ -480,10 +480,10 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
           clearTimeout(firstChunkTimeout);
         }
         const streamEnd = performance.now();
-        console.log(`[Whisk] Stream: first-chunk=${firstChunkTime ? Math.round(firstChunkTime - streamStart) : "n/a"}ms total-stream=${Math.round(streamEnd - streamStart)}ms total-e2e=${Math.round(streamEnd - fetchStart)}ms response=${fullContent.length}chars${streamAborted ? " (aborted: no first chunk in 3s)" : ""}`);
+        console.log(`[Saraplan] Stream: first-chunk=${firstChunkTime ? Math.round(firstChunkTime - streamStart) : "n/a"}ms total-stream=${Math.round(streamEnd - streamStart)}ms total-e2e=${Math.round(streamEnd - fetchStart)}ms response=${fullContent.length}chars${streamAborted ? " (aborted: no first chunk in 3s)" : ""}`);
 
         if (!fullContent) {
-          console.warn(`[Whisk] Stream returned empty content${streamAborted ? " (aborted after 10s timeout)" : ""}, retrying without streaming`);
+          console.warn(`[Saraplan] Stream returned empty content${streamAborted ? " (aborted after 10s timeout)" : ""}, retrying without streaming`);
           // Remove the empty placeholder assistant message before retry
           setMessages((prev) => prev.slice(0, -1));
           // Retry as non-streaming request
@@ -532,7 +532,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
         // Non-streaming fallback (JSON response)
         const data = (await res.json()) as { content: string; externalRecipes?: ExternalRecipeMeta[] };
         if (!data.content) {
-          console.warn("[Whisk] Chat API returned empty content");
+          console.warn("[Saraplan] Chat API returned empty content");
           throw new Error("Empty response");
         }
         setMessages((prev) => [
@@ -542,7 +542,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
       }
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : "Unknown error";
-      console.error("[Whisk] Chat send failed:", errMsg);
+      console.error("[Saraplan] Chat send failed:", errMsg);
       const isAuthError = errMsg.includes("401") || errMsg.includes("403");
       const isTimeout = errMsg.includes("timeout") || errMsg.includes("abort");
       const isEmptyResponse = errMsg.includes("Empty response");
@@ -691,7 +691,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
         <div className="flex items-center justify-between py-3">
           <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
-            <span className="text-lg font-bold text-orange-500">W</span>
+            <span className="text-lg font-bold text-orange-500">S</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
             <h1 className="text-lg font-bold dark:text-stone-100">{t("Ask")}</h1>
           </button>

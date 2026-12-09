@@ -1,7 +1,7 @@
 import { useState, useEffect, type ComponentType } from "react";
 import { getBrandIcon, type SeasonalAccent, type HolidayBrandIcon } from "../../lib/seasonal";
 import {
-  WhiskLogo,
+  SaraplanLogo,
   Pumpkin,
   ChristmasTree,
   Snowflake,
@@ -15,7 +15,7 @@ import {
 
 /** SVG component mapping for holiday brand icons */
 const BRAND_ICONS: Record<HolidayBrandIcon, ComponentType<IconProps> | null> = {
-  whisk: null, // fallback to WhiskLogo
+  saraplan: null, // fallback to SaraplanLogo
   pumpkin: Pumpkin,
   "christmas-tree": ChristmasTree,
   snowflake: Snowflake,
@@ -34,13 +34,13 @@ interface SeasonalBrandIconProps {
 export function SeasonalBrandIcon({ className = "w-5 h-5 text-orange-500" }: SeasonalBrandIconProps) {
   const [iconKey, setIconKey] = useState<HolidayBrandIcon>(() => {
     const accent = document.documentElement.getAttribute("data-accent") as SeasonalAccent | null;
-    return accent ? getBrandIcon(accent) : "whisk";
+    return accent ? getBrandIcon(accent) : "saraplan";
   });
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
       const accent = document.documentElement.getAttribute("data-accent") as SeasonalAccent | null;
-      setIconKey(accent ? getBrandIcon(accent) : "whisk");
+      setIconKey(accent ? getBrandIcon(accent) : "saraplan");
     });
 
     observer.observe(document.documentElement, {
@@ -55,14 +55,14 @@ export function SeasonalBrandIcon({ className = "w-5 h-5 text-orange-500" }: Sea
 
   if (!IconComponent) {
     return (
-      <span className="wk-brand-icon inline-flex">
-        <WhiskLogo className={className} />
+      <span className="saraplan-brand-icon inline-flex">
+        <SaraplanLogo className={className} />
       </span>
     );
   }
 
   return (
-    <span className="wk-brand-icon inline-flex">
+    <span className="saraplan-brand-icon inline-flex">
       <IconComponent className={className} />
     </span>
   );

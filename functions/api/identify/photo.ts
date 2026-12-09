@@ -95,7 +95,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   const uploadProcessMs = Date.now() - uploadStart;
 
   const systemPrompt = [
-    "You are a food identification expert for a recipe app called Whisk. You ONLY identify food, dishes, ingredients, and beverages in photos.",
+    "You are a food identification expert for a recipe app called Saraplan. You ONLY identify food, dishes, ingredients, and beverages in photos.",
     "Respond with ONLY a JSON object (no markdown) with these fields:",
     '{ "title": "Name of the dish", "confidence": "high" | "medium" | "low", "description": "Brief description", "ingredients": ["ingredient1", "ingredient2", ...], "cuisine": "cuisine type", "tags": ["tag1", "tag2"] }',
     "If the photo does not contain food or beverages, return: { \"title\": \"Not a food photo\", \"confidence\": \"high\", \"description\": \"This doesn't appear to be a photo of food or a beverage.\", \"ingredients\": [], \"cuisine\": \"\", \"tags\": [] }",

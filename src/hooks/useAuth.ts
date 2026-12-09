@@ -20,8 +20,8 @@ export function useAuth() {
   // right after login, revoked session, etc.).
   useEffect(() => {
     const onInvalid = () => setIsAuthenticated(false);
-    window.addEventListener("whisk:auth-invalid", onInvalid);
-    return () => window.removeEventListener("whisk:auth-invalid", onInvalid);
+    window.addEventListener("saraplan:auth-invalid", onInvalid);
+    return () => window.removeEventListener("saraplan:auth-invalid", onInvalid);
   }, []);
 
   const login = useCallback(async (password: string, name?: string) => {

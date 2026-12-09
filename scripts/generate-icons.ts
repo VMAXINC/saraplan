@@ -1,5 +1,5 @@
 /**
- * Generate PWA icon PNGs from the Whisk brand icon.
+ * Generate PWA icon PNGs from the Saraplan brand icon.
  * Run: bun scripts/generate-icons.ts
  */
 import sharp from "sharp";

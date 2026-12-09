@@ -8,9 +8,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  verify-saraplan-rename:
+    if: github.event_name == 'pull_request' && github.head_ref == 'saraplan-rename'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bun run build
+
   deploy:
-    # This PR deploys only to whisk-demo preview. whisk Pages preview shares prod KV.
-    if: github.event_name != 'pull_request' || github.head_ref != 'cursor/kitchn-one-tap-92c0'
+    # The rename PR runs verification without provisioning or deploying a preview.
+    # The Kitchn PR deploys only to whisk-demo preview.
+    if: github.event_name != 'pull_request' || (github.head_ref != 'saraplan-rename' && github.head_ref != 'cursor/kitchn-one-tap-92c0')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

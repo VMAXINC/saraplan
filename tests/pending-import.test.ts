@@ -29,13 +29,13 @@ describe("blocked Discover sources", () => {
     expect(copy).not.toContain("X-Frame-Options");
   });
 
-  test("next-step copy is Save to Whisk on iOS/desktop and Share on Android", () => {
-    expect(blockedSheetNextStepCopy("The Kitchn", "ios")).toContain("tap Save to Whisk");
-    expect(blockedSheetNextStepCopy("The Kitchn", "desktop")).toContain("click your Save to Whisk");
-    expect(blockedSheetNextStepCopy("The Kitchn", "android")).toContain("Share to Whisk");
+  test("next-step copy is Save to Saraplan on iOS/desktop and Share on Android", () => {
+    expect(blockedSheetNextStepCopy("The Kitchn", "ios")).toContain("tap Save to Saraplan");
+    expect(blockedSheetNextStepCopy("The Kitchn", "desktop")).toContain("click your Save to Saraplan");
+    expect(blockedSheetNextStepCopy("The Kitchn", "android")).toContain("Share to Saraplan");
   });
 
-  test("mobile prefers the same tab so Back returns to Whisk", () => {
+  test("mobile prefers the same tab so Back returns to Saraplan", () => {
     expect(preferSameTabOpen("ios")).toBe(true);
     expect(preferSameTabOpen("android")).toBe(true);
     expect(preferSameTabOpen("desktop")).toBe(false);

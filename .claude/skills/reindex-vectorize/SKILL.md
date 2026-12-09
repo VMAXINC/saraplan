@@ -1,11 +1,11 @@
 ---
 name: reindex-vectorize
-description: Rebuild or backfill the Whisk Vectorize semantic-search index and check Discover feed health. Use after bulk recipe imports, when semantic search returns nothing/stale results, or when the Discover feed looks thin (sources silently IP-blocked). Covers the backfill/rebuild scripts and per-source feed diagnosis.
+description: Rebuild or backfill the Saraplan Vectorize semantic-search index and check Discover feed health. Use after bulk recipe imports, when semantic search returns nothing/stale results, or when the Discover feed looks thin (sources silently IP-blocked). Covers the backfill/rebuild scripts and per-source feed diagnosis.
 ---
 
 # reindex-vectorize (and Discover health)
 
-Whisk's semantic recipe search is Workers AI embeddings (bge-base-en-v1.5) written into a Vectorize index, queried by `functions/lib/embeddings.ts` (`queryRecipes`). Recipes live in KV; the vector index is a derived copy that can drift out of sync after bulk changes. This skill covers rebuilding it and diagnosing the separate-but-often-conflated Discover feed.
+Saraplan's semantic recipe search is Workers AI embeddings (bge-base-en-v1.5) written into a Vectorize index, queried by `functions/lib/embeddings.ts` (`queryRecipes`). Recipes live in KV; the vector index is a derived copy that can drift out of sync after bulk changes. This skill covers rebuilding it and diagnosing the separate-but-often-conflated Discover feed.
 
 These are `scripts/*.ts` run with `bun`, hitting real Cloudflare resources (KV + Workers AI + Vectorize). They are not local-only; read each script's header before running to confirm which environment it targets.
 

@@ -22,7 +22,7 @@ export function DemoBanner({ feature, className = "" }: DemoBannerProps) {
           rel="noopener noreferrer"
           className="text-orange-600 underline hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300"
         >
-          {t("Set up your own Whisk")}
+          {t("Set up your own Saraplan")}
         </a>
          {t("to unlock all features.")}
       </p>

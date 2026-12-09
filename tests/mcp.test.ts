@@ -8,7 +8,7 @@ import { handleMcp, type McpEnv } from "../functions/lib/mcp-handler";
 import { resolveMcpActor } from "../functions/lib/mcp-actor";
 import { callTool, TOOL_DEFS } from "../functions/lib/mcp-tools";
 
-const TEST_TOKEN = "unit-test-whisk-mcp-token";
+const TEST_TOKEN = "unit-test-saraplan-mcp-token";
 
 beforeEach(() => {
   resetMcpAuthLimiter();
@@ -49,7 +49,7 @@ function env(overrides: Partial<McpEnv> = {}, kvInit?: Record<string, string>): 
 }
 
 function mcpPost(body: unknown, headers: Record<string, string> = {}) {
-  return new Request("https://whisk.example/mcp", {
+  return new Request("https://saraplan.example/mcp", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -131,7 +131,7 @@ describe("resolveMcpActor", () => {
 describe("handleMcp", () => {
   test("GET health with bearer", async () => {
     const res = await handleMcp(
-      new Request("https://whisk.example/mcp", {
+      new Request("https://saraplan.example/mcp", {
         method: "GET",
         headers: bearer(TEST_TOKEN),
       }),

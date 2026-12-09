@@ -1,11 +1,11 @@
 ---
 name: verify
-description: Build, launch, and drive the Whisk app end-to-end (Pages Functions + local KV/R2/Vectorize) to verify changes at the HTTP surface. Covers the token auth (not a cookie), recipes, and the Discover feed.
+description: Build, launch, and drive the Saraplan app end-to-end (Pages Functions + local KV/R2/Vectorize) to verify changes at the HTTP surface. Covers the token auth (not a cookie), recipes, and the Discover feed.
 ---
 
-# Verifying Whisk
+# Verifying Saraplan
 
-Whisk is on the same Cloudflare Pages stack as the fleet but differs in two ways that matter for verification: **auth is a bearer token, not a session cookie**, and **storage is KV + R2 + Vectorize, not D1** (so there are no `migrations/` or `d1:*` scripts).
+Saraplan is on the same Cloudflare Pages stack as the fleet but differs in two ways that matter for verification: **auth is a bearer token, not a session cookie**, and **storage is KV + R2 + Vectorize, not D1** (so there are no `migrations/` or `d1:*` scripts).
 
 ## Build + launch
 

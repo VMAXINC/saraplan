@@ -20,7 +20,7 @@ import {
   Plus,
   Clock,
   Users,
-  WhiskLogo,
+  SaraplanLogo,
   Share,
   Check,
   PlayCircle,
@@ -1433,7 +1433,7 @@ export function Discover({
               <Card>
                 <p className="text-sm text-stone-600 dark:text-stone-300 text-center pt-4 pb-2">
                   {importErrorCode === "source_blocked"
-                    ? t("Whisk couldn't read this recipe from {source}. Open it there and save it with Save to Whisk.", { source: sourceLabel(selectedFeedItem.source) })
+                    ? t("Saraplan couldn't read this recipe from {source}. Open it there and save it with Save to Saraplan.", { source: sourceLabel(selectedFeedItem.source) })
                     : importError}
                 </p>
                 <div className="flex flex-col items-center gap-2 pb-4 pt-1 px-2">
@@ -1459,7 +1459,7 @@ export function Discover({
                     type="button"
                     onClick={() => navigate("/settings?tab=data")}
                     className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-                  >{t("Set up one-tap Save to Whisk")}
+                  >{t("Set up one-tap Save to Saraplan")}
                   </button>
                 </div>
               </Card>
@@ -1816,7 +1816,7 @@ export function Discover({
             className="flex items-center gap-1.5"
           >
             <SeasonalBrandIcon />
-            <span className="text-lg font-bold text-orange-500">W</span>
+            <span className="text-lg font-bold text-orange-500">S</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
             <h1 className="text-lg font-bold dark:text-stone-100">{t("Discover")}</h1>
           </button>
@@ -1840,7 +1840,7 @@ export function Discover({
             <button
               onClick={() => {
                 if (isDemoRestricted) {
-                  setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
+                  setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Saraplan to get fresh recipes."));
                   return;
                 }
                 if (!autoRefreshEnabled) {
@@ -2347,7 +2347,7 @@ export function Discover({
                         <button
                           onClick={() => {
                             if (isDemoRestricted) {
-                              setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
+                              setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Saraplan to get fresh recipes."));
                               return;
                             }
                             if (!autoRefreshEnabled) {
@@ -2411,7 +2411,7 @@ export function Discover({
                   <button
                     onClick={() => {
                       if (isDemoRestricted) {
-                        setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Whisk to get fresh recipes."));
+                        setFeedError(t("Refreshing the feed is not available in the demo. Set up your own Saraplan to get fresh recipes."));
                         return;
                       }
                       if (!autoRefreshEnabled) {
@@ -2602,10 +2602,10 @@ function BlockedSaveHint({
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       {platform === "android" ? (
-        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Share → Whisk")}
+        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Share → Saraplan")}
         </p>
       ) : (
-        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Tap your Save to Whisk bookmark")}
+        <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("Tap your Save to Saraplan bookmark")}
         </p>
       )}
       {!hasBookmarklet && platform !== "android" && (
@@ -2613,7 +2613,7 @@ function BlockedSaveHint({
           type="button"
           onClick={onInstallBookmarklet}
           className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-        >{t("Install the Save to Whisk bookmarklet")}
+        >{t("Install the Save to Saraplan bookmarklet")}
         </button>
       )}
       {platform === "ios" && (
@@ -2629,7 +2629,7 @@ function BlockedSaveHint({
           type="button"
           onClick={onInstallBookmarklet}
           className="text-xs font-medium text-orange-600 dark:text-orange-400 underline"
-        >{t("How to install Save to Whisk")}
+        >{t("How to install Save to Saraplan")}
         </button>
       )}
     </div>

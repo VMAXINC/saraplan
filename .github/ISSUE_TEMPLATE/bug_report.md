@@ -24,4 +24,4 @@ If applicable, add screenshots to help explain the problem.
 **Environment**
 - Device: [e.g. iPhone 15, Pixel 8, Desktop]
 - Browser: [e.g. Safari, Chrome]
-- Whisk version: [e.g. 1.0.0, check Settings > About]
+- Saraplan version: [e.g. 1.0.0, check Settings > About]

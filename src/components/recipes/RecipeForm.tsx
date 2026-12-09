@@ -599,7 +599,7 @@ export function RecipeForm({ allTags, onAddTag, chatEnabled }: RecipeFormProps) 
       alert(isInstagram
         ? t("Could not import from Instagram: {message}", { message: msg })
         : blocked
-          ? t("Could not import automatically: {message} Open original, then tap Save to Whisk.", { message: msg })
+          ? t("Could not import automatically: {message} Open original, then tap Save to Saraplan.", { message: msg })
           : t("Could not import automatically: {message} Open the original ({url}) or paste the recipe details manually.", { message: msg, url }));
     } finally {
       setIsImporting(false);

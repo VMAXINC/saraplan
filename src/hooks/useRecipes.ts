@@ -46,8 +46,8 @@ export function useRecipes() {
       if (cached) setRecipes(cached);
       else fetchRecipes();
     };
-    window.addEventListener("whisk:recipes-changed", onChanged);
-    return () => window.removeEventListener("whisk:recipes-changed", onChanged);
+    window.addEventListener("saraplan:recipes-changed", onChanged);
+    return () => window.removeEventListener("saraplan:recipes-changed", onChanged);
   }, [fetchRecipes]);
 
   // Refetch when the app resumes (iOS PWA suspends the page, so changes made
@@ -146,7 +146,7 @@ export function useRecipes() {
       if (cached) setLocal(CACHE_KEYS.RECIPE_INDEX, cached.filter((recipe) => recipe.id !== id));
       removeLocal(CACHE_KEYS.RECIPE(id));
       setRecipes((prev) => prev.filter((recipe) => recipe.id !== id));
-      window.dispatchEvent(new Event("whisk:recipes-changed"));
+      window.dispatchEvent(new Event("saraplan:recipes-changed"));
     },
     []
   );

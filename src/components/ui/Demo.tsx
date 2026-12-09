@@ -8,7 +8,7 @@ const REPO_URL = "https://github.com/rsmedstad/whisk";
 // ── Demo toast (lightweight, no global state) ──────────────
 // Dispatches a custom DOM event; DemoToastHost listens and renders.
 
-const TOAST_EVENT = "whisk:demo-toast";
+const TOAST_EVENT = "saraplan:demo-toast";
 
 interface DemoToastDetail {
   message: string;
@@ -112,7 +112,7 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
 
         <div className="space-y-3 text-sm text-stone-600 dark:text-stone-300">
           <p>
-            {t("Whisk is a personal recipe manager PWA. This demo uses a real recipe book but everything you change lives only in your browser.")}
+            {t("Saraplan is a personal recipe manager PWA. This demo uses a real recipe book but everything you change lives only in your browser.")}
           </p>
           <ul className="space-y-1.5 text-xs">
             <li className="flex gap-2">
@@ -136,7 +136,7 @@ export function DemoInfoModal({ open, onClose, onOpenAdminLogin }: DemoInfoModal
           rel="noopener noreferrer"
           className="block w-full text-center rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 text-sm transition-colors"
         >
-          {t("Set up your own Whisk")}
+          {t("Set up your own Saraplan")}
         </a>
 
         {onOpenAdminLogin && (

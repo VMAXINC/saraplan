@@ -405,7 +405,7 @@ export function ShoppingList({
         const roundtripMs = Math.round(performance.now() - uploadStart);
         const serverTiming = res.headers.get("X-Whisk-Timing") ?? "";
         const totalMs = Math.round(performance.now() - scanStart);
-        console.log(`[Whisk] Scan compress=${compressMs}ms roundtrip=${roundtripMs}ms total=${totalMs}ms photo=${Math.round(blob.size / 1024)}KB | server: ${serverTiming}`);
+        console.log(`[Saraplan] Scan compress=${compressMs}ms roundtrip=${roundtripMs}ms total=${totalMs}ms photo=${Math.round(blob.size / 1024)}KB | server: ${serverTiming}`);
 
         const data = (await res.json()) as { items?: { name: string; amount?: string | null; unit?: string | null; category?: string | null; confidence?: string }[]; warnings?: string[]; message?: string; error?: string; errorKind?: "parse" | "vision" };
         if (!res.ok) {
@@ -520,7 +520,7 @@ export function ShoppingList({
         <div className="flex items-center justify-between py-3">
           <button onClick={() => navigate("/settings")} title={t("Settings")} className="flex items-center gap-1.5">
             <SeasonalBrandIcon />
-            <span className="text-lg font-bold text-orange-500">W</span>
+            <span className="text-lg font-bold text-orange-500">S</span>
             <span className="text-stone-400 dark:text-stone-500">|</span>
             <h1 className="text-lg font-bold dark:text-stone-100">{t("List")}</h1>
           </button>

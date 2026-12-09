@@ -118,7 +118,7 @@ export function pendingImportFromUrl(url: string, sourceLabel?: string, now: num
 }
 
 export function blockedSheetFrameLimitCopy(sourceLabel: string): string {
-  return translateCurrent("Whisk couldn't read this recipe from {source}.", { source: translateCurrent(sourceLabel) });
+  return translateCurrent("Saraplan couldn't read this recipe from {source}.", { source: translateCurrent(sourceLabel) });
 }
 
 export function blockedSheetNextStepCopy(
@@ -126,12 +126,12 @@ export function blockedSheetNextStepCopy(
   platform: SavePlatform = detectSavePlatform(),
 ): string {
   if (platform === "android") {
-    return translateCurrent("Open it on {source}, then Share to Whisk.", { source: translateCurrent(sourceLabel) });
+    return translateCurrent("Open it on {source}, then Share to Saraplan.", { source: translateCurrent(sourceLabel) });
   }
   if (platform === "desktop") {
-    return translateCurrent("Open it on {source}, then click your Save to Whisk bookmark.", { source: translateCurrent(sourceLabel) });
+    return translateCurrent("Open it on {source}, then click your Save to Saraplan bookmark.", { source: translateCurrent(sourceLabel) });
   }
-  return translateCurrent("Open it on {source}, then tap Save to Whisk.", { source: translateCurrent(sourceLabel) });
+  return translateCurrent("Open it on {source}, then tap Save to Saraplan.", { source: translateCurrent(sourceLabel) });
 }
 
 export function preferSameTabOpen(platform: SavePlatform = detectSavePlatform()): boolean {

@@ -45,7 +45,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const typedIndex: { title: string; tags: string[]; cuisine?: string; prepTime?: number; cookTime?: number; servings?: number; description?: string; cookedCount?: number }[] = recipeIndex;
 
   const systemParts: string[] = [
-    "You are Whisk, a recipe suggestion engine. You ONLY suggest food recipes, drinks, and meal ideas. Never suggest or discuss anything unrelated to food and cooking.",
+    "You are Saraplan, a recipe suggestion engine. You ONLY suggest food recipes, drinks, and meal ideas. Never suggest or discuss anything unrelated to food and cooking.",
     'Return ONLY a JSON object with a "suggestions" key containing an array of objects with: { title, reason, tags, isFromCollection, recipeUrl }',
     "STRONGLY prefer recipes from the user's collection. Only include 1-2 non-collection ideas if relevant. For non-collection suggestions, set isFromCollection to false and include a recipeUrl. Prefer recipes from the Curated Trending Ideas section below (if available) — these are real, tested recipes with import URLs. For collection recipes, set isFromCollection to true and omit recipeUrl.",
     "Never fabricate recipe titles that sound like they could be from the user's collection.",
