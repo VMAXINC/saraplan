@@ -7,13 +7,13 @@ import type { IconProps } from "../ui/Icon";
 import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { SeasonalProduceCard } from "../ui/SeasonalProduceCard";
-import { classNames, decodeEntities } from "../../lib/utils";
+import { classNames, decodeEntities, formatTotalTime, normalizeSearch, toDateString } from "../../lib/utils";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { getSeasonalContext, buildSeasonalSystemContext } from "../../lib/seasonal";
 import { renderMarkdown } from "../../lib/markdown";
 import { useI18n } from "../../i18n";
 import type { RecipeIndexEntry, PlannedMeal, ShoppingItem, UserPreferences, MealSlot, DiscoverFeedItem } from "../../types";
-import { toDateString, normalizeSearch } from "../../lib/utils";
+import { formatTagLabel } from "../../lib/tags";
 
 
 interface ExternalRecipeMeta {
@@ -198,7 +198,7 @@ function stripActionMarkers(text: string): string {
 }
 
 export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, recipes = [], mealPlan = [], shoppingList = [], preferences, onAddMeal, onAddToList, onAddRecipeIngredients }: SuggestChatProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const recipeCount = recipes.length;
   const navigate = useNavigate();
 
@@ -236,6 +236,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
   });
   const [seasonFilter, setSeasonFilter] = useState<string>("");
   const [pickedRecipe, setPickedRecipe] = useState<RecipeIndexEntry | null>(null);
+  const pickedTime = formatTotalTime(pickedRecipe?.prepTime, pickedRecipe?.cookTime, language);
   const [diceAnimating, setDiceAnimating] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<"season" | "category" | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number; right?: number }>({ top: 0, left: 0 });
@@ -785,7 +786,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
                         <div className="py-1.5 pr-3 min-w-0 flex flex-col justify-center">
                           <p className="text-sm font-medium text-stone-900 dark:text-stone-100 line-clamp-1">{r.title}</p>
                           {r.tags.length > 0 && (
-                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{r.tags.slice(0, 3).join(" · ")}</p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{r.tags.slice(0, 3).map((tag) => formatTagLabel(tag, t)).join(" · ")}</p>
                           )}
                         </div>
                       </button>
@@ -1034,19 +1035,12 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
                         {pickedRecipe.title}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
-                        {(() => {
-                          const totalMin = (pickedRecipe.prepTime ?? 0) + (pickedRecipe.cookTime ?? 0);
-                          if (totalMin <= 0) return null;
-                          const h = Math.floor(totalMin / 60);
-                          const m = totalMin % 60;
-                          const label = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m} min`;
-                          return <span className="text-xs text-stone-600 dark:text-stone-400 shrink-0">{label}</span>;
-                        })()}
+                        {pickedTime && <span className="text-xs text-stone-600 dark:text-stone-400 shrink-0">{pickedTime}</span>}
                         {pickedRecipe.servings && <span className="text-xs text-stone-600 dark:text-stone-400">{t("Serves {count}", { count: pickedRecipe.servings })}</span>}
                       </div>
                       {pickedRecipe.tags.length > 0 && (
                         <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                          {pickedRecipe.tags.slice(0, 3).join(" · ")}
+                          {pickedRecipe.tags.slice(0, 3).map((tag) => formatTagLabel(tag, t)).join(" · ")}
                         </p>
                       )}
                     </div>
@@ -1234,7 +1228,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
                       const recipeId = parts[0] ?? "";
                       const recipe = recipes.find((r) => r.id === recipeId);
                       if (!recipe) return null;
-                      const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
+                      const totalTime = formatTotalTime(recipe.prepTime, recipe.cookTime, language);
                       const matchedPlan = planByRecipeId.get(recipeId);
                       return (
                         <div key={ai} className="flex items-stretch gap-0 rounded-lg border border-stone-200 dark:border-stone-600 overflow-hidden hover:border-orange-300 dark:hover:border-orange-600 transition-colors">
@@ -1250,7 +1244,7 @@ export function SuggestChat({ resolvedTheme, onSetTheme, chatEnabled = false, re
                             <div className="py-1.5 pr-1 min-w-0">
                               <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">{decodeEntities(recipe.title)}</p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                {totalTime > 0 && <span className="text-xs text-stone-400">{totalTime >= 60 ? `${Math.floor(totalTime / 60)}h${totalTime % 60 > 0 ? ` ${totalTime % 60}m` : ""}` : `${totalTime} min`}</span>}
+                                {totalTime && <span className="text-xs text-stone-400">{totalTime}</span>}
                                 {recipe.servings && <span className="text-xs text-stone-400">{t("Serves {count}", { count: recipe.servings })}</span>}
                               </div>
                             </div>

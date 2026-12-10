@@ -1,6 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import { translate, translateCurrent } from "../src/i18n/translate";
 import { messages } from "../src/i18n/messages";
+import { formatTagLabel } from "../src/lib/tags";
+import { formatTotalTime } from "../src/lib/utils";
+
+test("recipe card durations and preset tags follow the selected language", () => {
+  expect(formatTotalTime(10, 15, "ko")).toBe("25분");
+  expect(formatTotalTime(10, 60, "ko")).toBe("1시간 10분");
+  expect(formatTotalTime(10, 60, "ja")).toBe("1時間10分");
+  expect(formatTotalTime(10, 60, "en")).toBe("1h 10m");
+  expect(formatTotalTime(undefined, 0, "ko")).toBe("");
+  const korean = (key: string) => translate("ko", key);
+  expect(formatTagLabel("dinner", korean)).toBe("저녁");
+  expect(formatTagLabel("dinner", (key) => translate("ja", key))).toBe("夕食");
+  expect(formatTagLabel("dinner", (key) => translate("en", key))).toBe("dinner");
+  expect(formatTagLabel("Save", korean)).toBe("Save");
+});
 
 describe("translate", () => {
   test("uses Japanese and Korean catalog entries while English stays unchanged", () => {
