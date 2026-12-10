@@ -8,6 +8,7 @@ import { SeasonalBrandIcon } from "../ui/SeasonalBrandIcon";
 import { ThemeLanguageControls } from "../ui/ThemeLanguageControls";
 import { isStapleIngredient } from "../../lib/grocery";
 import { useI18n } from "../../i18n";
+import { formatTagLabel } from "../../lib/tags";
 
 // Tags that signal a recipe fits a particular meal slot
 const SLOT_TAGS: Record<MealSlot, string[]> = {
@@ -1022,7 +1023,7 @@ export function MealPlan({
                                       <p className="font-medium truncate">{recipe.title}</p>
                                       {recipe.tags.length > 0 && (
                                         <p className="text-[10px] text-stone-400 dark:text-stone-500 truncate">
-                                          {recipe.tags.slice(0, 3).join(", ")}
+                                          {recipe.tags.slice(0, 3).map((tag) => formatTagLabel(tag, t)).join(", ")}
                                         </p>
                                       )}
                                     </div>

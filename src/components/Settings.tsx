@@ -6,7 +6,7 @@ import { getSeasonalAccent, type SeasonalAccent } from "../lib/seasonal";
 import { useAIConfig } from "../hooks/useAIConfig";
 import { useHousehold } from "../hooks/useHousehold";
 import { ACCENT_OPTIONS } from "../hooks/useTheme";
-import { PRESET_TAGS, TAG_GROUP_LABELS, TAG_GROUP_ORDER } from "../lib/tags";
+import { PRESET_TAGS, TAG_GROUP_LABELS, TAG_GROUP_ORDER, formatTagLabel } from "../lib/tags";
 import { api } from "../lib/api";
 import { isBadgeSupported, requestBadgePermission, clearBadge } from "../lib/badge";
 import { Button } from "./ui/Button";
@@ -1565,7 +1565,7 @@ export function Settings({ theme, onSetTheme, palette, onSetPalette, accentOverr
                                             : "border-stone-200 text-stone-600 dark:border-stone-600 dark:text-stone-300"
                                         )}
                                       >
-                                        {tag.name}
+                                        {formatTagLabel(tag.name, tr)}
                                       </button>
                                     );
                                   })}

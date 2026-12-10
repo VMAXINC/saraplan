@@ -93,6 +93,10 @@ export const TIME_RANGES: { label: string; maxMinutes: number }[] = [
 
 export const PRESET_TAG_NAMES = PRESET_TAGS.map((t) => t.name);
 
+export function formatTagLabel(tag: string, translate: (key: string) => string): string {
+  return PRESET_TAG_NAMES.includes(tag) ? translate(tag) : tag;
+}
+
 export function getTagsByGroup(
   tags: TagDefinition[]
 ): Map<TagGroup, TagDefinition[]> {

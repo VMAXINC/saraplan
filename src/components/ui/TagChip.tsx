@@ -1,5 +1,5 @@
 import { classNames } from "../../lib/utils";
-import { PRESET_TAG_NAMES } from "../../lib/tags";
+import { formatTagLabel } from "../../lib/tags";
 import { useI18n } from "../../i18n";
 
 interface TagChipProps {
@@ -30,7 +30,7 @@ export function TagChip({
           : "border-stone-300 bg-white text-stone-600 hover:border-stone-400 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-300"
       )}
     >
-      {PRESET_TAG_NAMES.includes(label) ? t(label) : label}
+      {formatTagLabel(label, t)}
       {onRemove && (
         <span
           role="button"
