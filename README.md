@@ -10,6 +10,8 @@ A personal recipe manager that works like a native app on your phone. Manage rec
 
 Free to host on Cloudflare's free tier. No coding required.
 
+[한국어 사용 설명서](docs/ko-manual.html) · 저장소를 내려받아 `docs/ko-manual.html`을 브라우저로 열면 스크린샷과 함께 볼 수 있습니다.
+
 <p align="center">
   <img src="docs/screenshots/discover.jpg" alt="Discover Feed" width="150" />
   <img src="docs/screenshots/recipes.jpg" alt="Recipes" width="150" />
