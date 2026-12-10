@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Saraplan 사용 설명서 · 한국어</title>
+  <style>
+    :root {
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+      color: #304036;
+      background: #f6f7f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+    a { color: #17603e; }
+    a:focus-visible { outline: 3px solid #dd9a4c; outline-offset: 4px; }
+    header {
+      position: relative;
+      overflow: hidden;
+      padding: 78px max(24px, calc((100vw - 1080px)/2)) 82px;
+      background: linear-gradient(130deg, #f9f7ef, #e9f2e9);
+      border-bottom: 1px solid #dbe5da;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -160px;
+      top: -210px;
+      border: 65px solid #bbd9c7;
+      border-radius: 50%;
+      opacity: .3;
+      pointer-events: none;
+    }
+    .eyebrow, .label {
+      color: #1b6744;
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .055em;
+    }
+    .eyebrow { text-transform: uppercase; }
+    h1, h2, h3 { color: #173e2a; }
+    h1 {
+      max-width: 880px;
+      margin: 16px 0 22px;
+      font-size: clamp(2.7rem, 5.6vw, 4.8rem);
+      line-height: 1.18;
+      letter-spacing: -.045em;
+    }
+    header p { max-width: 680px; margin: 0; color: #43554a; font-size: 1.13rem; }
+    .hero-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .hero-line span {
+      padding: 7px 14px;
+      border: 1px solid #c9ddcb;
+      border-radius: 999px;
+      background: #ffffffba;
+      color: #27583c;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    .shell { max-width: 1128px; margin: auto; padding: 0 24px 88px; }
+    .toc {
+      position: relative;
+      margin: -36px 0 42px;
+      padding: 25px 28px;
+      border: 1px solid #dfe6dc;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 12px 30px #23412b0b;
+    }
+    .toc h2 { margin: 0 0 15px; font-size: 1.05rem; }
+    .toc-links { display: flex; flex-wrap: wrap; gap: 9px; }
+    .toc a {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: #f0f5ef;
+      color: #24543a;
+      font-size: .9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .toc a:hover { background: #dceadd; }
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+      margin: 48px 0 60px;
+      padding: 8px;
+    }
+    .intro h2, .chapter h2 {
+      margin: 11px 0 12px;
+      font-size: clamp(1.85rem, 3vw, 2.55rem);
+      line-height: 1.28;
+      letter-spacing: -.035em;
+    }
+    .intro p { max-width: 520px; color: #43534a; }
+    .flow { display: block; width: 100%; height: auto; }
+    .chapter {
+      scroll-margin-top: 20px;
+      margin: 24px 0;
+      padding: 44px;
+      border: 1px solid #e2e8df;
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: 0 8px 25px #253b2908;
+    }
+    .chapter-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 28px; }
+    .number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #e4f0e4;
+      color: #276240;
+      font-weight: 900;
+    }
+    .chapter-head p { max-width: 710px; margin: 0; color: #48584e; }
+    .chapter-grid, .chapter-grid.reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li {
+      position: relative;
+      margin-bottom: 20px;
+      padding: 0 0 21px 50px;
+      border-bottom: 1px solid #e7ece6;
+      counter-increment: step;
+    }
+    .steps li:last-child { border-bottom: 0; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #27734d;
+      color: #fff;
+      font-size: .87rem;
+      font-weight: 800;
+    }
+    .steps strong { display: block; color: #1c3f2c; font-size: 1.04rem; }
+    .steps p { margin: 5px 0 0; color: #46564b; }
+    .note {
+      margin: 22px 0 0;
+      padding: 15px 18px;
+      border-left: 4px solid #e4a751;
+      border-radius: 0 12px 12px 0;
+      background: #fff7e8;
+      color: #514a37;
+      font-size: .94rem;
+    }
+    .shot {
+      overflow: hidden;
+      margin: 0;
+      border: 1px solid #e0e6e0;
+      border-radius: 20px;
+      background: #f5f6f3;
+    }
+    .shot a { display: block; }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: 570px;
+      object-fit: contain;
+      object-position: top;
+    }
+    .shot.tall img { height: 630px; }
+    .shot figcaption {
+      padding: 15px 18px;
+      border-top: 1px solid #e3e9e2;
+      background: #fff;
+      color: #46564b;
+      font-size: .9rem;
+    }
+    .label {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: #e9f2e8;
+    }
+    footer { padding: 30px 24px; border-top: 1px solid #dce5da; background: #edf3ea; color: #43554a; text-align: center; font-size: .9rem; }
+    @media (max-width: 760px) {
+      :root { font-size: 16px; }
+      header { padding: 55px 24px 74px; }
+      .shell { padding: 0 16px 55px; }
+      .toc { padding: 22px; }
+      .intro, .chapter-grid, .chapter-grid.reverse { grid-template-columns: 1fr; }
+      .intro { gap: 22px; margin: 34px 0; }
+      .chapter { padding: 27px 22px; border-radius: 21px; }
+      .chapter-head { gap: 13px; }
+      .number { flex-basis: 40px; height: 40px; }
+      .shot img, .shot.tall img { height: 530px; }
+    }
+    @media print {
+      :root { background: #fff; }
+      header { padding: 30px; background: #fff; }
+      header::after { display: none; }
+      .toc, .chapter, .shot { box-shadow: none; }
+      .toc { margin: 0 0 20px; }
+      .chapter { break-inside: avoid; }
+      .shot img, .shot.tall img { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Saraplan · 한국어 사용 설명서</div>
+    <h1>레시피를 모으고,<br>한 주의 식탁을 완성하세요.</h1>
+    <p>레시피 저장부터 식단 계획과 장보기까지, Saraplan의 한국어 화면을 따라 사용해 보세요.</p>
+    <div class="hero-line"><span>01 시작하기</span><span>02 레시피</span><span>03 탐색·AI</span><span>04 식단·장보기</span></div>
+  </header>
+  <main class="shell">
+    <nav class="toc" aria-label="목차"><h2>바로 찾아보기</h2><div class="toc-links"><a href="#overview">전체 흐름</a><a href="#start">시작하기</a><a href="#recipes">레시피 찾기</a><a href="#add">레시피 추가</a><a href="#cook">요리하기</a><a href="#discover">새 요리 탐색</a><a href="#ask">AI에게 묻기</a><a href="#plan">식단 계획</a><a href="#list">장보기</a><a href="#settings">설정·문제 해결</a></div></nav>
+
+    <section class="intro" id="overview" aria-labelledby="overview-title"><div><span class="label">한눈에 보는 사용 흐름</span><h2 id="overview-title">다섯 개 탭이 하나의 요리 흐름으로 이어집니다.</h2><p>화면 아래의 <b>탐색 · 레시피 · 질문 · 식단 · 목록</b> 탭을 사용합니다. 레시피를 저장한 뒤 식단에 넣으면 필요한 재료를 장보기 목록으로 옮길 수 있습니다.</p></div>
+      <svg class="flow" viewBox="0 0 640 310" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Saraplan 기능 흐름 인포그래픽</title><desc id="flow-desc">탐색 또는 직접 추가, 레시피 저장, 식단 계획, 장보기, 요리하기 순서</desc><rect width="640" height="310" rx="24" fill="#e8eee5"/><path d="M114 112h75m88 0h72m96 0h67M318 141v77" fill="none" stroke="#8eab8c" stroke-width="4" stroke-dasharray="8 8"/><g font-family="sans-serif" text-anchor="middle"><rect x="26" y="65" width="130" height="92" rx="17" fill="white"/><text x="91" y="103" font-size="17" font-weight="700" fill="#244f34">탐색·추가</text><text x="91" y="129" font-size="13" fill="#697369">탐색 탭</text><rect x="188" y="65" width="130" height="92" rx="17" fill="#fff"/><text x="253" y="103" font-size="17" font-weight="700" fill="#244f34">레시피 저장</text><text x="253" y="129" font-size="13" fill="#697369">레시피 탭</text><rect x="350" y="65" width="130" height="92" rx="17" fill="#fff"/><text x="415" y="103" font-size="17" font-weight="700" fill="#244f34">식단 계획</text><text x="415" y="129" font-size="13" fill="#697369">식단 탭</text><rect x="512" y="65" width="104" height="92" rx="17" fill="#fff"/><text x="564" y="103" font-size="17" font-weight="700" fill="#244f34">장보기</text><text x="564" y="129" font-size="13" fill="#697369">목록 탭</text><rect x="243" y="217" width="150" height="58" rx="17" fill="#173b2b"/><text x="318" y="252" font-size="17" font-weight="700" fill="white">요리하기</text></g></svg>
+    </section>
+
+    <section class="chapter" id="start">
+      <div class="chapter-head">
+        <span class="number">01</span>
+        <div><span class="label">첫 이용</span><h2>시작하기</h2><p>레시피북에 들어가고 화면 언어를 선택합니다.</p></div>
+      </div>
+        <ol class="steps">
+        <li><strong>Saraplan을 엽니다.</strong><p><a href="https://saraplan.pages.dev/">saraplan.pages.dev</a>로 이동합니다. 기존 책에 참여할 때는 <b>이 레시피북 참여</b>를 누릅니다.</p></li>
+        <li><strong>이름과 레시피북 비밀번호를 입력합니다.</strong><p>공유 레시피북의 비밀번호는 책을 관리하는 사람에게 받습니다.</p></li>
+        <li><strong>화면 언어를 고릅니다.</strong><p>화면 위쪽의 언어 선택 버튼에서 <b>한국어</b>를 선택합니다. 한국어 화면에서는 버튼에 <b>KO</b>가 표시됩니다.</p></li>
+        </ol>
+    </section>
+
+    <section class="chapter" id="recipes">
+      <div class="chapter-head">
+        <span class="number">02</span>
+        <div><span class="label">레시피</span><h2>원하는 레시피 찾기</h2><p>검색, 필터, 즐겨찾기로 저장한 레시피를 찾습니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>아래의 레시피 탭을 누릅니다.</strong><p>저장한 레시피가 카드로 나타납니다. 하트를 누르면 즐겨찾기에 추가하거나 해제할 수 있습니다.</p></li>
+          <li><strong>검색하거나 보기를 좁힙니다.</strong><p>돋보기(<b>레시피 검색</b>)를 눌러 검색어를 입력하세요. 정렬, 즐겨찾기, 시간 필터로 보기를 바꿀 수 있습니다.</p></li>
+          <li><strong>카드를 눌러 상세 화면을 엽니다.</strong><p>재료와 조리 단계를 확인합니다. 내용을 바꾸려면 상세 화면에서 <b>편집</b>을 누릅니다.</p></li>
+          </ol>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/recipes.jpg"><img src="screenshots/recipes.jpg" alt="Saraplan 한국어 레시피 화면의 검색, 추가, 즐겨찾기와 하단 탭" loading="lazy"></a>
+        <figcaption>예제로 채운 레시피 목록입니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="add">
+      <div class="chapter-head">
+        <span class="number">03</span>
+        <div><span class="label">레시피 · 추가</span><h2>레시피 저장하기</h2><p>링크나 사진에서 가져오거나 직접 입력합니다.</p></div>
+      </div>
+        <ol class="steps">
+        <li><strong>링크로 가져옵니다.</strong><p><b>레시피</b> 탭에서 <b>레시피 추가</b>(+)를 눌러 URL을 입력합니다. 가져온 재료·수량·조리 단계를 확인하고 저장합니다.</p></li>
+        <li><strong>직접 입력합니다.</strong><p>새 레시피 화면에서 제목, 재료와 조리 단계를 입력합니다. 필요하면 사진이나 태그를 추가한 뒤 저장합니다.</p></li>
+        <li><strong>사진에서 가져옵니다.</strong><p>새 레시피 화면의 사진 가져오기 기능으로 내용을 읽어 오고 수정한 뒤 저장합니다. 사진 인식에는 지원 모델이 설정되어 있어야 합니다.</p></li>
+        </ol>
+        <div class="note">원본 사이트에서 자동 가져오기를 제한하면 원문을 보며 직접 입력하세요.</div>
+    </section>
+
+    <section class="chapter" id="cook">
+      <div class="chapter-head">
+        <span class="number">04</span>
+        <div><span class="label">레시피 · 상세</span><h2>요리하며 확인하기</h2><p>인분을 조정하고 조리 단계를 따라갑니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>재료 배율을 선택합니다.</strong><p><b>재료</b> 영역에서 ½×부터 4×까지 고릅니다. 필요한 재료는 체크해 장보기 목록으로 보낼 수 있습니다.</p></li>
+          <li><strong>장볼 재료를 목록에 추가합니다.</strong><p>상세 화면 아래쪽의 <b>장보기 목록</b>에서 <b>필수 재료 추가</b>, <b>선택</b>, <b>전체</b> 중 고릅니다.</p></li>
+          <li><strong>조리 단계와 타이머를 사용합니다.</strong><p><b>조리 단계</b>에서 다음 할 일을 확인합니다. 시간이 지정된 단계에는 시작할 수 있는 타이머가 표시됩니다.</p></li>
+          </ol>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/recipe-detail.jpg"><img src="screenshots/recipe-detail.jpg" alt="토마토 바질 파스타 상세 화면의 배율 버튼과 재료 체크 상자" loading="lazy"></a>
+        <figcaption>레시피 상세 화면에서 인분을 조정할 수 있습니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="discover">
+      <div class="chapter-head">
+        <span class="number">05</span>
+        <div><span class="label">탐색</span><h2>새 요리 탐색하기</h2><p>피드의 요리를 둘러보고 마음에 드는 레시피를 저장합니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>아래의 탐색 탭을 누릅니다.</strong><p>외부 출처의 요리 카드가 보입니다. 돋보기로 검색하거나 <b>종류</b>와 <b>시간</b>으로 범위를 좁힙니다.</p></li>
+          <li><strong>카드를 열어 내용을 확인합니다.</strong><p>출처와 요리 내용을 확인하고, 내 레시피에 추가할 내용을 검토합니다.</p></li>
+          <li><strong>카드의 +를 눌러 저장을 시작합니다.</strong><p>가져온 내용을 검토해 내 레시피에 저장합니다. 원본 사이트에 따라 자동으로 가져오지 못할 수 있습니다.</p></li>
+          </ol>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/discover.jpg"><img src="screenshots/discover.jpg" alt="한국어 탐색 화면의 종류와 시간 필터, 저녁 레시피 카드와 추가 버튼" loading="lazy"></a>
+        <figcaption>카드의 +를 누르면 저장을 시작할 수 있습니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="ask">
+      <div class="chapter-head">
+        <span class="number">06</span>
+        <div><span class="label">질문</span><h2>메뉴 아이디어 묻기</h2><p>저장한 레시피에서 추천을 고르거나 AI에 질문합니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>아래의 질문 탭을 누릅니다.</strong><p>계절과 식사 유형을 골라 추천을 확인합니다. <b>다시 고르기</b>를 누르면 다른 레시피를 볼 수 있습니다.</p></li>
+          <li><strong>예시 질문을 고르거나 직접 입력합니다.</strong><p>“오늘 저녁 간단한 요리는?”처럼 물어보고, 답변에 레시피 카드가 나오면 눌러 상세 내용을 확인합니다.</p></li>
+          <li><strong>식단에 넣거나 새 대화를 시작합니다.</strong><p>원하는 레시피에 식단 추가 버튼이 보이면 눌러 날짜를 선택합니다. 처음부터 다시 물으려면 위쪽의 <b>새 대화</b>를 누릅니다.</p></li>
+          </ol>
+        <div class="note">대화형 AI를 사용하려면 지원 모델이 설정되어 있어야 합니다. 제안받은 재료와 조리법은 사용 전에 확인하세요.</div>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/ask.jpg"><img src="screenshots/ask.jpg" alt="한국어 질문 화면의 추천, 제철 식재료, 예시 질문과 입력창" loading="lazy"></a>
+        <figcaption>추천과 예시 질문이 함께 보이는 질문 화면입니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="plan">
+      <div class="chapter-head">
+        <span class="number">07</span>
+        <div><span class="label">식단</span><h2>한 주 식단 계획하기</h2><p>날짜별로 메뉴를 정하고 필요한 재료를 장보기 목록으로 옮깁니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>아래의 식단 탭을 누릅니다.</strong><p>화살표로 앞뒤 주를 보고 <b>오늘</b>을 눌러 이번 주로 돌아옵니다.</p></li>
+          <li><strong>날짜별로 메뉴를 추가합니다.</strong><p>해당 날짜의 추가 버튼을 눌러 저장한 레시피를 고르거나 메뉴 이름을 직접 적습니다. 레시피 상세의 <b>식단에 추가</b>도 사용할 수 있습니다.</p></li>
+          <li><strong>장보기 목록에 재료를 넣습니다.</strong><p>식단의 <b>장보기</b> 영역에서 <b>필수 재료 추가</b>를 누릅니다. AI가 설정되어 있다면 <b>이번 주 식단</b>이나 <b>빈칸 채우기</b>로 메뉴를 제안받을 수도 있습니다.</p></li>
+          </ol>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/planner.jpg"><img src="screenshots/planner.jpg" alt="한국어 식단 화면의 주간 날짜, 저녁 메뉴, 빈칸 채우기 버튼" loading="lazy"></a>
+        <figcaption>날짜별 메뉴와 비어 있는 저녁 칸을 확인할 수 있습니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="list">
+      <div class="chapter-head">
+        <span class="number">08</span>
+        <div><span class="label">목록</span><h2>장보기 목록 완성하기</h2><p>장볼 품목을 한곳에 모아 매장에서 체크합니다.</p></div>
+      </div>
+      <div class="chapter-grid">
+        <div>
+          <ol class="steps">
+          <li><strong>장볼 품목을 모읍니다.</strong><p>레시피 상세의 <b>장보기 목록</b>이나 식단의 <b>장보기</b>에서 재료를 추가합니다. 목록 아래에서 품목을 직접 입력할 수도 있습니다.</p></li>
+          <li><strong>품목을 찾고 묶는 방식을 정합니다.</strong><p><b>목록 검색</b>으로 품목을 찾습니다. <b>묶는 기준</b> 버튼에서 <b>매장 구역별</b> 또는 <b>레시피별</b>을 선택합니다.</p></li>
+          <li><strong>구매한 품목을 체크합니다.</strong><p>품목을 체크하고, 위쪽의 <b>정리</b>를 사용해 체크한 품목을 목록에서 정리합니다.</p></li>
+          </ol>
+        <div class="note">이미지 인식이 설정되어 있으면 <b>손글씨 목록 스캔</b>으로 품목을 읽고 검토한 후 추가할 수 있습니다.</div>
+        </div>
+      <figure class="shot tall">
+        <a href="screenshots/shopping.jpg"><img src="screenshots/shopping.jpg" alt="농산물과 유제품·달걀로 묶인 한국어 장보기 목록과 체크한 품목" loading="lazy"></a>
+        <figcaption>분류별로 묶인 장보기 목록입니다. 이미지를 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="settings">
+      <div class="chapter-head">
+        <span class="number">09</span>
+        <div><span class="label">설정과 도움말</span><h2>내 사용 방식에 맞추기</h2><p>테마, 단위와 데이터 관리 메뉴를 확인합니다.</p></div>
+      </div>
+        <ol class="steps">
+        <li><strong>설정을 엽니다.</strong><p>왼쪽 위 Saraplan 로고를 눌러 <b>설정</b>을 엽니다. <b>화면</b>, <b>환경 설정</b>, <b>AI</b>, <b>데이터</b>, <b>정보</b>에서 필요한 항목을 찾으세요.</p></li>
+        <li><strong>화면과 단위를 바꿉니다.</strong><p><b>화면</b>에서 테마를, <b>환경 설정</b>에서 무게와 온도 단위를 선택합니다. 화면 위쪽의 해·달 버튼으로 밝은 화면과 어두운 화면을 빠르게 전환할 수 있습니다.</p></li>
+        <li><strong>책을 내보내거나 복원합니다.</strong><p><b>데이터</b>에서 가져오기와 내보내기 옵션을 확인합니다. AI 기능을 사용할 수 없을 때는 <b>AI</b> 설정을 확인하세요.</p></li>
+        </ol>
+    </section>
+  </main>
+  <footer>Saraplan 한국어 사용 설명서 · 화면 캡처는 예제 데이터를 사용했습니다. · <a href="#overview">처음으로</a></footer>
+</body>
+</html>
